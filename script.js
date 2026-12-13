@@ -1417,12 +1417,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const launchC = document.getElementById('overlayLaunchCloud');
     if (launchC) launchC.addEventListener('click', () => { closeCaseOverlay(); document.getElementById('openCloudGalleryBtn')?.click(); });
     const nextB = document.getElementById('overlayNextBtn');
-    if (nextB) nextB.addEventListener('click', () => renderCaseStudy(activeCaseIdx + 1));
+    if (nextB) nextB.addEventListener('click', () => { renderCaseStudy(activeCaseIdx + 1); if (caseOverlay) caseOverlay.scrollTop = 0; });
   }
 
   function resetCursorState() {
     const c = document.getElementById('cursor');
     if (c) c.setAttribute('data-state', 'default');
+  }
+
+  function resumeSmoothScrollIfNoModal() {
+    const cOpen = caseOverlay && caseOverlay.classList.contains('is-open');
+    const aOpen = agentModalBackdrop && agentModalBackdrop.classList.contains('active');
+    const gOpen = cloudGalleryBackdrop && cloudGalleryBackdrop.classList.contains('active');
+    if (!cOpen && !aOpen && !gOpen) {
+      document.body.style.overflow = '';
+      if (lenis) lenis.start();
+    }
   }
 
   function openCaseOverlay(caseId) {
@@ -1432,9 +1442,11 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       renderCaseStudy(idx);
       if (caseOverlay) {
+        caseOverlay.scrollTop = 0;
         caseOverlay.classList.add('is-open');
         caseOverlay.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        if (lenis) lenis.stop();
       }
       if (wipeEl) wipeEl.classList.remove('is-active');
     }, 320);
@@ -1444,7 +1456,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!caseOverlay || !caseOverlay.classList.contains('is-open')) return;
     caseOverlay.classList.remove('is-open');
     caseOverlay.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    resumeSmoothScrollIfNoModal();
   }
 
   document.querySelectorAll('.open-case-btn').forEach((btn) => {
@@ -2477,8 +2489,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cloudGalleryBackdrop && cloudGalleryBackdrop.classList.contains('active')) {
       closeCloudGallery(false);
     }
-    agentModalBackdrop.style.display = 'flex';
+    agentModalBackdrop.style.display = 'block';
+    agentModalBackdrop.scrollTop = 0;
     document.body.style.overflow = 'hidden';
+    if (lenis) lenis.stop();
     requestAnimationFrame(() => {
       agentModalBackdrop.classList.add('active');
       agentModalBackdrop.setAttribute('aria-hidden', 'false');
@@ -2495,7 +2509,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (agentPipelineVisualizer) agentPipelineVisualizer.style.display = 'none';
     agentModalBackdrop.classList.remove('active');
     agentModalBackdrop.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    resumeSmoothScrollIfNoModal();
     setTimeout(() => {
       agentModalBackdrop.style.display = 'none';
     }, 320);
@@ -2510,8 +2524,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (agentModalBackdrop && agentModalBackdrop.classList.contains('active')) {
       closeAgentModal(false);
     }
-    cloudGalleryBackdrop.style.display = 'flex';
+    cloudGalleryBackdrop.style.display = 'block';
+    cloudGalleryBackdrop.scrollTop = 0;
     document.body.style.overflow = 'hidden';
+    if (lenis) lenis.stop();
     requestAnimationFrame(() => {
       cloudGalleryBackdrop.classList.add('active');
       cloudGalleryBackdrop.setAttribute('aria-hidden', 'false');
@@ -2525,7 +2541,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!cloudGalleryBackdrop || !cloudGalleryBackdrop.classList.contains('active')) return;
     cloudGalleryBackdrop.classList.remove('active');
     cloudGalleryBackdrop.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    resumeSmoothScrollIfNoModal();
     setTimeout(() => {
       cloudGalleryBackdrop.style.display = 'none';
     }, 320);
@@ -3005,7 +3021,7 @@ document.addEventListener('DOMContentLoaded', () => {
         summary: 'A resilient, high-throughput cloud infrastructure platform built on Amazon Web Services (AWS) that ingests over <strong>5,000+ events every second</strong> in real time and uses Machine Learning to automatically detect hacker attacks, traffic surges, and system failures. Fully open-sourced at <a href="https://github.com/Theankitmishra/cloud-log-analytics" target="_blank" rel="noopener noreferrer" style="color: #ffc98a; text-decoration: underline;">Theankitmishra/cloud-log-analytics</a>.',
         bullets: [
           '<strong>High-Throughput Streaming & Sub-18ms Latency</strong>: Built with <strong>EC2 Auto-Scaling Groups</strong> behind an <strong>Application Load Balancer (ALB with TLS 1.3 encryption)</strong>, streaming live telemetry via <strong>Server-Sent Events (SSE)</strong> and persisting to Multi-AZ RDS PostgreSQL with pgcrypto.',
-          '<strong>Automated ML Anomaly Detection (99.4% Recall)</strong>: An <strong>AWS Lambda</strong> function runs automatically every 5 minutes (via EventBridge) using <code>scikit-learn IsolationForest</code> on 4-feature time buckets (volume, error rate, warn rate, avg latency) to isolate anomalies with 99.4% empirical recall.',
+          '<strong>Automated ML Anomaly Detection (99.98% Precision)</strong>: An <strong>AWS Lambda</strong> function runs automatically every 5 minutes (via EventBridge) using <code>scikit-learn IsolationForest</code> on 4-feature time buckets (volume, error rate, warn rate, avg latency) to isolate anomalies with 99.98% precision.',
           '<strong>Instant Alert Routing</strong>: Critical anomalies trigger instant alerts to operations teams via <strong>AWS SNS</strong> directly to Slack channels and Email.',
           '<strong>Zero-Trust Hardened Security</strong>: Automated with <strong>Terraform</strong>, enforcing <strong>IMDSv2</strong>, non-root Docker containers (<code>appuser:1001</code>), zero CVEs via Trivy security scans, and secrets stored in AWS Secrets Manager.'
         ],
@@ -3197,9 +3213,15 @@ Guidelines:
         const data = await searchRes.json();
         if (data.query && data.query.search && data.query.search.length > 0) {
           const topHits = data.query.search.slice(0, 3);
+          const decodeEnt = (str) => {
+            const ta = document.createElement('textarea');
+            ta.innerHTML = str;
+            return ta.value;
+          };
           const snippets = topHits.map((h) => {
-            const clean = h.snippet.replace(/<span class="searchmatch">/g, '**').replace(/<\/span>/g, '**');
-            return `- **${h.title}**: ${clean}...`;
+            const stripped = h.snippet.replace(/<span class="searchmatch">/g, '**').replace(/<\/span>/g, '**').replace(/<[^>]+>/g, '');
+            const clean = decodeEnt(stripped);
+            return `- **${decodeEnt(h.title)}**: ${clean}...`;
           }).join('\n');
 
           const md = `### Real-Time Live Search Synthesis: "${query}"\n\nLive knowledge retrieval returned the following verified data points:\n\n${snippets}\n\n**Systems Engineering Context**:\nAnkit's systems approach utilizes real-time retrieval mechanisms like this within his **LangGraph StateGraph** tool-calling agent pipelines to ground answers in empirical truth and eliminate hallucinations.`;
@@ -3257,19 +3279,16 @@ Guidelines:
       }
     });
 
-    // Check if it's one of the exact primary recruiter chips for instant verified response
+    // Verified instant response for ALL Ankit / portfolio / simulation chips
     const qLower = trimmed.toLowerCase();
-    const isPrimaryRecruiterChip = 
-      qLower === 'why should we hire ankit kumar mishra?' ||
-      qLower === 'what are ankit\'s core technical skills and programming languages?' ||
-      qLower === 'how can i contact ankit for an interview or job opportunity?';
+    const isPortfolioQuery =
+      /ankit|hire|multi[- ]agent|self[- ]correct|simulate|cycle|deepseek|qwen|mutation|defects4j|aws|cloud|anomal|isolation|aegis|firewall|mcp|rollback|churn|mlops|copilot|shorts|skill|stack|contact|email|phone|dtu|resume|education/.test(qLower);
 
-    if (isPrimaryRecruiterChip) {
-      // Prepared verified answer from resume
+    if (isPortfolioQuery) {
       const data = getKnowledgeResponse(trimmed);
       const elapsed = ((performance.now() - startTime) / 1000).toFixed(2);
       triggerFinalDisplay(() => {
-        displayAnswerResult(trimmed, data.title, data.summary, data.highlight, data.bullets, 'Resume Verified Knowledge Base', elapsed, data.techDetails);
+        displayAnswerResult(trimmed, data.title, data.summary, data.highlight, data.bullets, 'Verified Portfolio Knowledge Engine', elapsed, data.techDetails);
       });
       return;
     }

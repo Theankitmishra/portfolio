@@ -556,7 +556,7 @@
   <!-- ================================================================
        DARK #111317 CASE STUDY & ARCHITECTURE PLATE OVERLAY
        ================================================================ -->
-  <div class="case-overlay" id="caseOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="case-overlay" id="caseOverlay" role="dialog" aria-modal="true" aria-hidden="true" data-lenis-prevent>
     <div class="case__topbar">
       <button type="button" class="pill" id="closeCaseBtn" data-cursor="CLOSE">Close [ESC]</button>
       <div class="case__nav">
@@ -574,7 +574,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
 
 
-  <div class="agent-modal-backdrop" id="agentModalBackdrop" aria-hidden="true" style="display: none;">
+  <div class="agent-modal-backdrop" id="agentModalBackdrop" aria-hidden="true" data-lenis-prevent style="display: none;">
     <div class="agent-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <!-- Obys Corner Crosses -->
       <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
@@ -886,7 +886,7 @@
   <!-- =======================================================================
        AWS CLOUD LOG ANALYTICS: INTERACTIVE TELEMETRY & SCREENSHOT GALLERY MODAL
        ======================================================================= -->
-  <div class="cloud-gallery-backdrop" id="cloudGalleryBackdrop" role="dialog" aria-modal="true" aria-labelledby="cloudGalleryTitle" aria-hidden="true" style="display: none;">
+  <div class="cloud-gallery-backdrop" id="cloudGalleryBackdrop" role="dialog" aria-modal="true" aria-labelledby="cloudGalleryTitle" aria-hidden="true" data-lenis-prevent style="display: none;">
     <div class="cloud-gallery-modal obys-card">
       <!-- Obys Corner Crosses -->
       <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
@@ -899,7 +899,7 @@
         <div class="cloud-header-left">
           <div class="cloud-header-index-row">
             <span class="obys-index">[ 02 // AWS TELEMETRY STUDIO ]</span>
-            <span class="cloud-live-chip"><span class="status-pulse"></span> DTU PRACTICAL 12 LAB BENCHMARKS</span>
+            <span class="cloud-live-chip"><span class="status-pulse"></span> MULTI-AZ AWS TELEMETRY STUDIO</span>
           </div>
           <h2 class="cloud-modal-title" id="cloudGalleryTitle">Cloud Log Analytics &amp; Anomaly Detection</h2>
           <p class="cloud-modal-sub">Empirical AWS telemetry, serverless ML Isolation Forest, and live ingestion architecture.</p>
@@ -923,8 +923,8 @@
         </div>
         <div class="cloud-stat-divider"></div>
         <div class="cloud-stat-item">
-          <span class="stat-label">ISOLATION FOREST RECALL</span>
-          <span class="stat-value font-mono">99.4% <span class="unit">accuracy</span></span>
+          <span class="stat-label">ISOLATION FOREST PRECISION</span>
+          <span class="stat-value font-mono">99.98% <span class="unit">precision</span></span>
         </div>
         <div class="cloud-stat-divider"></div>
         <div class="cloud-stat-item">
@@ -1180,8 +1180,6 @@
       </div>
     </div>
   </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
 </body>
