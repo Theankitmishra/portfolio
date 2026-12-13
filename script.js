@@ -720,6 +720,7 @@ document.addEventListener('DOMContentLoaded', () => {
         debugPayload.texturesLoaded = texturesLoaded;
         debugPayload.activeExhibitIdx = activeExhibitIdx;
         window.__akmDebug = debugPayload;
+        if (window.__akmShoreUpdate) window.__akmShoreUpdate(moveMag, isDay);
 
         renderer.render(scene, camera);
       })();
@@ -1362,7 +1363,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // 7. DKTON-INSPIRED WEB AUDIO STUDIO ATMOSPHERE + EVERY BUTTON FOLEY
+  // 7. SOOTHING SEASHORE OCEAN AMBIENCE + REACTIVE STUDIO FOLEY
   // =========================================================================
   const soundToggle = document.getElementById('soundToggle');
   const soundRing = document.getElementById('soundRing');
@@ -1372,43 +1373,188 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let audioCtx = null;
   let masterGain = null;
-  let ambientGain = null;
+  let seaNoiseBuf = null;
+  let shoreFilter = null;
+  let shoreGain = null;
+  let padVoices = null;
+  let padFilter = null;
+  let padGain = null;
   try { localStorage.removeItem('akm_sound_state'); } catch (e) {}
   let userManuallyMuted = false;
   let soundOn = true;
   let audioUnlocked = false;
+  let lastShoreSpeed = 0;
+  let lastShoreIsDay = false;
+  let lastShoreScrollAt = 0;
+
+  function buildPinkSeaBuffer(ctx) {
+    const seconds = 3;
+    const len = ctx.sampleRate * seconds;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const out = buf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + white * 0.0555179;
+      b1 = 0.99332 * b1 + white * 0.0750759;
+      b2 = 0.96900 * b2 + white * 0.1538520;
+      b3 = 0.86650 * b3 + white * 0.3104856;
+      b4 = 0.55000 * b4 + white * 0.5329522;
+      b5 = -0.7616 * b5 - white * 0.0168980;
+      out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
+      b6 = white * 0.115926;
+    }
+    // Crossfade loop seam cleanly so surf never clicks at wrap-around
+    const fade = Math.min(Math.floor(ctx.sampleRate * 0.35), Math.floor(len * 0.2));
+    for (let i = 0; i < fade; i++) {
+      const w = i / fade;
+      out[i] = out[i] * w + out[len - fade + i] * (1 - w);
+    }
+    return buf;
+  }
 
   function ensureAudioCtx() {
     if (audioCtx) {
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (soundOn && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     audioCtx = new Ctx();
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.ratio.value = 8;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.2;
+
     masterGain = audioCtx.createGain();
-    masterGain.gain.value = soundOn ? 1.0 : 0.0001;
-    masterGain.connect(audioCtx.destination);
-    // Zero constant drone/oscillator loops — 100% reactive studio foley only
+    masterGain.gain.value = 0.0001;
+    masterGain.connect(comp);
+    comp.connect(audioCtx.destination);
+
+    seaNoiseBuf = buildPinkSeaBuffer(audioCtx);
+
+    // 1. Soothing seashore surf layer (swells smoothly while scrolling + slow ocean wave tide)
+    const shoreSrc = audioCtx.createBufferSource();
+    shoreSrc.buffer = seaNoiseBuf;
+    shoreSrc.loop = true;
+
+    shoreFilter = audioCtx.createBiquadFilter();
+    shoreFilter.type = 'bandpass';
+    shoreFilter.frequency.value = 440;
+    shoreFilter.Q.value = 0.48;
+
+    const shoreLP = audioCtx.createBiquadFilter();
+    shoreLP.type = 'lowpass';
+    shoreLP.frequency.value = 1280;
+    shoreLP.Q.value = 0.5;
+
+    shoreGain = audioCtx.createGain();
+    shoreGain.gain.value = 0.02;
+
+    // Gentle 11.5s natural sea tide crest modulation
+    const tideLfo = audioCtx.createOscillator();
+    tideLfo.type = 'sine';
+    tideLfo.frequency.value = 0.088;
+    const tideDepth = audioCtx.createGain();
+    tideDepth.gain.value = 0.008;
+    tideLfo.connect(tideDepth).connect(shoreGain.gain);
+    tideLfo.start();
+
+    shoreSrc.connect(shoreFilter).connect(shoreLP).connect(shoreGain).connect(masterGain);
+    shoreSrc.start();
+
+    // 2. Warm breathing coastal harmonic bed (A2 - E3 - B3 open fifth/ninth)
+    padFilter = audioCtx.createBiquadFilter();
+    padFilter.type = 'lowpass';
+    padFilter.frequency.value = 540;
+    padFilter.Q.value = 0.4;
+
+    padGain = audioCtx.createGain();
+    padGain.gain.value = 0.042;
+    padFilter.connect(padGain).connect(masterGain);
+
+    const chordFreqs = [110, 164.81, 246.94];
+    padVoices = chordFreqs.map((baseFreq, i) => {
+      const osc = audioCtx.createOscillator();
+      osc.type = i === 0 ? 'sine' : 'triangle';
+      osc.frequency.value = baseFreq * 0.86;
+      osc.detune.value = (i - 1) * 5;
+
+      const vGain = audioCtx.createGain();
+      vGain.gain.value = i === 0 ? 0.5 : 0.18;
+
+      const breathLfo = audioCtx.createOscillator();
+      breathLfo.type = 'sine';
+      breathLfo.frequency.value = 0.05 + i * 0.023;
+      const breathDepth = audioCtx.createGain();
+      breathDepth.gain.value = vGain.gain.value * 0.42;
+      breathLfo.connect(breathDepth).connect(vGain.gain);
+      breathLfo.start();
+
+      osc.connect(vGain).connect(padFilter);
+      osc.start();
+      return { osc, baseFreq };
+    });
+
+    audioCtx.onstatechange = () => {
+      if (soundOn && audioCtx.state === 'running' && masterGain) {
+        masterGain.gain.setTargetAtTime(1.15, audioCtx.currentTime, 0.35);
+      }
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (!audioCtx) return;
+      if (document.hidden) audioCtx.suspend().catch(() => {});
+      else if (soundOn) audioCtx.resume().catch(() => {});
+    });
+
     return audioCtx;
   }
 
-  function unlockAudioFromGesture() {
+  function updateShoreAmbience(speedNorm, isDay) {
+    lastShoreSpeed = speedNorm;
+    lastShoreIsDay = Boolean(isDay);
+    if (!soundOn || !audioCtx || audioCtx.state !== 'running' || !shoreFilter || !shoreGain || !padFilter || !padGain || !padVoices) return;
+    const t = audioCtx.currentTime;
+    const s = Math.min(1, Math.max(0, speedNorm));
+    const dayOffset = isDay ? 140 : 0;
+
+    // Gentle seashore wave rush during scroll, receding softly at rest
+    shoreFilter.frequency.setTargetAtTime(420 + dayOffset + s * 860, t, 0.24);
+    shoreGain.gain.setTargetAtTime(0.018 + (isDay ? 0.006 : 0) + s * 0.075, t, 0.24);
+
+    // Subtle Day/Night warmth shift in coastal chord
+    const pitchScale = isDay ? 1.0 : 0.86;
+    for (let i = 0; i < padVoices.length; i++) {
+      padVoices[i].osc.frequency.setTargetAtTime(padVoices[i].baseFreq * pitchScale, t, 1.1);
+    }
+    padFilter.frequency.setTargetAtTime(isDay ? 720 : 480, t, 0.9);
+    padGain.gain.setTargetAtTime(0.038 + s * 0.014, t, 0.5);
+  }
+  window.__akmShoreUpdate = updateShoreAmbience;
+
+  function unlockAudioFromGesture(e) {
+    if (e && e.target && e.target.closest && e.target.closest('#soundToggle')) return;
     audioUnlocked = true;
     if (!soundOn) return;
     const ctx = ensureAudioCtx();
-    if (ctx && masterGain) {
-      masterGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.015);
-    }
-    if (ctx && ctx.state === 'running') {
-      ['pointerdown', 'mousedown', 'click', 'keydown', 'touchstart'].forEach((ev) => {
-        window.removeEventListener(ev, unlockAudioFromGesture, true);
-      });
+    if (ctx) {
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (masterGain) masterGain.gain.setTargetAtTime(1.15, ctx.currentTime, 0.35);
+      updateShoreAmbience(lastShoreSpeed, document.documentElement.getAttribute('data-theme') === 'day');
+      if (ctx.state === 'running') {
+        ['pointerdown', 'mousedown', 'click', 'keydown', 'touchstart'].forEach((ev) => {
+          window.removeEventListener(ev, unlockAudioFromGesture, true);
+        });
+      }
     }
   }
   ['pointerdown', 'mousedown', 'click', 'keydown', 'touchstart'].forEach((ev) => {
     window.addEventListener(ev, unlockAudioFromGesture, { capture: true, passive: true });
   });
+  if (navigator.userActivation && navigator.userActivation.hasBeenActive && soundOn) {
+    unlockAudioFromGesture();
+  }
 
   function spawnRippleAndNote(x, y, withNote = false) {
     const drop = document.createElement('span');
@@ -1505,20 +1651,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Subtle muted pulse tick triggered ONLY while scrolling (stops immediately when scroll stops)
-  let lastScrollTickAt = 0;
-  let lastScrollTickY = window.scrollY || 0;
+  // Drive seashore wave swell smoothly on scroll events (complementing animate3D)
+  let lastScrollShoreY = window.scrollY || 0;
   window.addEventListener('scroll', () => {
     const sy = window.scrollY || 0;
-    const dy = Math.abs(sy - lastScrollTickY);
-    lastScrollTickY = sy;
-    if (!soundOn || dy < 16) return;
-    const nowMs = performance.now();
-    if (nowMs - lastScrollTickAt < 95) return;
-    lastScrollTickAt = nowMs;
-    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const p = Math.min(1, Math.max(0, sy / maxS));
-    playTone(135 + p * 90, 0.045, 'sine', 0.055);
+    const dy = Math.abs(sy - lastScrollShoreY);
+    lastScrollShoreY = sy;
+    if (!soundOn || dy < 2) return;
+    const speedNorm = Math.min(1, dy / 95);
+    lastShoreScrollAt = performance.now();
+    updateShoreAmbience(Math.max(lastShoreSpeed, speedNorm), document.documentElement.getAttribute('data-theme') === 'day');
   }, { passive: true });
 
   // Soft audible silk sweep for dark case-study overlays
@@ -1527,27 +1669,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctx = ensureAudioCtx();
     if (!ctx || !masterGain) return;
     const now = ctx.currentTime;
-    const bufSize = Math.floor(ctx.sampleRate * 0.32);
-    const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const buffer = seaNoiseBuf || buildPinkSeaBuffer(ctx);
 
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(820, now);
-    filter.frequency.exponentialRampToValueAtTime(160, now + 0.3);
+    filter.type = 'bandpass';
+    filter.Q.value = 1.0;
+    filter.frequency.setValueAtTime(340, now);
+    filter.frequency.exponentialRampToValueAtTime(1400, now + 0.3);
 
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.24, now + 0.06);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.31);
+    g.gain.linearRampToValueAtTime(0.28, now + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
 
     src.connect(filter);
     filter.connect(g);
     g.connect(masterGain);
     src.start(now);
+    src.stop(now + 0.36);
   }
 
   function setSoundState(nextOn, playCue = true, allowCtx = true) {
@@ -1567,14 +1708,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (ctx && masterGain) {
       if (soundOn) {
-        masterGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.015);
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        masterGain.gain.cancelScheduledValues(ctx.currentTime);
+        masterGain.gain.setTargetAtTime(1.15, ctx.currentTime, 0.32);
+        updateShoreAmbience(lastShoreSpeed, document.documentElement.getAttribute('data-theme') === 'day');
         if (playCue) {
-          playTone(220, 0.38, 'sine', 0.18);
-          setTimeout(() => playTone(329.63, 0.45, 'triangle', 0.15), 75);
+          playTone(880, 0.75, 'sine', 0.14);
+          setTimeout(() => playTone(1318.5, 0.9, 'sine', 0.12), 85);
         }
       } else {
         if (playCue) playStudioClick(160);
-        masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime + 0.05, 0.04);
+        masterGain.gain.cancelScheduledValues(ctx.currentTime);
+        masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime + 0.04, 0.07);
+        const curCtx = ctx;
+        setTimeout(() => {
+          if (!soundOn && curCtx.state === 'running') curCtx.suspend().catch(() => {});
+        }, 320);
       }
     }
   }
