@@ -1,374 +1,1345 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. PRELOADER GREETING CURTAIN
+  // =========================================================================
+  // 1. MULTI-LANGUAGE NAMASTE GREETING CURTAIN (EDITORIAL DAY PAPER STYLE)
+  // =========================================================================
   const loadingContainer = document.getElementById('loadingContainer');
   const greetingText = document.getElementById('loaderGreetingText');
   const langTag = document.getElementById('loaderLangTag');
+  const preloaderBar = document.getElementById('preloaderBarFill');
+  const preloaderStatus = document.getElementById('preloaderStatus');
   const replayIntroBtn = document.getElementById('replayIntroBtn');
+  const heroReplayBtn = document.getElementById('heroReplayBtn');
+  const heroGreetCycle = document.getElementById('heroGreetCycle');
   const footerReplayBtn = document.getElementById('footerReplayBtn');
 
   const greetings = [
-    { word: 'Hello', lang: 'EN // NEW DELHI · DTU' },
-    { word: 'नमस्ते', lang: 'HI // SYSTEMS ENGINE' },
-    { word: 'Bonjour', lang: 'FR // AGENTIC AI' },
-    { word: 'Ciao', lang: 'IT // ZERO-TRUST' },
-    { word: 'Namaste', lang: 'READY // VERIFIED PORTFOLIO' }
+    { word: 'नमस्ते', locale: 'HI // देवनागरी · NEW DELHI', status: '01 / 10 · INITIALIZING STAGE', accent: true },
+    { word: 'Hello', locale: 'EN // AI SYSTEMS ARCHITECT', status: '02 / 10 · BUILDING 3D PLAZA' },
+    { word: 'ನಮಸ್ಕಾರ', locale: 'KN // ಕನ್ನಡ · BENGALURU', status: '03 / 10 · LOADING CORRIDOR' },
+    { word: 'வணக்கம்', locale: 'TA // தமிழ் · CHENNAI', status: '04 / 10 · MOUNTING PORTALS' },
+    { word: 'নমস্কার', locale: 'BN // বাংলা · KOLKATA', status: '05 / 10 · INDEXING EXHIBITS' },
+    { word: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ', locale: 'PA // ਪੰਜਾਬੀ · INDIA', status: '06 / 10 · CALIBRATING DRONE' },
+    { word: 'Bonjour', locale: 'FR // AGENTIC WORKFLOWS', status: '07 / 10 · ZERO-TRUST GATES' },
+    { word: 'こんにちは', locale: 'JA // LLM RESEARCH', status: '08 / 10 · QUANTIZED MODELS' },
+    { word: 'Ciao', locale: 'IT // CLOUD MLOPS', status: '09 / 10 · STUDIO FOLEY' },
+    { word: 'Namaste.', locale: 'READY // WELCOME TO GALLERY', status: '10 / 10 · READY', accent: true }
   ];
+
+  // Subtle multi-language greeting rotator on the Front Page Hero badge
+  if (heroGreetCycle) {
+    let hgIdx = 0;
+    setInterval(() => {
+      if (window.scrollY > window.innerHeight) return;
+      hgIdx = (hgIdx + 1) % greetings.length;
+      heroGreetCycle.style.opacity = '0.2';
+      setTimeout(() => {
+        heroGreetCycle.textContent = greetings[hgIdx].word;
+        heroGreetCycle.style.opacity = '1';
+      }, 180);
+    }, 3000);
+  }
 
   let introTimers = [];
   function clearIntroTimers() {
+    introTimers.forEach(clearInterval);
     introTimers.forEach(clearTimeout);
     introTimers = [];
   }
 
-  function runEntryGreeting(isReplay = false) {
-    if (!loadingContainer) {
-      initHeroEntranceAnimation();
-      return;
-    }
+  function runPreloader(isReplay = false) {
+    if (!loadingContainer) return;
     clearIntroTimers();
     loadingContainer.classList.remove('hidden', 'curtain-up');
     document.body.style.overflow = 'hidden';
 
-    const stepMs = isReplay ? 240 : 120;
-    greetings.forEach((item, idx) => {
+    const stepMs = isReplay ? 360 : 320;
+    greetings.forEach((g, idx) => {
       const t = setTimeout(() => {
         if (greetingText) {
-          greetingText.style.opacity = '0.35';
-          greetingText.style.transform = 'translateY(6px)';
+          greetingText.style.opacity = '0';
+          greetingText.style.transform = 'translateY(12px)';
           setTimeout(() => {
-            greetingText.textContent = item.word;
-            if (langTag) langTag.textContent = item.lang;
+            greetingText.textContent = g.word;
+            greetingText.classList.toggle('is-namaste', Boolean(g.accent));
             greetingText.style.opacity = '1';
             greetingText.style.transform = 'translateY(0)';
-          }, 60);
+          }, 95);
         }
+        if (langTag) langTag.textContent = g.locale;
+        if (preloaderStatus) preloaderStatus.textContent = g.status;
+        if (preloaderBar) preloaderBar.style.width = `${Math.round(((idx + 1) / greetings.length) * 100)}%`;
       }, idx * stepMs);
       introTimers.push(t);
     });
 
-    const liftDelay = isReplay ? (greetings.length * stepMs + 220) : (greetings.length * stepMs + 140);
+    const totalMs = greetings.length * stepMs + 520;
     introTimers.push(setTimeout(() => {
       loadingContainer.classList.add('curtain-up');
       document.body.style.overflow = '';
-      initHeroEntranceAnimation();
-      if (!isReplay && window.location.hash && !['#ai-assistant', '#agent-demo', '#cloud-telemetry'].includes(window.location.hash)) {
-        const anchor = document.querySelector(window.location.hash);
-        if (anchor) anchor.scrollIntoView({ behavior: 'auto' });
+      if (!isReplay && window.location.hash) {
+        const targetEl = document.querySelector(window.location.hash);
+        if (targetEl) {
+          requestAnimationFrame(() => {
+            targetEl.scrollIntoView({ behavior: 'auto' });
+            syncScrollTelemetry();
+          });
+        }
       }
       introTimers.push(setTimeout(() => {
         loadingContainer.classList.add('hidden');
-      }, 460));
-    }, liftDelay));
+      }, 680));
+    }, totalMs));
   }
 
-  runEntryGreeting(false);
-  if (replayIntroBtn) replayIntroBtn.addEventListener('click', () => runEntryGreeting(true));
+  runPreloader(false);
+  if (replayIntroBtn) replayIntroBtn.addEventListener('click', () => runPreloader(true));
+  if (heroReplayBtn) heroReplayBtn.addEventListener('click', () => runPreloader(true));
   if (footerReplayBtn) footerReplayBtn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    setTimeout(() => runEntryGreeting(true), 250);
   });
 
-  // 2. SCROLL-DRIVEN TELEMETRY (--sy / --sp / #scrollProgress)
-  const scrollProgress = document.getElementById('scrollProgress');
-  let rafScheduled = false;
-  function updateScrollVars() {
-    rafScheduled = false;
-    const sy = window.scrollY || window.pageYOffset || 0;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const sp = Math.min(1, Math.max(0, sy / maxScroll));
-    document.documentElement.style.setProperty('--sy', sy.toFixed(1));
-    document.documentElement.style.setProperty('--sp', sp.toFixed(4));
-    if (scrollProgress) scrollProgress.style.width = `${(sp * 100).toFixed(2)}%`;
-    const dock = document.querySelector('.hud-dock');
-    if (dock) dock.classList.toggle('visible', sy > 180);
-  }
-  window.addEventListener('scroll', () => {
-    if (!rafScheduled) {
-      rafScheduled = true;
-      requestAnimationFrame(updateScrollVars);
-    }
-  }, { passive: true });
-  updateScrollVars();
+  // =========================================================================
+  // 2. THREE.JS 208M SCULPTURAL IN-AND-OUT ARCHITECTURAL CORRIDOR STAGE
+  // =========================================================================
+  let cameraTargetZ = 18;
+  let scrollVelocity = 0;
+  let pointerX = 0;
+  let pointerY = 0;
 
-  // 3. CUSTOM CURSOR & CARD SPOTLIGHT
-  const cursorDot = document.getElementById('cursorDot');
-  const cursorRing = document.getElementById('cursorRing');
-  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+  (function initThreeCorridor() {
+    const canvas = document.getElementById('stageCanvas');
+    if (!canvas || typeof THREE === 'undefined') return;
+    try {
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+      renderer.setSize(window.innerWidth, window.innerHeight);
 
-  if (!isTouchDevice && cursorDot && cursorRing) {
-    let mouseX = -100, mouseY = -100, ringX = -100, ringY = -100, visible = false;
-    document.addEventListener('mousemove', (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (!visible) {
-        visible = true;
-        cursorDot.style.opacity = '1';
-        cursorRing.style.opacity = '1';
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x1a222d, 0.0135);
+
+      const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 290);
+      camera.position.set(0, 2.4, 18);
+
+      // Architectural Lighting + gentle cool moonlight grazing Hero Plaza AN [|||] KIT
+      const hemi = new THREE.HemisphereLight(0xdbe2f4, 0x161820, 1.05);
+      scene.add(hemi);
+
+      const camLight = new THREE.PointLight(0x587bff, 1.45, 34);
+      camLight.position.set(0, 4.8, 10);
+      scene.add(camLight);
+
+      const rimLight = new THREE.DirectionalLight(0xffc98a, 0.24);
+      rimLight.position.set(0, 28, -90);
+      scene.add(rimLight);
+
+      const frontKey = new THREE.DirectionalLight(0x88a4d8, 0.65);
+      frontKey.position.set(0, 8, 24);
+      scene.add(frontKey);
+
+      // Procedural Textures: Moody Storm Sky + Reflective Stone Tiles + Runway Floor Decals
+      function makeStormSkyTexture() {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 512;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 0, 512);
+        g.addColorStop(0, '#10161f');
+        g.addColorStop(0.45, '#253140');
+        g.addColorStop(0.82, '#3d4c5d');
+        g.addColorStop(1, '#18202b');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 1024, 512);
+        for (let i = 0; i < 28; i++) {
+          const cx = (i * 197) % 1024;
+          const cy = 90 + ((i * 83) % 260);
+          const rad = 110 + (i % 5) * 45;
+          const cg = ctx.createRadialGradient(cx, cy, 8, cx, cy, rad);
+          cg.addColorStop(0, i % 2 === 0 ? 'rgba(130, 152, 178, 0.18)' : 'rgba(12, 17, 25, 0.24)');
+          cg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = cg;
+          ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        return tex;
       }
-      cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
-    }, { passive: true });
 
-    (function animateRing() {
-      ringX += (mouseX - ringX) * 0.2;
-      ringY += (mouseY - ringY) * 0.2;
-      cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
-      requestAnimationFrame(animateRing);
-    })();
+      const skyMat = new THREE.MeshBasicMaterial({ map: makeStormSkyTexture(), transparent: true, opacity: 0.88, depthWrite: false, fog: false });
+      const skyBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(920, 340), skyMat);
+      skyBackdrop.position.set(0, 38, -245);
+      scene.add(skyBackdrop);
 
-    document.querySelectorAll('a, button, .track-pill, .project-card').forEach((el) => {
-      el.addEventListener('mouseenter', () => cursorRing.classList.add('active'));
-      el.addEventListener('mouseleave', () => cursorRing.classList.remove('active'));
+      function makeFloorTileTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#252932';
+        ctx.fillRect(0, 0, 512, 512);
+        // Subtle architectural stone variation
+        const g = ctx.createLinearGradient(0, 0, 512, 512);
+        g.addColorStop(0, 'rgba(255,255,255,0.05)');
+        g.addColorStop(0.5, 'rgba(255,255,255,0.01)');
+        g.addColorStop(1, 'rgba(255,255,255,0.06)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 512);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 2;
+        for (let k = 0; k <= 512; k += 128) {
+          ctx.beginPath(); ctx.moveTo(k, 0); ctx.lineTo(k, 512); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, k); ctx.lineTo(512, k); ctx.stroke();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(14, 92);
+        return tex;
+      }
+
+      const floorGeo = new THREE.PlaneGeometry(64, 300);
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: makeFloorTileTexture(),
+        color: 0x222731,
+        roughness: 0.72,
+        metalness: 0.14
+      });
+      const floor = new THREE.Mesh(floorGeo, floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(0, -1.6, -104);
+      scene.add(floor);
+
+      // Subtle painted floor zone inscriptions (EXPERIENCE · SELECTED WORK · CONTACT)
+      function addFloorDecal(label, zPos, width, height, colorHex) {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 192;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 1024, 192);
+        ctx.font = '700 112px "Sora", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = colorHex;
+        ctx.fillText(label, 512, 96);
+        const tex = new THREE.CanvasTexture(c);
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(width, height),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.42, depthWrite: false })
+        );
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(0, -1.585, zPos);
+        scene.add(m);
+      }
+      addFloorDecal('EXPERIENCE', -74, 21, 3.8, 'rgba(20, 24, 34, 0.55)');
+      addFloorDecal('SELECTED WORK', -104, 24, 4.0, 'rgba(195, 204, 224, 0.35)');
+      addFloorDecal('CONTACT', -193, 24, 4.8, 'rgba(215, 222, 240, 0.45)');
+
+      // Shared Geometry Builder: Smooth Rounded Architectural C-Bracket `[`
+      function makeBracketShape(h, arm, rOuter) {
+        const s = new THREE.Shape();
+        const hh = h / 2;
+        s.moveTo(arm, hh);
+        s.lineTo(rOuter, hh);
+        s.quadraticCurveTo(0, hh, 0, hh - rOuter);
+        s.lineTo(0, -hh + rOuter);
+        s.quadraticCurveTo(0, -hh, rOuter, -hh);
+        s.lineTo(arm, -hh);
+        return s;
+      }
+      function makeBracketSolidGeo(h, arm, thick, depth, rOuter) {
+        // Thick C-bracket via closed inner/outer profile
+        const s = new THREE.Shape();
+        const hh = h / 2;
+        const rIn = Math.max(0.2, rOuter - thick);
+        s.moveTo(arm, hh);
+        s.lineTo(rOuter, hh);
+        s.quadraticCurveTo(0, hh, 0, hh - rOuter);
+        s.lineTo(0, -hh + rOuter);
+        s.quadraticCurveTo(0, -hh, rOuter, -hh);
+        s.lineTo(arm, -hh);
+        s.lineTo(arm, -hh + thick);
+        s.lineTo(thick + rIn, -hh + thick);
+        s.quadraticCurveTo(thick, -hh + thick, thick, -hh + thick + rIn);
+        s.lineTo(thick, hh - thick - rIn);
+        s.quadraticCurveTo(thick, hh - thick, thick + rIn, hh - thick);
+        s.lineTo(arm, hh - thick);
+        s.closePath();
+        const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 1 });
+        g.translate(0, 0, -depth / 2);
+        return g;
+      }
+      function makeBracketLedGeo(h, arm, thick, rOuter) {
+        const s = makeBracketShape(h - thick * 0.9, arm - thick * 0.3, Math.max(0.3, rOuter - thick * 0.45));
+        const pts = s.getPoints(16).map((p) => new THREE.Vector3(p.x + thick * 0.45, p.y, 0));
+        const curve = new THREE.CatmullRomCurve3(pts);
+        return new THREE.TubeGeometry(curve, 18, 0.065, 6, false);
+      }
+
+      // Giant Extruded 3D Hero Plaza Letters: A N [Portal] K I T + Real Mirror Floor Reflection!
+      function makeGlyphMesh(ch, mat) {
+        const s = new THREE.Shape();
+        if (ch === 'A') {
+          s.moveTo(-2.1, -3.1); s.lineTo(-0.55, 3.1); s.lineTo(0.55, 3.1); s.lineTo(2.1, -3.1);
+          s.lineTo(1.02, -3.1); s.lineTo(0.68, -1.55); s.lineTo(-0.68, -1.55); s.lineTo(-1.02, -3.1);
+          s.closePath();
+          const hole = new THREE.Path();
+          hole.moveTo(-0.46, -0.55); hole.lineTo(0, 1.55); hole.lineTo(0.46, -0.55); hole.closePath();
+          s.holes.push(hole);
+        } else if (ch === 'N') {
+          s.moveTo(-1.7, -3.1); s.lineTo(-1.7, 3.1); s.lineTo(-0.68, 3.1);
+          s.lineTo(0.7, -0.95); s.lineTo(0.7, 3.1); s.lineTo(1.7, 3.1);
+          s.lineTo(1.7, -3.1); s.lineTo(0.68, -3.1); s.lineTo(-0.7, 0.95); s.lineTo(-0.7, -3.1);
+          s.closePath();
+        } else if (ch === 'K') {
+          s.moveTo(-1.6, -3.1); s.lineTo(-1.6, 3.1); s.lineTo(-0.55, 3.1);
+          s.lineTo(-0.55, 0.45); s.lineTo(0.82, 3.1); s.lineTo(1.95, 3.1);
+          s.lineTo(0.32, 0.05); s.lineTo(2.0, -3.1); s.lineTo(0.84, -3.1);
+          s.lineTo(-0.55, -0.45); s.lineTo(-0.55, -3.1);
+          s.closePath();
+        } else if (ch === 'I') {
+          s.moveTo(-0.58, -3.1); s.lineTo(-0.58, 3.1); s.lineTo(0.58, 3.1); s.lineTo(0.58, -3.1);
+          s.closePath();
+        } else if (ch === 'T') {
+          s.moveTo(-1.75, 2.08); s.lineTo(-1.75, 3.1); s.lineTo(1.75, 3.1); s.lineTo(1.75, 2.08);
+          s.lineTo(0.54, 2.08); s.lineTo(0.54, -3.1); s.lineTo(-0.54, -3.1); s.lineTo(-0.54, 2.08);
+          s.closePath();
+        }
+        const geo = new THREE.ExtrudeGeometry(s, { depth: 1.25, bevelEnabled: true, bevelThickness: 0.14, bevelSize: 0.1, bevelSegments: 2 });
+        geo.translate(0, 0, -0.625);
+        return new THREE.Mesh(geo, mat);
+      }
+
+      const heroLetterMat = new THREE.MeshStandardMaterial({ color: 0x0b121e, roughness: 0.35, metalness: 0.48 });
+      const heroReflectMat = new THREE.MeshStandardMaterial({ color: 0x09101a, roughness: 0.5, metalness: 0.25, transparent: true, opacity: 0.26 });
+      const darkStone = new THREE.MeshStandardMaterial({ color: 0x181c24, roughness: 0.52, metalness: 0.32 });
+      const lightStone = new THREE.MeshStandardMaterial({ color: 0xd9d7cf, roughness: 0.58, metalness: 0.12 });
+      const portalStone = new THREE.MeshStandardMaterial({ color: 0xc8c5bd, roughness: 0.42, metalness: 0.22 });
+      const warmEmissive = new THREE.MeshBasicMaterial({ color: 0xffc98a, transparent: true, opacity: 0.92 });
+      const finMat = new THREE.MeshStandardMaterial({ color: 0x0b111d, roughness: 0.65, metalness: 0.2 });
+
+      // Giant A N  [Portal]  K I T at z = -2 + Wet Floor Mirror Reflections (100% cleared when scrolling into #about)
+      const heroFacade = new THREE.Group();
+      const glyphSpecs = [
+        { ch: 'A', x: -11.4 },
+        { ch: 'N', x: -6.9 },
+        { ch: 'K', x: 6.5 },
+        { ch: 'I', x: 9.8 },
+        { ch: 'T', x: 13.1 }
+      ];
+      glyphSpecs.forEach((gs) => {
+        const letter = makeGlyphMesh(gs.ch, heroLetterMat);
+        letter.position.set(gs.x, 1.48, 0);
+        heroFacade.add(letter);
+
+        const refl = makeGlyphMesh(gs.ch, heroReflectMat);
+        refl.scale.y = -0.94;
+        refl.position.set(gs.x, -4.55, 0);
+        heroFacade.add(refl);
+      });
+
+      // Sculpted Rounded Bracket Gateway Threshold centered at z = -2
+      const portalBrkGeo = makeBracketSolidGeo(6.8, 2.35, 0.72, 1.45, 1.25);
+      const portalLedGeo = makeBracketLedGeo(6.8, 2.35, 0.72, 1.25);
+      const portalGroup = new THREE.Group();
+      const pL = new THREE.Mesh(portalBrkGeo, portalStone);
+      pL.position.set(-2.95, 1.85, 0);
+      const pLedL = new THREE.Mesh(portalLedGeo, warmEmissive);
+      pLedL.position.set(-2.95, 1.85, 0.75);
+      const pR = new THREE.Mesh(portalBrkGeo, portalStone);
+      pR.rotation.y = Math.PI;
+      pR.position.set(2.95, 1.85, 0);
+      const pLedR = new THREE.Mesh(portalLedGeo, warmEmissive);
+      pLedR.rotation.y = Math.PI;
+      pLedR.position.set(2.95, 1.85, 0.75);
+
+      const portalSlatGeo = new THREE.BoxGeometry(0.12, 5.4, 0.9);
+      [-2.1, -1.78, 1.78, 2.1].forEach((sx) => {
+        const slat = new THREE.Mesh(portalSlatGeo, finMat);
+        slat.position.set(sx, 1.5, -0.2);
+        portalGroup.add(slat);
+      });
+      portalGroup.add(pL, pLedL, pR, pLedR);
+      heroFacade.add(portalGroup);
+      heroFacade.scale.set(0.84, 0.84, 0.84);
+      heroFacade.position.set(0, -0.25, -2);
+      scene.add(heroFacade);
+
+      // Warm Runway Bollard Lights leading up to Portal (z = 8 to -1)
+      const bollardBodyGeo = new THREE.CylinderGeometry(0.055, 0.075, 0.52, 10);
+      const bollardCapGeo = new THREE.CylinderGeometry(0.07, 0.07, 0.13, 10);
+      for (let bz = 8; bz >= 0; bz -= 2.2) {
+        [-2.35, 2.35].forEach((bx) => {
+          const post = new THREE.Mesh(bollardBodyGeo, darkStone);
+          post.position.set(bx, -1.34, bz);
+          const cap = new THREE.Mesh(bollardCapGeo, warmEmissive);
+          cap.position.set(bx, -1.04, bz);
+          scene.add(post, cap);
+        });
+      }
+
+      // Autonomous Floating Neural Core Drone Companion (zero walking stick figure!)
+      const walker = new THREE.Group();
+      const droneHullMat = new THREE.MeshStandardMaterial({ color: 0x121826, roughness: 0.32, metalness: 0.58 });
+      const droneCoreMat = new THREE.MeshStandardMaterial({ color: 0x4264ff, emissive: 0x2644cc, emissiveIntensity: 0.85, roughness: 0.2 });
+      const visorMat = new THREE.MeshBasicMaterial({ color: 0xffc98a });
+
+      const coreOrb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), droneCoreMat);
+      const shellMid = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), new THREE.MeshStandardMaterial({ color: 0x161c2a, wireframe: true, transparent: true, opacity: 0.45 }));
+      const cheekL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.38), droneHullMat);
+      cheekL.position.set(-0.34, 0, 0);
+      const cheekR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.38), droneHullMat);
+      cheekR.position.set(0.34, 0, 0);
+      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.14), visorMat);
+      visor.position.set(0, 0.02, -0.32);
+
+      // Dual counter-rotating aerospace gyroscopic gimbal rings
+      const gyroOuter = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.026, 12, 48), droneCoreMat);
+      const gyroInner = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.02, 10, 40), visorMat);
+      gyroInner.rotation.x = Math.PI / 2.4;
+
+      // Ground projection halo under the hovering drone
+      const groundHalo = new THREE.Mesh(
+        new THREE.RingGeometry(0.34, 0.52, 32),
+        new THREE.MeshBasicMaterial({ color: 0x4264ff, transparent: true, opacity: 0.34, side: THREE.DoubleSide })
+      );
+      groundHalo.rotation.x = -Math.PI / 2;
+      groundHalo.position.y = -1.62;
+
+      // Subtle floating `!` beacon above drone on Contact Terrace
+      const exclGrp = new THREE.Group();
+      const exclStem = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.06), visorMat);
+      exclStem.position.y = 1.05;
+      const exclDot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), visorMat);
+      exclDot.position.y = 0.78;
+      exclGrp.add(exclStem, exclDot);
+      exclGrp.visible = false;
+
+      walker.add(coreOrb, shellMid, cheekL, cheekR, visor, gyroOuter, gyroInner, groundHalo, exclGrp);
+      walker.position.set(0, 0.06, 2);
+      scene.add(walker);
+
+      const portalFloorPool = new THREE.PointLight(0xffc98a, 1.8, 18);
+      portalFloorPool.position.set(0, 2.0, 0);
+      scene.add(portalFloorPool);
+
+      // 3D Art-Gallery Museum Billboard Stands — Positioned Safely Inside Corridor (Zero Wall Clipping!)
+      const texLoader = new THREE.TextureLoader();
+      const exhibits = [
+        { img: 'assets/multi-agent-preview.png', z: -102, side: 1 },
+        { img: 'assets/aegis_undo_architecture.png', z: -118, side: -1 },
+        { img: 'assets/cloud-analytics-preview.png', z: -134, side: 1 },
+        { img: 'assets/cloud-screenshots/dashboard_live_telemetry.png', z: -150, side: -1 },
+        { img: 'assets/job-copilot-preview.png', z: -166, side: 1 },
+        { img: 'assets/kaggle_t4_research_blueprint.png', z: -182, side: -1 }
+      ];
+
+      const EXHIBIT_VIEW_OFFSET = 18;
+      const artFrames = [];
+      let texturesLoaded = 0;
+      const frameBackGeo = new THREE.BoxGeometry(8.0, 4.6, 0.22);
+      const artPlaneGeo = new THREE.PlaneGeometry(7.6, 4.2);
+      const bottomBarGeo = new THREE.BoxGeometry(8.1, 0.09, 0.28);
+      const legStandGeo = new THREE.CylinderGeometry(0.075, 0.075, 1.45, 10);
+
+      exhibits.forEach((ex, idx) => {
+        const wallGrp = new THREE.Group();
+        const backMat = new THREE.MeshStandardMaterial({
+          color: 0x0b0e14,
+          roughness: 0.45,
+          metalness: 0.4,
+          transparent: true,
+          opacity: 0
+        });
+        const back = new THREE.Mesh(frameBackGeo, backMat);
+        back.position.y = 3.65;
+        wallGrp.add(back);
+
+        const tex = texLoader.load(ex.img, () => { texturesLoaded++; });
+        const artMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0 });
+        const artMesh = new THREE.Mesh(artPlaneGeo, artMat);
+        artMesh.position.set(0, 3.65, 0.13);
+        wallGrp.add(artMesh);
+
+        // Warm-Amber Gallery Bottom LED Bar + Twin Floor-Planted Support Legs (pivot y = -1.6 floor)
+        const trimMat = new THREE.MeshBasicMaterial({ color: 0xffc98a, transparent: true, opacity: 0 });
+        const botBar = new THREE.Mesh(bottomBarGeo, trimMat);
+        botBar.position.y = 1.33;
+        const legLStand = new THREE.Mesh(legStandGeo, backMat);
+        legLStand.position.set(-2.7, 0.68, 0);
+        const legRStand = new THREE.Mesh(legStandGeo, backMat);
+        legRStand.position.set(2.7, 0.68, 0);
+        wallGrp.add(botBar, legLStand, legRStand);
+
+        // Safely inside aisle (max outer x = 4.55 + 4.0*cos(0.28) = 8.4m << 10.6m wall brackets)
+        const baseX = ex.side * 4.55;
+        wallGrp.position.set(baseX, -1.6, ex.z);
+        wallGrp.rotation.y = -ex.side * 0.26;
+        wallGrp.visible = false;
+        scene.add(wallGrp);
+        artFrames.push({
+          idx,
+          side: ex.side,
+          baseX,
+          grp: wallGrp,
+          backMat,
+          artMat,
+          trimMat,
+          z: ex.z,
+          halfWindow: 9.5
+        });
+      });
+
+      let lastMeasuredScrollH = 0;
+      function syncArtWallCoords() {
+        const syNow = window.scrollY || window.pageYOffset || 0;
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        lastMeasuredScrollH = document.documentElement.scrollHeight;
+        artFrames.forEach((f) => {
+          const beatEl = document.querySelector(`.beat[data-exhibit="${f.idx}"]`);
+          if (!beatEl) return;
+          const rect = beatEl.getBoundingClientRect();
+          const absTop = rect.top + syNow;
+          const elCenter = absTop + rect.height * 0.45;
+          const pi = Math.min(0.96, Math.max(0.05, (elCenter - window.innerHeight * 0.5) / maxScroll));
+          const beatCamZ = 18 - pi * 208;
+          f.z = beatCamZ - EXHIBIT_VIEW_OFFSET;
+          f.grp.position.z = f.z;
+        });
+        for (let i = 0; i < artFrames.length; i++) {
+          let minNeighborDist = 20;
+          if (i > 0) minNeighborDist = Math.min(minNeighborDist, Math.abs(artFrames[i].z - artFrames[i - 1].z));
+          if (i < artFrames.length - 1) minNeighborDist = Math.min(minNeighborDist, Math.abs(artFrames[i + 1].z - artFrames[i].z));
+          artFrames[i].halfWindow = Math.max(5.5, Math.min(10.0, minNeighborDist * 0.45));
+        }
+      }
+      syncArtWallCoords();
+      window.addEventListener('load', syncArtWallCoords);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(syncArtWallCoords);
+      }
+
+      // Batched InstancedMesh Corridor Gantry Arches + LED Channels + Wall Fins (4 draw calls instead of 230!)
+      const corridorBrkGeo = makeBracketSolidGeo(10.6, 2.6, 0.65, 0.72, 1.45);
+      const corridorLedGeo = makeBracketLedGeo(10.6, 2.6, 0.65, 1.45);
+      const finBladeGeo = new THREE.BoxGeometry(0.18, 13.0, 0.75);
+
+      const dayBays = 10; // i = 0..9 (20 light arches spanning Entrance, Stack, & Career through -86.2m)
+      const darkBays = 15; // i = 10..24 (30 dark arches spanning Gallery & Contact through -203m)
+      const instDayArch = new THREE.InstancedMesh(corridorBrkGeo, lightStone, dayBays * 2);
+      const instDarkArch = new THREE.InstancedMesh(corridorBrkGeo, darkStone, darkBays * 2);
+      const instLed = new THREE.InstancedMesh(corridorLedGeo, warmEmissive, (dayBays + darkBays) * 2);
+      const instFin = new THREE.InstancedMesh(finBladeGeo, finMat, (dayBays + darkBays) * 6);
+
+      const dummy = new THREE.Object3D();
+      let dIdx = 0; let nIdx = 0; let lIdx = 0; let fIdx = 0;
+      for (let i = 0; i <= 24; i++) {
+        const z = -16 - i * 7.8;
+
+        // Left & Right C-brackets
+        dummy.position.set(-10.6, 3.7, z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        if (i < dayBays) instDayArch.setMatrixAt(dIdx++, dummy.matrix);
+        else instDarkArch.setMatrixAt(nIdx++, dummy.matrix);
+
+        dummy.position.set(-10.6, 3.7, z + 0.38);
+        dummy.updateMatrix();
+        instLed.setMatrixAt(lIdx++, dummy.matrix);
+
+        dummy.position.set(10.6, 3.7, z);
+        dummy.rotation.set(0, Math.PI, 0);
+        dummy.updateMatrix();
+        if (i < dayBays) instDayArch.setMatrixAt(dIdx++, dummy.matrix);
+        else instDarkArch.setMatrixAt(nIdx++, dummy.matrix);
+
+        dummy.position.set(10.6, 3.7, z + 0.38);
+        dummy.updateMatrix();
+        instLed.setMatrixAt(lIdx++, dummy.matrix);
+
+        // Outer architectural vertical wall fins
+        dummy.rotation.set(0, 0, 0);
+        for (let f = 0; f < 3; f++) {
+          const fz = z - f * 2.5;
+          dummy.position.set(-13.0, 4.6, fz);
+          dummy.updateMatrix();
+          instFin.setMatrixAt(fIdx++, dummy.matrix);
+
+          dummy.position.set(13.0, 4.6, fz);
+          dummy.updateMatrix();
+          instFin.setMatrixAt(fIdx++, dummy.matrix);
+        }
+      }
+      instDayArch.instanceMatrix.needsUpdate = true;
+      instDarkArch.instanceMatrix.needsUpdate = true;
+      instLed.instanceMatrix.needsUpdate = true;
+      instFin.instanceMatrix.needsUpdate = true;
+      scene.add(instDayArch, instDarkArch, instLed, instFin);
+
+      // Giant Rounded Sculptural Amber Brackets [ ] Framing Contact Terrace (-208m)
+      const contactBrkGeo = makeBracketSolidGeo(11.4, 3.1, 0.74, 0.95, 1.5);
+      const contactLedGeo = makeBracketLedGeo(11.4, 3.1, 0.74, 1.5);
+      [-11.2, 11.2].forEach((x) => {
+        const grp = new THREE.Group();
+        const body = new THREE.Mesh(contactBrkGeo, darkStone);
+        const led = new THREE.Mesh(contactLedGeo, warmEmissive);
+        led.position.z = x > 0 ? -0.52 : 0.52;
+        if (x > 0) grp.rotation.y = Math.PI;
+        grp.add(body, led);
+        grp.position.set(x, 4.0, -208);
+        scene.add(grp);
+      });
+
+      // Starfield Dust (strictly z <= -12 so no star ever sits giant right in front of camera lens!)
+      const starCount = 450;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPos[i * 3] = (Math.random() - 0.5) * 60;
+        starPos[i * 3 + 1] = Math.random() * 24 - 1;
+        starPos[i * 3 + 2] = -Math.random() * 210 - 12;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0x8fa6ff, size: 0.16, transparent: true, opacity: 0.72 });
+      scene.add(new THREE.Points(starGeo, starMat));
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        syncArtWallCoords();
+      });
+
+      const colFogDay = new THREE.Color(0xeae9e4);
+      const colFogHero = new THREE.Color(0x1b232e);
+      const colFogNight = new THREE.Color(0x0b0e14);
+      const colFloorDay = new THREE.Color(0xefeee8);
+      const colFloorHero = new THREE.Color(0x202836);
+      const colFloorNight = new THREE.Color(0x141822);
+      const reusableExhibitStates = artFrames.map((f) => ({
+        idx: f.idx, z: f.z, dist: 99, opacity: 0, visible: false
+      }));
+      const debugPayload = {
+        cameraZ: 18,
+        focusZ: 0,
+        walkerZ: 2,
+        strideAmp: 0,
+        artWallCount: artFrames.length,
+        texturesLoaded: 0,
+        activeExhibitIdx: -1,
+        exhibitStates: reusableExhibitStates
+      };
+
+      let timeTick = 0;
+      let walkPhase = 0;
+      let strideAmp = 0;
+      let lastFrameTs = performance.now();
+      (function animate3D() {
+        requestAnimationFrame(animate3D);
+        const nowTs = performance.now();
+        const dt = Math.min(0.1, Math.max(0.008, (nowTs - lastFrameTs) / 1000));
+        lastFrameTs = nowTs;
+        const camLerp = 1 - Math.exp(-14 * dt);
+        const walkLerp = 1 - Math.exp(-15 * dt);
+        timeTick += dt * 0.5;
+        const isDay = document.documentElement.getAttribute('data-theme') === 'day';
+        const isHero = camera.position.z > 6;
+        scene.fog.color.lerp(isDay ? colFogDay : (isHero ? colFogHero : colFogNight), 0.16);
+        floorMat.color.lerp(isDay ? colFloorDay : (isHero ? colFloorHero : colFloorNight), 0.16);
+        hemi.intensity += ((isDay ? 1.45 : 1.0) - hemi.intensity) * 0.14;
+        skyMat.opacity += ((isDay ? 0.0 : 0.9) - skyMat.opacity) * 0.14;
+
+        // Smooth camera in-and-out glide + slight velocity FOV zoom feel
+        const dz = cameraTargetZ - camera.position.z;
+        camera.position.z += dz * camLerp;
+        camLight.position.z = camera.position.z - 8;
+        const targetFov = 54 + Math.min(6, Math.abs(dz) * 0.3);
+        if (Math.abs(targetFov - camera.fov) > 0.025) {
+          camera.fov += (targetFov - camera.fov) * 0.18;
+          camera.updateProjectionMatrix();
+        }
+
+        camera.position.x += (pointerX * 1.65 - camera.position.x) * 0.15;
+        camera.position.y += (2.4 - pointerY * 0.75 - camera.position.y) * 0.15;
+        camera.lookAt(0, 2.0, camera.position.z - 22);
+
+        // Autonomous Neural Core Companion glides ahead of camera down full corridor
+        const desiredWalkerZ = cameraTargetZ - 16;
+        const wDelta = desiredWalkerZ - walker.position.z;
+        walker.position.z += wDelta * walkLerp;
+        const moveMag = Math.min(1.0, Math.abs(wDelta) * 0.35);
+        strideAmp += (moveMag - strideAmp) * 0.25;
+        if (Math.abs(wDelta) > 0.01) {
+          walkPhase += Math.max(0.14, Math.abs(wDelta) * 0.45) * (wDelta < 0 ? 1 : -1);
+        }
+
+        const spinBoost = 1 + strideAmp * 3.2;
+        gyroOuter.rotation.y = timeTick * 1.4 * spinBoost;
+        gyroOuter.rotation.x = Math.sin(timeTick * 0.9) * 0.45;
+        gyroInner.rotation.z = -timeTick * 2.0 * spinBoost;
+        shellMid.rotation.y = -timeTick * 0.8 * spinBoost;
+        const atContact = walker.position.z < -184;
+        exclGrp.visible = atContact;
+        walker.position.y = 0.06 + Math.sin(timeTick * 3.2) * 0.09 + (atContact ? 0.14 : 0);
+        groundHalo.position.y = -1.62 - (walker.position.y - 0.06);
+        walker.rotation.z = -pointerX * 0.12;
+        walker.rotation.x = strideAmp * -0.14;
+
+        if (document.documentElement.scrollHeight !== lastMeasuredScrollH) {
+          syncArtWallCoords();
+        }
+
+        // Strict Poster Sync: reveal each project poster only during its corresponding project beat
+        const focusZ = camera.position.z - EXHIBIT_VIEW_OFFSET;
+        let activeExhibitIdx = -1;
+        let bestVis = 0;
+        for (let i = 0; i < artFrames.length; i++) {
+          const f = artFrames[i];
+          const dist = Math.abs(f.z - focusZ);
+          const raw = Math.max(0, 1 - dist / f.halfWindow);
+          const vis = raw > 0.02 ? Math.pow(raw, 0.7) : 0;
+          const isVisibleNow = vis > 0.01;
+          if (isVisibleNow || f.grp.visible) {
+            f.grp.visible = isVisibleNow;
+            f.artMat.opacity = vis;
+            f.backMat.opacity = vis * 0.94;
+            f.trimMat.opacity = vis * 0.88;
+            const targetScale = 0.90 + vis * 0.10;
+            f.grp.scale.set(targetScale, targetScale, 1);
+            f.grp.position.x = f.baseX + f.side * (1 - vis) * 1.4;
+          }
+          if (vis > bestVis) {
+            bestVis = vis;
+            activeExhibitIdx = f.idx;
+          }
+          const st = reusableExhibitStates[i];
+          st.z = Number(f.z.toFixed(2));
+          st.dist = Number(dist.toFixed(2));
+          st.opacity = Number(vis.toFixed(3));
+          st.visible = isVisibleNow;
+        }
+
+        debugPayload.cameraZ = Number(camera.position.z.toFixed(2));
+        debugPayload.focusZ = Number(focusZ.toFixed(2));
+        debugPayload.walkerZ = Number(walker.position.z.toFixed(2));
+        debugPayload.strideAmp = Number(strideAmp.toFixed(3));
+        debugPayload.texturesLoaded = texturesLoaded;
+        debugPayload.activeExhibitIdx = activeExhibitIdx;
+        window.__akmDebug = debugPayload;
+
+        renderer.render(scene, camera);
+      })();
+    } catch (e) {
+      // Fallback safely when WebGL context is unavailable
+    }
+  })();
+
+  // =========================================================================
+  // 3. LENIS SMOOTH SCROLL, WAYFINDER, DAY/NIGHT AUTO-STAGE & SLIDING NAV
+  // =========================================================================
+  let lenis = null;
+  if (typeof Lenis !== 'undefined') {
+    try {
+      lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+      (function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      })(performance.now());
+    } catch (e) {}
+  }
+
+  const navLinks = Array.from(document.querySelectorAll('#navBar .nav__link'));
+  const navMarker = document.getElementById('navMarker');
+  const wayfinderLabel = document.getElementById('wayfinderLabel');
+  const themeToggle = document.getElementById('themeToggle');
+  const metaThemeColor = document.getElementById('metaThemeColor');
+  let themeMode = 'night'; // 'night' (default) | 'day' | 'auto'
+
+  function applyTheme(nextTheme) {
+    const resolved = nextTheme === 'day' ? 'day' : 'night';
+    document.documentElement.setAttribute('data-theme', resolved);
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', resolved === 'day' ? '#eae9e4' : '#08090b');
+    }
+  }
+  applyTheme('night');
+
+  const zoneNames = [
+    { id: 'home', label: 'Plaza' },
+    { id: 'about', label: 'Entrance hall' },
+    { id: 'expertise', label: 'Skills hall' },
+    { id: 'experience', label: 'Career corridor' },
+    { id: 'work', label: 'Gallery' },
+    { id: 'contact', label: 'Terrace' }
+  ];
+
+  function moveNavMarker(activeEl) {
+    if (!navMarker || !activeEl) return;
+    navMarker.style.setProperty('--marker-x', `${activeEl.offsetLeft}px`);
+    navMarker.style.setProperty('--marker-w', `${activeEl.offsetWidth}px`);
+  }
+
+  let cachedZoneOffsets = [];
+  let cachedMaxScroll = 1;
+  let lastMeters = -1;
+  let lastTheme = '';
+
+  function cacheZoneLayout() {
+    cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    cachedZoneOffsets = zoneNames.map((z) => {
+      const el = document.getElementById(z.id);
+      return {
+        id: z.id,
+        label: z.label,
+        top: el ? el.offsetTop : 0,
+        theme: el ? (el.getAttribute('data-theme-zone') || 'night') : 'night'
+      };
+    });
+  }
+  cacheZoneLayout();
+  window.addEventListener('load', cacheZoneLayout);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(cacheZoneLayout);
+  }
+
+  function syncScrollTelemetry(forceRecache = false) {
+    if (forceRecache === true || !cachedZoneOffsets.length) cacheZoneLayout();
+    const sy = window.scrollY || window.pageYOffset || 0;
+    const p = Math.min(1, Math.max(0, sy / cachedMaxScroll));
+    document.documentElement.style.setProperty('--progress', p.toFixed(4));
+
+    // Camera travels 18 -> -190 along 208m corridor (syncs with Three.js entrance portals)
+    cameraTargetZ = 18 - p * 208;
+    const meters = Math.min(208, Math.round(p * 208));
+
+    const triggerY = sy + window.innerHeight * 0.42;
+    let activeZone = cachedZoneOffsets[0];
+    for (let i = 0; i < cachedZoneOffsets.length; i++) {
+      if (cachedZoneOffsets[i].top <= triggerY) activeZone = cachedZoneOffsets[i];
+    }
+
+    if (wayfinderLabel && (meters !== lastMeters || activeZone.id !== window.__lastZoneId)) {
+      lastMeters = meters;
+      wayfinderLabel.textContent = `${activeZone.label} · ${String(meters).padStart(3, '0')} / 208 m`;
+    }
+
+    if (window.__lastZoneId !== activeZone.id) {
+      if (typeof window.__lastZoneId !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('akm:zonechange', { detail: { zone: activeZone.id } }));
+      }
+      window.__lastZoneId = activeZone.id;
+      navLinks.forEach((link) => {
+        const isMatch = link.getAttribute('data-sec') === activeZone.id;
+        link.classList.toggle('is-active', isMatch);
+        if (isMatch) moveNavMarker(link);
+      });
+    }
+
+    if (themeMode === 'auto' && lastTheme !== activeZone.theme) {
+      lastTheme = activeZone.theme;
+      applyTheme(activeZone.theme);
+    }
+  }
+
+  if (themeToggle) {
+    themeToggle.textContent = 'Mode: Night';
+    themeToggle.addEventListener('click', () => {
+      if (themeMode === 'night') {
+        themeMode = 'day';
+        themeToggle.textContent = 'Mode: Day';
+        applyTheme('day');
+      } else if (themeMode === 'day') {
+        themeMode = 'auto';
+        themeToggle.textContent = 'Auto: Stage';
+        lastTheme = '';
+        syncScrollTelemetry();
+      } else {
+        themeMode = 'night';
+        themeToggle.textContent = 'Mode: Night';
+        applyTheme('night');
+      }
     });
   }
 
-  document.querySelectorAll('.project-card, .obys-card, .timeline-card').forEach((card) => {
-    card.addEventListener('mousemove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
-    });
-  });
+  window.addEventListener('scroll', () => syncScrollTelemetry(false), { passive: true });
+  window.addEventListener('resize', () => syncScrollTelemetry(true));
+  syncScrollTelemetry(true);
 
-  // 4. GSAP ENTRANCE, SCROLL REVEALS & COUNTERS (NEVER TRAPS OPACITY AT 0)
-  function initHeroEntranceAnimation() {
-    if (typeof gsap === 'undefined') return;
-    gsap.from('.hero-copy > *', { y: 14, duration: 0.48, stagger: 0.05, ease: 'power3.out', clearProps: 'transform' });
-    gsap.from('#heroDeck', { y: 16, duration: 0.52, delay: 0.08, ease: 'power3.out', clearProps: 'transform' });
+  // Real-time IST Clock in Hero & Footer
+  function updateISTClock() {
+    const str = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).format(new Date()) + ' IST';
+    const el1 = document.getElementById('istTime');
+    const el2 = document.getElementById('footerTime');
+    if (el1) el1.textContent = str;
+    if (el2) el2.textContent = `NEW DELHI · ${str}`;
   }
+  updateISTClock();
+  setInterval(updateISTClock, 30000);
 
+  // Counters + Scroll-Driven Kinetic Card Reveals (UI animation polish)
+  const metricCounters = document.querySelectorAll('[data-counter]');
   if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
-    document.querySelectorAll('.gsap-reveal-section').forEach((sec) => {
-      const rect = sec.getBoundingClientRect();
-      if (rect.top < window.innerHeight * 1.15) return; // already visible or above
-      gsap.from(sec, {
-        y: 22,
-        duration: 0.65,
+    gsap.utils.toArray('.card, .entry, .rows__item').forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.95) return;
+      gsap.from(el, {
+        y: 28,
+        duration: 0.72,
         ease: 'power3.out',
-        clearProps: 'all',
-        scrollTrigger: { trigger: sec, start: 'top 92%', once: true }
+        clearProps: 'transform',
+        scrollTrigger: { trigger: el, start: 'top 92%', once: true }
       });
     });
 
-    const metricCounters = document.querySelectorAll('[data-counter]');
     if (metricCounters.length) {
-      const runCounters = () => {
+    ScrollTrigger.create({
+      trigger: '.obys-metrics-grid',
+      start: 'top 90%',
+      once: true,
+      onEnter: () => {
         metricCounters.forEach((el) => {
-          if (el.dataset.counted) return;
-          el.dataset.counted = '1';
           const raw = el.getAttribute('data-counter') || '0';
           const target = parseFloat(raw);
           const decimals = (raw.split('.')[1] || '').length;
           const obj = { val: 0 };
           gsap.to(obj, {
             val: target,
-            duration: 1.0,
+            duration: 1.1,
             ease: 'power2.out',
             onUpdate: () => {
               el.textContent = decimals ? obj.val.toFixed(decimals) : Math.round(obj.val).toString();
             }
           });
         });
-      };
-      ScrollTrigger.create({ trigger: '.obys-metrics-grid', start: 'top 95%', once: true, onEnter: runCounters });
+      }
+    });
     }
   }
 
-  // Magnetic subtle hover buttons
-  if (!isTouchDevice) {
-    document.querySelectorAll('.magnetic-btn').forEach((btn) => {
-      btn.addEventListener('mousemove', (e) => {
-        const r = btn.getBoundingClientRect();
-        const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
-        const dy = (e.clientY - (r.top + r.height / 2)) * 0.16;
-        btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+  // =========================================================================
+  // 4. INTERACTIVE EXPERTISE NODE FIELD & CONSTELLATION LINES
+  // =========================================================================
+  const techNodes = [
+    { name: 'Python', disc: ['agents', 'security', 'cloud', 'research'], depth: 1, projects: ['Self-Correcting Multi-Agent', 'AegisUndo Firewall', 'Revenue Risk MLOps', 'Job Command Center', 'Shorts Studio'] },
+    { name: 'LangGraph', disc: ['agents'], depth: 1, projects: ['Self-Correcting Multi-Agent'] },
+    { name: 'DSPy', disc: ['agents'], depth: 2, projects: ['Self-Correcting Multi-Agent'] },
+    { name: 'FastAPI', disc: ['agents', 'security', 'cloud'], depth: 1, projects: ['Self-Correcting Multi-Agent', 'Cloud Log Analytics', 'Revenue Risk MLOps'] },
+    { name: 'Pydantic', disc: ['agents'], depth: 2, projects: ['Self-Correcting Multi-Agent'] },
+    { name: 'MCP Firewall', disc: ['security', 'agents'], depth: 1, projects: ['AegisUndo Firewall'] },
+    { name: 'Ed25519', disc: ['security'], depth: 2, projects: ['AegisUndo Firewall'] },
+    { name: 'AES-256-GCM', disc: ['security'], depth: 2, projects: ['AegisUndo Firewall'] },
+    { name: 'LoRA DPO / NF4', disc: ['security', 'research'], depth: 1, projects: ['AegisUndo Firewall', 'Springer SQJ Research'] },
+    { name: '13-Rule AST Scan', disc: ['security', 'research'], depth: 2, projects: ['AegisUndo Firewall', 'Springer SQJ Research'] },
+    { name: 'AWS VPC / ALB', disc: ['cloud'], depth: 1, projects: ['Cloud Log Analytics'] },
+    { name: 'Terraform', disc: ['cloud'], depth: 1, projects: ['Cloud Log Analytics'] },
+    { name: 'Lambda & SNS', disc: ['cloud'], depth: 2, projects: ['Cloud Log Analytics'] },
+    { name: 'Trivy CVE Gates', disc: ['cloud', 'security'], depth: 2, projects: ['Cloud Log Analytics'] },
+    { name: 'Docker', disc: ['cloud', 'agents'], depth: 1, projects: ['Self-Correcting Multi-Agent', 'Cloud Log Analytics'] },
+    { name: 'IsolationForest', disc: ['cloud'], depth: 1, projects: ['Cloud Log Analytics'] },
+    { name: 'PyTorch', disc: ['cloud', 'research'], depth: 1, projects: ['Revenue Risk MLOps', 'AegisUndo Firewall', 'Springer SQJ Research'] },
+    { name: 'XGBoost', disc: ['cloud'], depth: 2, projects: ['Revenue Risk MLOps'] },
+    { name: 'Random Forest', disc: ['cloud'], depth: 2, projects: ['Revenue Risk MLOps'] },
+    { name: 'PSI / KS Drift', disc: ['cloud'], depth: 2, projects: ['Revenue Risk MLOps'] },
+    { name: 'SQL / PostgreSQL', disc: ['cloud'], depth: 1, projects: ['Revenue Risk MLOps', 'Cloud Log Analytics'] },
+    { name: 'OpenCV & FFmpeg', disc: ['research'], depth: 1, projects: ['Shorts Studio'] },
+    { name: 'Groq Whisper v3', disc: ['research', 'agents'], depth: 2, projects: ['Shorts Studio'] },
+    { name: 'Defects4J / Java', disc: ['research'], depth: 1, projects: ['Springer SQJ Research'] }
+  ];
+
+  const techField = document.getElementById('techField');
+  const techLinesSvg = document.getElementById('techLinesSvg');
+  const expFilters = document.querySelectorAll('#expFilters .exp-filter');
+  const panelCount = document.getElementById('panelCount');
+  const panelTitle = document.getElementById('panelTitle');
+  const panelDesc = document.getElementById('panelDesc');
+  const panelLinks = document.getElementById('panelLinks');
+  let selectedTech = null;
+
+  function drawConstellationLines(activeName) {
+    if (!techLinesSvg || !techField) return;
+    techLinesSvg.innerHTML = '';
+    if (!activeName) return;
+
+    const fieldRect = techField.getBoundingClientRect();
+    const activeNode = techNodes.find((n) => n.name === activeName);
+    if (!activeNode) return;
+
+    const pills = Array.from(techField.querySelectorAll('.node-pill'));
+    const activeEl = pills.find((p) => p.dataset.name === activeName);
+    if (!activeEl) return;
+    const ar = activeEl.getBoundingClientRect();
+    const ax = ar.left - fieldRect.left + ar.width / 2;
+    const ay = ar.top - fieldRect.top + ar.height / 2;
+
+    pills.forEach((pill) => {
+      if (pill.dataset.name === activeName) return;
+      const other = techNodes.find((n) => n.name === pill.dataset.name);
+      const sharesProject = other && other.projects.some((proj) => activeNode.projects.includes(proj));
+      pill.classList.toggle('is-linked', Boolean(sharesProject));
+      pill.classList.toggle('is-dimmed', !sharesProject);
+
+      if (sharesProject) {
+        const pr = pill.getBoundingClientRect();
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', ax);
+        line.setAttribute('y1', ay);
+        line.setAttribute('x2', pr.left - fieldRect.left + pr.width / 2);
+        line.setAttribute('y2', pr.top - fieldRect.top + pr.height / 2);
+        line.setAttribute('stroke', '#587bff');
+        line.setAttribute('stroke-width', '1.2');
+        line.setAttribute('stroke-opacity', '0.45');
+        line.setAttribute('stroke-dasharray', '4 4');
+        techLinesSvg.appendChild(line);
+      }
+    });
+  }
+
+  if (techField) {
+    // Organic distributed 2D/3D spatial coordinates across the hall (non-overlapping grid jitter)
+    const cols = 4;
+    techNodes.forEach((n, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'node-pill';
+      btn.textContent = n.name;
+      btn.dataset.name = n.name;
+      btn.dataset.depth = String(n.depth);
+      const col = idx % cols;
+      const row = Math.floor(idx / cols);
+      const nx = 14 + col * 24 + (row % 2 === 0 ? -3 : 4);
+      const ny = 10 + row * 15 + (col % 2 === 0 ? -2 : 3);
+      btn.style.setProperty('--nx', `${Math.min(86, Math.max(11, nx))}%`);
+      btn.style.setProperty('--ny', `${Math.min(88, Math.max(9, ny))}%`);
+      btn.style.setProperty('--ns', n.depth === 1 ? '1.02' : '0.92');
+      btn.addEventListener('click', () => {
+        selectedTech = selectedTech === n.name ? null : n.name;
+        techField.querySelectorAll('.node-pill').forEach((p) => {
+          p.classList.toggle('is-selected', p.dataset.name === selectedTech);
+          if (!selectedTech) {
+            p.classList.remove('is-linked', 'is-dimmed');
+          }
+        });
+        if (selectedTech) {
+          if (panelCount) panelCount.textContent = `USED IN ${n.projects.length} OF 7 VERIFIED SYSTEMS`;
+          if (panelTitle) panelTitle.textContent = n.name;
+          if (panelDesc) panelDesc.textContent = `Connected across co-occurring architecture nodes in ${n.projects.join(', ')}.`;
+          if (panelLinks) {
+            panelLinks.innerHTML = n.projects
+              .map((proj) => `<a href="#work" class="panel__link"><span>${proj}</span><span>↗</span></a>`)
+              .join('');
+          }
+          drawConstellationLines(selectedTech);
+        } else {
+          if (techLinesSvg) techLinesSvg.innerHTML = '';
+          if (panelCount) panelCount.textContent = '24 VERIFIED TECHNOLOGIES';
+          if (panelTitle) panelTitle.textContent = 'Select any node to trace architecture';
+          if (panelDesc) panelDesc.textContent = 'Click a discipline pill or any floating technology node to inspect which flagship systems ship it.';
+        }
       });
-      btn.addEventListener('mouseleave', () => {
-        btn.style.transform = '';
+      techField.appendChild(btn);
+    });
+
+    expFilters.forEach((fbtn) => {
+      fbtn.addEventListener('click', () => {
+        const disc = fbtn.dataset.disc || 'all';
+        expFilters.forEach((b) => b.classList.remove('is-active'));
+        fbtn.classList.add('is-active');
+        selectedTech = null;
+        if (techLinesSvg) techLinesSvg.innerHTML = '';
+        let matchCount = 0;
+        techField.querySelectorAll('.node-pill').forEach((pill) => {
+          const item = techNodes.find((n) => n.name === pill.dataset.name);
+          const ok = disc === 'all' || (item && item.disc.includes(disc));
+          if (ok) matchCount++;
+          pill.classList.remove('is-selected', 'is-linked');
+          pill.classList.toggle('is-dimmed', !ok);
+        });
+        if (panelCount) panelCount.textContent = `${matchCount} VERIFIED NODES HIGHLIGHTED`;
+        if (panelTitle) panelTitle.textContent = fbtn.textContent;
       });
     });
   }
 
-  // 5. TYPEWRITER ROLES
-  const typewriterEl = document.getElementById('typewriterText');
-  const roles = [
-    'Agentic AI & Zero-Trust Systems Engineer',
-    'AWS Terraform & Drift-Triggered MLOps Builder',
-    'Springer SQJ Researcher · M.Tech CS @ DTU'
+  // =========================================================================
+  // 5. FULL-SCREEN CASE STUDY OVERLAYS (#111317 PLATE + ANIMATED SVG BLUEPRINTS)
+  // =========================================================================
+  const caseData = [
+    {
+      id: 'multiagent',
+      title: 'Self-Correcting Multi-Agent AI System',
+      meta: { role: 'Creator & Backend Architect', impact: '+35% Quality · -40% Hallucinations', repo: 'https://github.com/Theankitmishra/self-correcting-multi-agent' },
+      overview: 'Stateful cyclic LangGraph orchestration pairing Writer, DSPy-compiled Reviewer Judge, and Human-in-the-Loop checkpoint nodes behind async FastAPI SSE streams.',
+      challenge: 'Single-pass LLM prompts drift under ambiguous specs, producing unsupported claims in production answers.',
+      solution: 'Engineered a cyclic reflection graph backed by Pydantic rubrics: failed judge checks automatically route back to a targeted Reviser node before reaching human approval.',
+      features: [
+        '01 · Autonomous Cyclic Judge Loops improving output faithfulness by 35% and cutting hallucinations 40%.',
+        '02 · Persistent state checkpointing saving 10+ engineering hours per release cycle across 500+ concurrent users.',
+        '03 · Live interactive 4-stage pipeline sandbox embedded directly inside this portfolio.'
+      ],
+      nodes: ['Ingest / FastAPI', 'LangGraph Router', 'DSPy Reviewer Judge', 'HITL Gate & SSE'],
+      demoAction: 'agent'
+    },
+    {
+      id: 'aegis',
+      title: 'AegisUndo — Zero-Trust AI Agent Security Platform',
+      meta: { role: 'Security & AI Systems Engineer', impact: '<15ms Rollback · 13/13 Tests', repo: 'https://github.com/Theankitmishra/aegis-undo' },
+      overview: '7-layer runtime security proxy and MCP stdio firewall intercepting OpenAI, Anthropic, Gemini, and filesystem tool executions before irreversible damage happens.',
+      challenge: 'Prompt injections and rogue MCP tool invocations can exfiltrate secrets or corrupt local workspaces within milliseconds.',
+      solution: 'Built a 13-rule AST/MCP/Dockerfile/Terraform static scanner paired with Ed25519 anti-replay verification, AES-256-GCM vaulting, Canary honeytokens, and PyTorch LoRA DPO alignment.',
+      features: [
+        '01 · 13-rule scanner distinguishes 0/100 vulnerable targets from 100/100 hardened repos.',
+        '02 · Deterministic workspace snapshot engine reverts unauthorized edits in <15ms.',
+        '03 · Validated end-to-end with 13/13 automated adversarial security tests passing.'
+      ],
+      nodes: ['Agent Call Ingress', 'Ed25519 + Honeytokens', '13-Rule AST & LoRA DPO', '<15ms Undo Snapshot'],
+      demoAction: null
+    },
+    {
+      id: 'cloud',
+      title: 'Cloud Log Analytics & Anomaly Detection',
+      meta: { role: 'Cloud & ML Engineer', impact: '5,000+ Events/s · 99.98% Prec.', repo: 'https://github.com/Theankitmishra/cloud-log-analytics' },
+      overview: 'Multi-AZ AWS VPC (10.0.0.0/16) provisioning 8 core AWS services via Terraform, streaming real-time microservice telemetry through IsolationForest ML anomaly detection.',
+      challenge: 'High-volume API bursts overwhelm static threshold alerts and leak CVEs without strict container & metadata hardening.',
+      solution: 'Provisioned ALB, EC2 Auto Scaling, Multi-AZ RDS PostgreSQL, Lambda, CloudWatch, SNS, Secrets Manager, and EventBridge using non-root Docker, IMDSv2, and Trivy CI gates.',
+      features: [
+        '01 · Streams 5,000+ events/sec cleanly over Server-Sent Events at 99.98% anomaly precision.',
+        '02 · Reduces false-positive paging noise by 40% via 4D feature aggregation.',
+        '03 · Includes live interactive AWS Traffic Simulator modal right inside this portfolio.'
+      ],
+      nodes: ['ALB + Multi-AZ EC2', 'FastAPI Async Ingest', 'Lambda IsolationForest', 'AWS SNS + Dashboard'],
+      demoAction: 'cloud'
+    },
+    {
+      id: 'mlops',
+      title: 'Revenue Risk & Drift-Triggered MLOps Engine',
+      meta: { role: 'MLOps & Data Systems Engineer', impact: '+$654K Gain · 0.83 ROC-AUC', repo: 'https://github.com/Theankitmishra/customer-churn-analytics' },
+      overview: 'Production revenue-protection pipeline across 50,000+ SQL warehouse records combining PyTorch, Gradient Boosting, Random Forest, and 4 K-Means behavioral cohorts.',
+      challenge: 'Static churn classifiers silently degrade as customer spend distributions shift over quarters.',
+      solution: 'Implemented automated PSI & Kolmogorov-Smirnov drift monitors, SHA-256 Champion/Challenger promotion gates, and decision-threshold calibration for net financial ROI.',
+      features: [
+        '01 · Achieved 0.83 ROC-AUC with calibrated intervention thresholds yielding +$654K net gain.',
+        '02 · Sub-5ms FastAPI scoring endpoints verified by 10/10 automated unit & contract checks.',
+        '03 · Cryptographically hashed model artifacts prevent unverified weight promotion.'
+      ],
+      nodes: ['50K+ SQL Warehouse', 'Ensemble + 4 K-Means', 'PSI / KS Drift Gate', '<5ms FastAPI Scoring'],
+      demoAction: null
+    },
+    {
+      id: 'jobcopilot',
+      title: 'Job Command Center — Model-Agnostic AI Job Copilot',
+      meta: { role: 'Creator & Full-Stack Systems Builder', impact: '8/8 Tests · 100/100 ATS Router · Vercel Live', repo: 'https://github.com/Theankitmishra/job-copilot' },
+      overview: 'Model-agnostic automated job search cockpit pulling public ATS boards (Greenhouse, Lever, Ashby, Remotive) with multi-location proximity scoring, BYOK AI tailoring, and zero-fabrication resume verification.',
+      challenge: 'Conventional job automation tools lock users into one paid LLM API and hallucinate unverified skills onto tailored resumes.',
+      solution: 'Engineered a Python + Vercel serverless pipeline supporting Groq Llama 3.3, Qwen 2.5, Ollama local, Gemini, OpenAI, Claude, or zero-key offline heuristics behind SSRF/prompt-injection guards and Cross-ATS 100/100 CV verification.',
+      features: [
+        '01 · Multi-location proximity engine prioritizing Delhi NCR (+18), Indian hubs (+13), and remote roles.',
+        '02 · Security-hardened URL ingestion (SSRF + prompt-injection stripper in guard.py / url_fetcher.py).',
+        '03 · Live deployed editorial UI (Noir / Crimson / Studio themes) validated by 8/8 automated unit tests.'
+      ],
+      nodes: ['ATS Feeds + URL Guard', 'Proximity Fit Scorer', 'BYOK Multi-LLM Engine', '100/100 CV + Cockpit'],
+      liveUrl: 'https://jobcopilot-alpha.vercel.app',
+      demoAction: null
+    },
+    {
+      id: 'shorts',
+      title: 'Shorts Studio — Video Perception & RSI Pipeline',
+      meta: { role: 'CV & Multimedia Pipeline Builder', impact: '~90% Smaller Ingest · 6-Rubric RSI', repo: 'https://github.com/Theankitmishra/yt-shorts' },
+      overview: 'Open-source video-to-Shorts system performing audio-first yt-dlp ingest, Groq Whisper v3 / offline faster-whisper transcription, OpenCV face tracking, and 1080×1920 FFmpeg renders.',
+      challenge: 'Conventional AI clippers waste gigabytes downloading full 1080p streams before identifying usable spoken hooks.',
+      solution: 'Fetches lightweight audio first (~90% smaller downloads), scores hook + loudness peaks, evaluates 6 Recursive Self-Improvement rubrics, and selectively renders cropped HD frames.',
+      features: [
+        '01 · ~90% bandwidth reduction via selective two-phase yt-dlp segment fetching.',
+        '02 · OpenCV talking-head vs screen-share routing with word-synced .ass karaoke subtitles.',
+        '03 · Supports 100% offline faster-whisper alongside Groq LPU acceleration.'
+      ],
+      nodes: ['Audio-First yt-dlp', 'Groq / faster-whisper', '6-Rubric RSI Scorer', 'OpenCV + 1080×1920'],
+      demoAction: null
+    },
+    {
+      id: 'research',
+      title: 'Offline 4-Bit NF4 LLM Mutation Testing (DTU — Springer SQJ)',
+      meta: { role: 'First Author · DTU Research', impact: '98.9% Detection · 4.2 GB VRAM', repo: 'https://github.com/Theankitmishra' },
+      overview: '6-stage offline mutation testing architecture compressing DeepSeek-Coder-6.7B and Qwen2.5-Coder-7B to 4-bit NormalFloat (NF4) for commodity GPUs.',
+      challenge: 'LLM mutant generators often produce syntactically trivial clones or uncompilable edits requiring costly cloud clusters.',
+      solution: 'Paired 4-bit NF4 quantization (4.2–4.6 GB VRAM) with AST equivalence pruning across 90 Defects4J v2.0 Java faults and 17,295 unit tests.',
+      features: [
+        '01 · Generated 1,159 semantic mutants achieving 95.8%–96.1% compilation reliability.',
+        '02 · Cut duplicate kills 3.3× (27.2% → 8.2%) while reaching 98.9% combined fault detection.',
+        '03 · Authored as Graduate Research Fellow at Delhi Technological University.'
+      ],
+      nodes: ['Defects4J Target AST', '4-Bit NF4 Code LLM', 'AST Duplicate Filter', '98.9% Test Suite Kill'],
+      demoAction: null
+    }
   ];
-  let rIdx = 0, cIdx = 0, deleting = false;
-  function tickTypewriter() {
-    if (!typewriterEl) return;
-    const word = roles[rIdx];
-    if (!deleting) {
-      cIdx++;
-      typewriterEl.textContent = word.slice(0, cIdx);
-      if (cIdx === word.length) {
-        deleting = true;
-        setTimeout(tickTypewriter, 2000);
-        return;
+
+  const caseOverlay = document.getElementById('caseOverlay');
+  const caseBody = document.getElementById('caseBody');
+  const caseCounter = document.getElementById('caseCounter');
+  const closeCaseBtn = document.getElementById('closeCaseBtn');
+  const prevCaseBtn = document.getElementById('prevCaseBtn');
+  const nextCaseBtn = document.getElementById('nextCaseBtn');
+  const wipeEl = document.getElementById('wipe');
+  let activeCaseIdx = 0;
+
+  function buildBlueprintSvg(nodes) {
+    const xs = [60, 290, 520, 750];
+    return `
+      <svg class="blueprint__svg" viewBox="0 0 980 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <path id="flowPath" d="M 155 105 L 845 105" />
+        </defs>
+        <path d="M 155 105 L 845 105" stroke="rgba(234,233,228,0.28)" stroke-width="2" stroke-dasharray="4 6" />
+        <circle r="5" fill="#587bff">
+          <animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#flowPath" /></animateMotion>
+        </circle>
+        <circle r="4" fill="#ffc98a">
+          <animateMotion dur="2.6s" begin="1.3s" repeatCount="indefinite"><mpath href="#flowPath" /></animateMotion>
+        </circle>
+        ${nodes.map((label, idx) => `
+          <g transform="translate(${xs[idx]}, 55)">
+            <rect width="190" height="100" rx="14" fill="#17191d" stroke="${idx % 2 === 0 ? '#587bff' : '#ffc98a'}" stroke-width="1.5" />
+            <text x="16" y="34" fill="#a8adb7" font-family="DM Mono, monospace" font-size="11">STAGE 0${idx + 1}</text>
+            <text x="16" y="64" fill="#eae9e4" font-family="Sora, sans-serif" font-size="13.5" font-weight="500">${label}</text>
+          </g>
+        `).join('')}
+      </svg>
+    `;
+  }
+
+  function renderCaseStudy(idx) {
+    activeCaseIdx = (idx + caseData.length) % caseData.length;
+    const c = caseData[activeCaseIdx];
+    if (caseCounter) caseCounter.textContent = `0${activeCaseIdx + 1} / 0${caseData.length}`;
+    if (!caseBody) return;
+
+    const demoBtn = c.demoAction === 'agent'
+      ? `<button type="button" class="pill pill--solid" id="overlayLaunchAgent">Launch Interactive AI Sandbox ↗</button>`
+      : (c.demoAction === 'cloud'
+        ? `<button type="button" class="pill pill--solid" id="overlayLaunchCloud">Open Live Traffic Simulator ↗</button>`
+        : (c.liveUrl
+          ? `<a href="${c.liveUrl}" target="_blank" rel="noopener noreferrer" class="pill pill--solid">Open Live App ↗</a>`
+          : ''));
+
+    caseBody.innerHTML = `
+      <h2 class="case__title">${c.title}</h2>
+      <dl class="case__meta">
+        <div><dt>Role</dt><dd>${c.meta.role}</dd></div>
+        <div><dt>Verified Benchmark</dt><dd style="color:var(--warm);">${c.meta.impact}</dd></div>
+        <div><dt>Repository</dt><dd><a href="${c.meta.repo}" target="_blank" rel="noopener noreferrer" style="color:var(--blue); text-decoration:underline;">GitHub ↗</a></dd></div>
+      </dl>
+
+      <div class="case__plate">${buildBlueprintSvg(c.nodes)}</div>
+
+      <div class="case__split">
+        <div class="case__label">Overview</div>
+        <p style="margin:0; font-size:var(--step-1); color:var(--plate-fg);">${c.overview}</p>
+      </div>
+
+      <div class="case__cols">
+        <div>
+          <div class="case__label" style="margin-bottom:0.5rem;">Challenge</div>
+          <p style="margin:0; color:var(--plate-soft);">${c.challenge}</p>
+        </div>
+        <div>
+          <div class="case__label" style="margin-bottom:0.5rem; color:var(--warm);">Architecture Solution</div>
+          <p style="margin:0; color:var(--plate-soft);">${c.solution}</p>
+        </div>
+      </div>
+
+      <div class="case__features">
+        ${c.features.map((f) => {
+          const [num, ...rest] = f.split(' · ');
+          return `<div class="case__feat-row"><span class="case__feat-num">${num}</span><span>${rest.join(' · ')}</span></div>`;
+        }).join('')}
+      </div>
+
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; padding-top:1.5rem;">
+        ${demoBtn}
+        <button type="button" class="pill" id="overlayNextBtn">Next case study →</button>
+      </div>
+    `;
+
+    const launchA = document.getElementById('overlayLaunchAgent');
+    if (launchA) launchA.addEventListener('click', () => { closeCaseOverlay(); document.getElementById('openAgentModalBtn')?.click(); });
+    const launchC = document.getElementById('overlayLaunchCloud');
+    if (launchC) launchC.addEventListener('click', () => { closeCaseOverlay(); document.getElementById('openCloudGalleryBtn')?.click(); });
+    const nextB = document.getElementById('overlayNextBtn');
+    if (nextB) nextB.addEventListener('click', () => renderCaseStudy(activeCaseIdx + 1));
+  }
+
+  function resetCursorState() {
+    const c = document.getElementById('cursor');
+    if (c) c.setAttribute('data-state', 'default');
+  }
+
+  function openCaseOverlay(caseId) {
+    resetCursorState();
+    const idx = Math.max(0, caseData.findIndex((c) => c.id === caseId));
+    if (wipeEl) wipeEl.classList.add('is-active');
+    setTimeout(() => {
+      renderCaseStudy(idx);
+      if (caseOverlay) {
+        caseOverlay.classList.add('is-open');
+        caseOverlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
       }
-    } else {
-      cIdx--;
-      typewriterEl.textContent = word.slice(0, cIdx);
-      if (cIdx === 0) {
-        deleting = false;
-        rIdx = (rIdx + 1) % roles.length;
-      }
-    }
-    setTimeout(tickTypewriter, deleting ? 26 : 48);
-  }
-  if (typewriterEl) setTimeout(tickTypewriter, 900);
-
-  // 6. HERO WARM CRIMSON / GOLD DUST CANVAS (ZERO CYAN)
-  const canvas = document.getElementById('heroCanvas');
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    let dots = [];
-    function resizeCanvas() {
-      canvas.width = canvas.offsetWidth || window.innerWidth;
-      canvas.height = canvas.offsetHeight || 620;
-      const count = Math.min(55, Math.floor((canvas.width * canvas.height) / 18000));
-      dots = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 1.8 + 0.6,
-        vx: (Math.random() - 0.5) * 0.25,
-        vy: (Math.random() - 0.5) * 0.25,
-        gold: Math.random() > 0.6
-      }));
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-    (function drawCanvas() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const isStudio = document.documentElement.getAttribute('data-theme') === 'studio';
-      dots.forEach((d) => {
-        d.x = (d.x + d.vx + canvas.width) % canvas.width;
-        d.y = (d.y + d.vy + canvas.height) % canvas.height;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = d.gold
-          ? (isStudio ? 'rgba(20, 20, 22, 0.25)' : 'rgba(247, 227, 99, 0.52)')
-          : 'rgba(232, 9, 43, 0.55)';
-        ctx.fill();
-      });
-      requestAnimationFrame(drawCanvas);
-    })();
+      if (wipeEl) wipeEl.classList.remove('is-active');
+    }, 320);
   }
 
-  // 7. INTERACTIVE HERO SHOWCASE DECK
-  const deckSlides = [
-    {
-      index: '01 / 05',
-      img: 'assets/multi-agent-preview.png',
-      title: 'Self-Correcting Multi-Agent AI',
-      desc: 'Stateful LangGraph workflow with DSPy judge loops & HITL checkpoints cutting hallucinations by 40% across 500+ users.',
-      metric: '+35% Quality · -40% Hallucinations'
-    },
-    {
-      index: '02 / 05',
-      img: 'assets/aegis_undo_architecture.png',
-      title: 'AegisUndo — Zero-Trust AI Firewall',
-      desc: '7-layer MCP stdio & LLM proxy with 13-rule AST/IaC scanner, Ed25519 verification, LoRA DPO, and sub-15ms rollback.',
-      metric: '<15ms Rollback · 13/13 Security Tests'
-    },
-    {
-      index: '03 / 05',
-      img: 'assets/cloud-analytics-preview.png',
-      title: 'Cloud Log Analytics & Anomaly Engine',
-      desc: 'Multi-AZ AWS VPC (8 services) provisioned via Terraform + Trivy CVE gates + IsolationForest streaming telemetry.',
-      metric: '5,000+ Events/s · 99.98% Precision'
-    },
-    {
-      index: '04 / 05',
-      img: 'assets/production_deployment_architecture.gif',
-      title: 'Revenue Risk & Drift MLOps Engine',
-      desc: '50,000+ SQL records feeding PyTorch, XGBoost & RF (0.83 ROC-AUC) with PSI/KS drift monitors & SHA-256 gates.',
-      metric: '+$654K Gain · <5ms Inference'
-    },
-    {
-      index: '05 / 05',
-      img: 'assets/dtu_research_motion_breakthrough.gif',
-      title: 'Shorts Studio & DTU 4-Bit Research',
-      desc: 'Audio-first Groq Whisper + OpenCV Shorts engine (~90% smaller downloads) alongside 98.9% Defects4J LLM research.',
-      metric: '98.9% Detection · 4.2 GB VRAM'
-    }
-  ];
-  let slidePos = 0;
-  const deckIdx = document.getElementById('deckIndex');
-  const deckImg = document.getElementById('deckImage');
-  const deckTitle = document.getElementById('deckTitle');
-  const deckDesc = document.getElementById('deckDesc');
-  const deckMetric = document.getElementById('deckMetric');
-  const deckPrev = document.getElementById('deckPrev');
-  const deckNext = document.getElementById('deckNext');
-
-  function renderSlide(idx) {
-    slidePos = (idx + deckSlides.length) % deckSlides.length;
-    const s = deckSlides[slidePos];
-    if (deckIdx) deckIdx.textContent = s.index;
-    if (deckTitle) deckTitle.textContent = s.title;
-    if (deckDesc) deckDesc.textContent = s.desc;
-    if (deckMetric) deckMetric.textContent = s.metric;
-    if (deckImg) {
-      deckImg.style.opacity = '0.25';
-      setTimeout(() => {
-        deckImg.src = s.img;
-        deckImg.style.opacity = '1';
-      }, 120);
-    }
+  function closeCaseOverlay() {
+    if (!caseOverlay || !caseOverlay.classList.contains('is-open')) return;
+    caseOverlay.classList.remove('is-open');
+    caseOverlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
   }
-  if (deckPrev) deckPrev.addEventListener('click', () => renderSlide(slidePos - 1));
-  if (deckNext) deckNext.addEventListener('click', () => renderSlide(slidePos + 1));
 
-  // 8. TRACK FILTER PILLS (#projectFilters)
-  const filterBtns = document.querySelectorAll('#projectFilters .track-pill');
-  const projectCards = document.querySelectorAll('#projects .project-card');
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const f = btn.getAttribute('data-filter') || 'all';
-      filterBtns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      projectCards.forEach((card) => {
-        const tracks = (card.getAttribute('data-track') || '').split(/\s+/);
-        const show = f === 'all' || tracks.includes(f);
-        card.classList.toggle('is-hidden', !show);
-      });
-    });
+  document.querySelectorAll('.open-case-btn').forEach((btn) => {
+    btn.addEventListener('click', () => openCaseOverlay(btn.dataset.case));
   });
+  if (closeCaseBtn) closeCaseBtn.addEventListener('click', closeCaseOverlay);
+  if (prevCaseBtn) prevCaseBtn.addEventListener('click', () => renderCaseStudy(activeCaseIdx - 1));
+  if (nextCaseBtn) nextCaseBtn.addEventListener('click', () => renderCaseStudy(activeCaseIdx + 1));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCaseOverlay(); });
 
-  // 9. 3-THEME CYCLER (NOIR -> CRIMSON -> STUDIO)
-  const themeToggle = document.getElementById('themeToggle');
-  const themes = ['noir', 'crimson', 'studio'];
-  const themeLabels = { noir: 'Theme: Noir', crimson: 'Theme: Crimson', studio: 'Theme: Studio' };
+  // =========================================================================
+  // 6. MORPHING CURSOR, MOBILE DRAWER & COPY TOAST
+  // =========================================================================
+  const cursor = document.getElementById('cursor');
+  const cursorLabel = document.getElementById('cursorLabel');
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-  function applyTheme(name) {
-    const clean = name === 'light' ? 'studio' : (themes.includes(name) ? name : 'noir');
-    document.documentElement.setAttribute('data-theme', clean);
-    if (themeToggle) themeToggle.textContent = themeLabels[clean];
-    try { localStorage.setItem('akm_clean_theme', clean); } catch (e) {}
+  if (!isTouch && cursor) {
+    document.addEventListener('mousemove', (e) => {
+      pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+      pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+      document.documentElement.style.setProperty('--px', pointerX.toFixed(3));
+      document.documentElement.style.setProperty('--py', pointerY.toFixed(3));
+
+      cursor.classList.add('is-visible');
+      cursor.style.setProperty('--cx', `${e.clientX}px`);
+      cursor.style.setProperty('--cy', `${e.clientY}px`);
+      cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+
+      const labeled = e.target.closest('[data-cursor]');
+      const interactive = e.target.closest('a, button');
+      if (labeled) {
+        cursor.setAttribute('data-state', 'label');
+        if (cursorLabel) cursorLabel.textContent = labeled.getAttribute('data-cursor') || 'OPEN';
+      } else if (interactive) {
+        cursor.setAttribute('data-state', 'link');
+      } else {
+        cursor.setAttribute('data-state', 'default');
+      }
+    }, { passive: true });
+    document.addEventListener('mousedown', () => cursor.classList.add('is-down'));
+    document.addEventListener('mouseup', () => cursor.classList.remove('is-down'));
   }
 
-  let initialTheme = document.documentElement.getAttribute('data-theme') || 'noir';
-  applyTheme(initialTheme);
-
-  if (themeToggle) {
-    themeToggle.addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme') || 'noir';
-      const next = themes[(themes.indexOf(cur) + 1) % themes.length];
-      applyTheme(next);
-    });
-  }
-
-  // 10. MOBILE NAV DRAWER & CLIPBOARD TOAST
   const menuBtn = document.getElementById('menuBtn');
   const navMenu = document.getElementById('navMenu');
   if (menuBtn && navMenu) {
     menuBtn.addEventListener('click', () => navMenu.classList.toggle('open'));
-    navMenu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => navMenu.classList.remove('open'));
-    });
+    navMenu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => navMenu.classList.remove('open')));
   }
 
   const toast = document.getElementById('toast');
@@ -390,8 +1361,438 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-
   // =========================================================================
+  // 7. DKTON-INSPIRED WEB AUDIO STUDIO ATMOSPHERE + EVERY BUTTON FOLEY
+  // =========================================================================
+  const soundToggle = document.getElementById('soundToggle');
+  const soundRing = document.getElementById('soundRing');
+  const soundTooltip = document.getElementById('soundTooltip');
+  const waveBars = Array.from(document.querySelectorAll('#soundToggle .wave-bar'));
+  const pulseButtons = Array.from(document.querySelectorAll('#heroPulseRack .pulse-bar-btn'));
+
+  let audioCtx = null;
+  let masterGain = null;
+  let ambientGain = null;
+  let savedSoundPref = null;
+  try { savedSoundPref = localStorage.getItem('akm_sound_state'); } catch (e) {}
+  let userManuallyMuted = savedSoundPref === 'off';
+  let soundOn = !userManuallyMuted;
+  let audioUnlocked = false;
+
+  function ensureAudioCtx() {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = soundOn ? 1.0 : 0.0001;
+    masterGain.connect(audioCtx.destination);
+    // Zero constant drone/oscillator loops — 100% reactive studio foley only
+    return audioCtx;
+  }
+
+  function unlockAudioFromGesture() {
+    audioUnlocked = true;
+    if (!soundOn) return;
+    const ctx = ensureAudioCtx();
+    if (ctx && masterGain) {
+      masterGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.015);
+    }
+  }
+  window.addEventListener('pointerdown', unlockAudioFromGesture, { once: true, capture: true, passive: true });
+  window.addEventListener('keydown', unlockAudioFromGesture, { once: true, capture: true, passive: true });
+  window.addEventListener('touchstart', unlockAudioFromGesture, { once: true, capture: true, passive: true });
+
+  function spawnRippleAndNote(x, y, withNote = false) {
+    const drop = document.createElement('span');
+    drop.className = 'dk-drop';
+    drop.style.left = `${x}px`;
+    drop.style.top = `${y}px`;
+    document.body.appendChild(drop);
+    setTimeout(() => drop.remove(), 580);
+
+    if (withNote) {
+      const note = document.createElement('span');
+      note.className = 'dk-note';
+      note.textContent = '♪';
+      note.style.left = `${x - 4}px`;
+      note.style.top = `${y - 14}px`;
+      document.body.appendChild(note);
+      setTimeout(() => note.remove(), 920);
+    }
+  }
+
+  // Audible, warm acoustic pluck / chord harmonic
+  function playTone(freq, duration = 0.65, type = 'triangle', peak = 0.34) {
+    if (!soundOn || (!audioUnlocked && !audioCtx)) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx || !masterGain) return;
+    const now = ctx.currentTime;
+
+    const osc = ctx.createOscillator();
+    const harm = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const g = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    harm.type = 'sine';
+    harm.frequency.setValueAtTime(freq * 2, now);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.min(3400, freq * 7.5), now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.3), now + duration * 0.85);
+
+    const harmGain = ctx.createGain();
+    harmGain.gain.value = 0.35;
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.009);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    osc.connect(filter);
+    harm.connect(harmGain);
+    harmGain.connect(filter);
+    filter.connect(g);
+    g.connect(masterGain);
+
+    osc.start(now);
+    harm.start(now);
+    osc.stop(now + duration + 0.04);
+    harm.stop(now + duration + 0.04);
+  }
+
+  // Soft damped ceramic/felt click (zero harsh high-frequency beep)
+  function playStudioClick(pitch = 320) {
+    if (!soundOn) return;
+    audioUnlocked = true;
+    const ctx = ensureAudioCtx();
+    if (!ctx || !masterGain) return;
+    const fire = () => {
+      const now = ctx.currentTime + 0.005;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(75, pitch * 0.38), now + 0.055);
+
+      filter.type = 'lowpass';
+      filter.frequency.value = 1200;
+
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.24, now + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+
+      osc.connect(filter);
+      filter.connect(g);
+      g.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + 0.085);
+    };
+    if (ctx.state === 'suspended') {
+      ctx.resume().then(fire);
+    } else {
+      fire();
+    }
+  }
+
+  // Subtle muted pulse tick triggered ONLY while scrolling (stops immediately when scroll stops)
+  let lastScrollTickAt = 0;
+  let lastScrollTickY = window.scrollY || 0;
+  window.addEventListener('scroll', () => {
+    const sy = window.scrollY || 0;
+    const dy = Math.abs(sy - lastScrollTickY);
+    lastScrollTickY = sy;
+    if (!soundOn || dy < 16) return;
+    const nowMs = performance.now();
+    if (nowMs - lastScrollTickAt < 95) return;
+    lastScrollTickAt = nowMs;
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const p = Math.min(1, Math.max(0, sy / maxS));
+    playTone(135 + p * 90, 0.045, 'sine', 0.055);
+  }, { passive: true });
+
+  // Soft audible silk sweep for dark case-study overlays
+  function playWipeWhoosh() {
+    if (!soundOn || (!audioUnlocked && !audioCtx)) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx || !masterGain) return;
+    const now = ctx.currentTime;
+    const bufSize = Math.floor(ctx.sampleRate * 0.32);
+    const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(820, now);
+    filter.frequency.exponentialRampToValueAtTime(160, now + 0.3);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.24, now + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.31);
+
+    src.connect(filter);
+    filter.connect(g);
+    g.connect(masterGain);
+    src.start(now);
+  }
+
+  function setSoundState(nextOn, playCue = true, allowCtx = true) {
+    soundOn = Boolean(nextOn);
+    if (allowCtx) audioUnlocked = true;
+    const ctx = allowCtx ? ensureAudioCtx() : null;
+    document.documentElement.setAttribute('data-sound-state', soundOn ? 'on' : 'off');
+    if (soundToggle) soundToggle.setAttribute('aria-pressed', String(soundOn));
+    if (soundTooltip) soundTooltip.textContent = soundOn ? 'SOUND OFF' : 'SOUND ON';
+    if (soundToggle) soundToggle.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
+
+    if (soundRing && allowCtx) {
+      soundRing.classList.remove('is-popping');
+      void soundRing.offsetWidth;
+      soundRing.classList.add('is-popping');
+    }
+
+    if (ctx && masterGain) {
+      if (soundOn) {
+        masterGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.015);
+        if (playCue) {
+          playTone(220, 0.38, 'sine', 0.18);
+          setTimeout(() => playTone(329.63, 0.45, 'triangle', 0.15), 75);
+        }
+      } else {
+        if (playCue) playStudioClick(160);
+        masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime + 0.05, 0.04);
+      }
+    }
+  }
+
+  // Sync default sound UI immediately without triggering pre-gesture AudioContext warnings
+  setSoundState(soundOn, false, false);
+
+  // Global delegated click sound + auto-unlock so EVERY button toggle plays crisp sound
+  document.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('#soundToggle');
+    if (toggleBtn) return; // handled explicitly below
+
+    const ctrl = e.target.closest('button, a, .nav__link, .pill, .pill-btn-nav, .exp-filter, .node-pill, .open-case-btn, .rows__item, .cloud-tab, .copy-btn');
+    if (!ctrl) return;
+
+    if (!userManuallyMuted && !soundOn) {
+      setSoundState(true, false);
+    }
+    if (!soundOn) return;
+
+    if (ctrl.classList.contains('open-case-btn')) {
+      playWipeWhoosh();
+    } else if (!ctrl.classList.contains('pulse-bar-btn') && !ctrl.classList.contains('node-pill')) {
+      playStudioClick(ctrl.classList.contains('nav__link') ? 540 : 440);
+    }
+  }, true);
+
+  // Dominik-style hover stem cues on Hero pulse bars & nav links (only when sound active)
+  document.addEventListener('mouseover', (e) => {
+    if (!soundOn) return;
+    const bar = e.target.closest('#heroPulseRack .pulse-bar-btn');
+    if (bar && !bar.contains(e.relatedTarget)) {
+      const idx = parseInt(bar.dataset.pulseIdx || '0', 10);
+      playTone(heroStabNotes[idx % heroStabNotes.length], 0.36, 'sine', 0.16);
+      return;
+    }
+    const navEl = e.target.closest('.nav__link, .open-case-btn');
+    if (navEl && !navEl.contains(e.relatedTarget)) {
+      playTone(navEl.classList.contains('open-case-btn') ? 587.33 : 440, 0.14, 'sine', 0.08);
+    }
+  });
+
+  if (soundToggle) {
+    soundToggle.addEventListener('click', () => {
+      const next = !soundOn;
+      userManuallyMuted = !next;
+      try { localStorage.setItem('akm_sound_state', next ? 'on' : 'off'); } catch (e) {}
+      const r = soundToggle.getBoundingClientRect();
+      spawnRippleAndNote(r.left + r.width / 2, r.top + r.height / 2, next);
+      setSoundState(next, true);
+    });
+  }
+
+  // Soft spatial bloom chord when passing through 3D halls on scroll
+  window.addEventListener('akm:zonechange', (e) => {
+    const zoneChords = {
+      home: 220,
+      about: 261.63,
+      expertise: 293.66,
+      experience: 329.63,
+      work: 392.0,
+      contact: 220
+    };
+    const rootFreq = zoneChords[e.detail?.zone] || 220;
+    playTone(rootFreq, 0.7, 'sine', 0.22);
+  });
+
+  // Animate 8 SVG waveform bars & Hero 7-Bar Pulse Visualizer ONLY when needed (zero idle DOM churn)
+  let wasSoundOnMeter = false;
+  (function animateSoundMeters(ts = 0) {
+    requestAnimationFrame(animateSoundMeters);
+    const t = ts * 0.0055;
+
+    if (soundOn) {
+      wasSoundOnMeter = true;
+      waveBars.forEach((bar, idx) => {
+        const amp = 1.6 + Math.abs(Math.sin(t + idx * 0.72)) * 3.8;
+        bar.setAttribute('y1', (6 - amp).toFixed(2));
+        bar.setAttribute('y2', (6 + amp).toFixed(2));
+      });
+    } else if (wasSoundOnMeter) {
+      wasSoundOnMeter = false;
+      waveBars.forEach((bar) => {
+        bar.setAttribute('y1', '5.5');
+        bar.setAttribute('y2', '6.5');
+      });
+    }
+
+    if (pulseButtons.length && (window.scrollY || 0) < window.innerHeight * 1.15) {
+      pulseButtons.forEach((btn, idx) => {
+        const fill = btn.querySelector('.pulse-fill');
+        if (!fill || btn.classList.contains('is-struck')) return;
+        const val = soundOn
+          ? (0.26 + Math.abs(Math.sin(t * 1.1 + idx * 0.85)) * 0.65)
+          : (0.18 + Math.sin(t * 0.35 + idx * 0.6) * 0.08);
+        fill.style.transform = `scaleY(${val.toFixed(2)})`;
+      });
+    }
+  })();
+
+  // Hero 7-bar interactive stems
+  const heroStabNotes = [220, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25];
+  pulseButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.dataset.pulseIdx || '0', 10);
+      if (!soundOn) setSoundState(true);
+      btn.classList.add('is-struck');
+      setTimeout(() => btn.classList.remove('is-struck'), 240);
+      const r = btn.getBoundingClientRect();
+      spawnRippleAndNote(r.left + r.width / 2, r.top + r.height / 2, true);
+      playTone(heroStabNotes[idx % heroStabNotes.length], 0.55, 'triangle', 0.34);
+    });
+  });
+
+  if (techField) {
+    const pentatonic = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
+    techField.querySelectorAll('.node-pill').forEach((pill, i) => {
+      pill.addEventListener('click', () => playTone(pentatonic[i % pentatonic.length], 0.42, 'sine', 0.28));
+    });
+  }
+
+  // Contact Terrace 110Hz Damped Plucked-String Instrument Canvas
+  (function initContactStrings() {
+    const contactSec = document.getElementById('contact');
+    const sCanvas = document.getElementById('stringCanvas');
+    if (!contactSec || !sCanvas) return;
+
+    const sCtx = sCanvas.getContext('2d');
+    const stringFreqs = [110, 130.81, 146.83, 164.81, 196.0, 220.0];
+    let strings = [];
+    let lastMouseX = null;
+
+    function layoutStrings() {
+      const w = contactSec.clientWidth || window.innerWidth;
+      const h = contactSec.clientHeight || 720;
+      sCanvas.width = w;
+      sCanvas.height = h;
+      strings = stringFreqs.map((freq, idx) => ({
+        x: ((idx + 1) / (stringFreqs.length + 1)) * w,
+        freq,
+        amp: 0,
+        phase: 0,
+        pluckY: h * 0.5,
+        cooldown: 0
+      }));
+    }
+    layoutStrings();
+    window.addEventListener('resize', layoutStrings);
+
+    function pluckString(s, py, fromClick = false) {
+      s.amp = fromClick ? 28 : 16;
+      s.phase = 0;
+      s.pluckY = py;
+      s.cooldown = 16;
+      if (fromClick && !soundOn) setSoundState(true);
+      playTone(s.freq, 0.9, 'triangle', 0.14);
+      playTone(s.freq * 2, 0.55, 'sine', 0.05);
+    }
+
+    contactSec.addEventListener('mousemove', (e) => {
+      const r = contactSec.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const my = e.clientY - r.top;
+      if (lastMouseX !== null) {
+        strings.forEach((s) => {
+          const crossed = (lastMouseX < s.x && mx >= s.x) || (lastMouseX > s.x && mx <= s.x);
+          if (crossed && s.cooldown <= 0) {
+            pluckString(s, my, false);
+          }
+        });
+      }
+      lastMouseX = mx;
+    });
+
+    contactSec.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) return;
+      const r = contactSec.getBoundingClientRect();
+      const mx = e.clientX - r.left;
+      const my = e.clientY - r.top;
+      let nearest = strings[0];
+      strings.forEach((s) => {
+        if (Math.abs(s.x - mx) < Math.abs(nearest.x - mx)) nearest = s;
+      });
+      if (nearest) {
+        pluckString(nearest, my, true);
+        spawnRippleAndNote(e.clientX, e.clientY, true);
+      }
+    });
+
+    let contactVisible = false;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        contactVisible = entries[0] && entries[0].isIntersecting;
+      }, { rootMargin: '200px 0px' }).observe(contactSec);
+    } else {
+      contactVisible = true;
+    }
+
+    (function renderStrings() {
+      requestAnimationFrame(renderStrings);
+      if (!contactVisible) return;
+      const w = sCanvas.width;
+      const h = sCanvas.height;
+      sCtx.clearRect(0, 0, w, h);
+
+      strings.forEach((s) => {
+        if (s.cooldown > 0) s.cooldown--;
+        const dx = s.amp > 0.15 ? Math.sin(s.phase) * s.amp : 0;
+        s.phase += 0.55;
+        s.amp *= 0.935;
+
+        sCtx.beginPath();
+        sCtx.moveTo(s.x, 0);
+        sCtx.quadraticCurveTo(s.x + dx, s.pluckY, s.x, h);
+        sCtx.strokeStyle = s.amp > 1 ? 'rgba(255, 201, 138, 0.72)' : 'rgba(255, 201, 138, 0.055)';
+        sCtx.lineWidth = s.amp > 1 ? 1.8 : 1;
+        sCtx.stroke();
+      });
+    })();
+  })();
+
+
   const agentModalBackdrop = document.getElementById('agentModalBackdrop');
   const openAgentModalBtn = document.getElementById('openAgentModalBtn');
   const closeAgentModalBtn = document.getElementById('closeAgentModalBtn');
@@ -766,6 +2167,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- History & Swipe-Aware Modal Controls ---
   function openAgentModal() {
+    resetCursorState();
     if (!agentModalBackdrop) return;
     if (cloudGalleryBackdrop && cloudGalleryBackdrop.classList.contains('active')) {
       closeCloudGallery(false);
@@ -798,6 +2200,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function openCloudGallery() {
+    resetCursorState();
     if (!cloudGalleryBackdrop) return;
     if (agentModalBackdrop && agentModalBackdrop.classList.contains('active')) {
       closeAgentModal(false);
@@ -1017,7 +2420,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (simScoreVal) simScoreVal.innerHTML = '0.14 <span class="badge-normal">NORMAL</span>';
       if (simScoreBar) {
         simScoreBar.style.width = '14%';
-        simScoreBar.style.backgroundColor = '#5eff88';
+        simScoreBar.style.backgroundColor = '#4ade80';
       }
       if (simStatusPill) {
         simStatusPill.innerHTML = '<span class="pulse-status-dot"></span> STATUS: INGESTION STABLE';
@@ -1063,7 +2466,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (simScoreVal) simScoreVal.innerHTML = '0.18 <span class="badge-normal">NORMAL</span>';
       if (simScoreBar) {
         simScoreBar.style.width = '18%';
-        simScoreBar.style.backgroundColor = '#5eff88';
+        simScoreBar.style.backgroundColor = '#4ade80';
       }
       if (simStatusPill) {
         simStatusPill.innerHTML = '<span class="pulse-status-dot"></span> STATUS: INGESTION STABLE';
@@ -1164,7 +2567,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (q.includes('aegis') || q.includes('security') || q.includes('firewall') || q.includes('mcp') || q.includes('rollback')) {
       return {
         title: 'AegisUndo — Zero-Trust AI Agent Security Platform',
-        summary: 'A 7-layer runtime proxy & MCP stdio firewall intercepting OpenAI, Anthropic, Gemini, and MCP tool calls before unsafe mutations occur. Open-sourced at <a href="https://github.com/Theankitmishra/aegis-undo" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">github.com/Theankitmishra/aegis-undo</a>.',
+        summary: 'A 7-layer runtime proxy & MCP stdio firewall intercepting OpenAI, Anthropic, Gemini, and MCP tool calls before unsafe mutations occur. Open-sourced at <a href="https://github.com/Theankitmishra/aegis-undo" target="_blank" rel="noopener noreferrer" style="color: #ffc98a; text-decoration: underline;">github.com/Theankitmishra/aegis-undo</a>.',
         bullets: [
           '<strong>13-Rule AST/MCP/IaC Scanner</strong>: Scores vulnerable targets 0/100 and catches prompt-injection, shell sinks, and Dockerfile/Terraform risks (100/100 hardened).',
           '<strong>Cryptographic Verification</strong>: Enforces Ed25519 anti-replay signatures, AES-256-GCM vault sealing, and Canary Honeytokens.',
@@ -1179,7 +2582,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (q.includes('mlops') || q.includes('churn') || q.includes('revenue') || q.includes('drift') || q.includes('xgboost')) {
       return {
         title: 'Revenue Risk & Drift-Triggered MLOps Engine',
-        summary: 'End-to-end production MLOps pipeline trained across <strong>50,000+ SQL warehouse records</strong> combining PyTorch, XGBoost, Random Forest, and K-Means clustering. Code: <a href="https://github.com/Theankitmishra/customer-churn-analytics" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">github.com/Theankitmishra/customer-churn-analytics</a>.',
+        summary: 'End-to-end production MLOps pipeline trained across <strong>50,000+ SQL warehouse records</strong> combining PyTorch, XGBoost, Random Forest, and K-Means clustering. Code: <a href="https://github.com/Theankitmishra/customer-churn-analytics" target="_blank" rel="noopener noreferrer" style="color: #ffc98a; text-decoration: underline;">github.com/Theankitmishra/customer-churn-analytics</a>.',
         bullets: [
           '<strong>Model Ensemble & Calibration</strong>: Random Forest hits <strong>0.83 ROC-AUC</strong> alongside 4 K-Means cohorts, delivering calibrated intervention thresholds for <strong>+$654K net financial gain</strong>.',
           '<strong>Drift-Triggered Retraining</strong>: Real-time PSI (Population Stability Index) & Kolmogorov-Smirnov (KS) monitors guard production inputs.',
@@ -1193,7 +2596,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (q.includes('shorts') || q.includes('video') || q.includes('opencv') || q.includes('ffmpeg') || q.includes('whisper')) {
       return {
         title: 'Shorts Studio — Video Perception & RSI Pipeline',
-        summary: 'An open-source AI video-to-Shorts system built for minimal bandwidth and offline flexibility: <a href="https://github.com/Theankitmishra/yt-shorts" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">github.com/Theankitmishra/yt-shorts</a>.',
+        summary: 'An open-source AI video-to-Shorts system built for minimal bandwidth and offline flexibility: <a href="https://github.com/Theankitmishra/yt-shorts" target="_blank" rel="noopener noreferrer" style="color: #ffc98a; text-decoration: underline;">github.com/Theankitmishra/yt-shorts</a>.',
         bullets: [
           '<strong>Audio-First Ingest</strong>: ~90% smaller downloads via yt-dlp speech/loudness scoring before selective HD segment fetch.',
           '<strong>Transcription & Perception</strong>: Groq Whisper v3 (`whisper-large-v3-turbo`) or offline `faster-whisper` + OpenCV face tracking & scene-cut detection.',
@@ -1294,7 +2697,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (q.includes('aws') || q.includes('cloud') || q.includes('log') || q.includes('sse') || q.includes('stream') || q.includes('anomaly') || q.includes('isolation forest') || q.includes('infrastructure')) {
       return {
         title: 'Ankit\'s AWS High-Availability Log Analytics & ML Anomaly Detector',
-        summary: 'A resilient, high-throughput cloud infrastructure platform built on Amazon Web Services (AWS) that ingests over <strong>5,000+ events every second</strong> in real time and uses Machine Learning to automatically detect hacker attacks, traffic surges, and system failures. Fully open-sourced at <a href="https://github.com/Theankitmishra/cloud-log-analytics" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">Theankitmishra/cloud-log-analytics</a>.',
+        summary: 'A resilient, high-throughput cloud infrastructure platform built on Amazon Web Services (AWS) that ingests over <strong>5,000+ events every second</strong> in real time and uses Machine Learning to automatically detect hacker attacks, traffic surges, and system failures. Fully open-sourced at <a href="https://github.com/Theankitmishra/cloud-log-analytics" target="_blank" rel="noopener noreferrer" style="color: #ffc98a; text-decoration: underline;">Theankitmishra/cloud-log-analytics</a>.',
         bullets: [
           '<strong>High-Throughput Streaming & Sub-18ms Latency</strong>: Built with <strong>EC2 Auto-Scaling Groups</strong> behind an <strong>Application Load Balancer (ALB with TLS 1.3 encryption)</strong>, streaming live telemetry via <strong>Server-Sent Events (SSE)</strong> and persisting to Multi-AZ RDS PostgreSQL with pgcrypto.',
           '<strong>Automated ML Anomaly Detection (99.4% Recall)</strong>: An <strong>AWS Lambda</strong> function runs automatically every 5 minutes (via EventBridge) using <code>scikit-learn IsolationForest</code> on 4-feature time buckets (volume, error rate, warn rate, avg latency) to isolate anomalies with 99.4% empirical recall.',
@@ -1338,11 +2741,11 @@ document.addEventListener('DOMContentLoaded', () => {
         title: 'Contact Information & Academic Background',
         summary: 'Ankit is based in <strong>New Delhi, India</strong>, currently pursuing his Master of Technology in Computer Science at <strong>Delhi Technological University (DTU)</strong> and is actively open to software and AI engineering roles.',
         bullets: [
-          '<strong>Email</strong>: <a href="mailto:theankitmishraa@gmail.com" style="color: #f7e363; text-decoration: underline;">theankitmishraa@gmail.com</a>',
-          '<strong>Phone</strong>: <a href="tel:+919950561177" style="color: #f7e363; text-decoration: underline;">+91 9950561177</a>',
-          '<strong>Live Portfolio</strong>: <a href="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">portfolio-virid-nu-3wnb5oe7nu.vercel.app</a>',
-          '<strong>LinkedIn</strong>: <a href="https://www.linkedin.com/in/theankitmishraa/" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">linkedin.com/in/theankitmishraa</a>',
-          '<strong>GitHub</strong>: <a href="https://github.com/Theankitmishra" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">github.com/Theankitmishra</a>',
+          '<strong>Email</strong>: <a href="mailto:theankitmishraa@gmail.com" style="color: #ffc98a; text-decoration: underline;">theankitmishraa@gmail.com</a>',
+          '<strong>Phone</strong>: <a href="tel:+919950561177" style="color: #ffc98a; text-decoration: underline;">+91 9950561177</a>',
+          '<strong>Live Portfolio</strong>: <a href="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #ffc98a; text-decoration: underline;">portfolio-virid-nu-3wnb5oe7nu.vercel.app</a>',
+          '<strong>LinkedIn</strong>: <a href="https://www.linkedin.com/in/theankitmishraa/" target="_blank" rel="noopener noreferrer" style="color: #ffc98a; text-decoration: underline;">linkedin.com/in/theankitmishraa</a>',
+          '<strong>GitHub</strong>: <a href="https://github.com/Theankitmishra" target="_blank" rel="noopener noreferrer" style="color: #ffc98a; text-decoration: underline;">github.com/Theankitmishra</a>',
           '<strong>Education</strong>: M.Tech in Computer Science @ Delhi Technological University (Aug 2025–May 2027, <strong>GPA: 7.72 / 10.0</strong>) · B.Tech in CS @ Bikaner Technical University (2020–2024, <strong>CGPA: 8.24 / 10.0</strong>).'
         ],
         highlight: '📍 <strong>Status</strong>: Available for full-time engineering roles, AI system architecture, and cloud/backend opportunities.',
@@ -1673,5 +3076,4 @@ Guidelines:
     });
   }
 });
-
 

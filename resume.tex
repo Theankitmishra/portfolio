@@ -1,15 +1,22 @@
 %----------------------------------------------------------------------------------------
 %	The MIT License (MIT) — Copyright (c) 2021 Jitin Nair
-%	Enhanced & Optimized for Ankit Kumar Mishra
+%	ATS-Optimized & Human-Readable Resume for Ankit Kumar Mishra
 %----------------------------------------------------------------------------------------
 \documentclass[a4paper,10pt]{article}
+
+\usepackage[T1]{fontenc}
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
 
 \usepackage{url}
 \usepackage{parskip}
 \RequirePackage{color}
 \RequirePackage{graphicx}
 \usepackage[usenames,dvipsnames]{xcolor}
-\usepackage[scale=0.92, top=0.4cm, bottom=0.4cm]{geometry}
+\usepackage[scale=0.92, top=0.38cm, bottom=0.38cm]{geometry}
 \usepackage{tabularx}
 \usepackage{enumitem}
 \newcolumntype{C}{>{\centering\arraybackslash}X}
@@ -19,12 +26,14 @@
 \usepackage{titlesec}
 \usepackage{multicol}
 \usepackage{multirow}
-\titleformat{\section}{\Large\scshape\raggedright}{}{0em}{}[\titlerule]
-\titlespacing{\section}{0pt}{5pt}{5pt}
+\titleformat{\section}{\Large\bfseries\raggedright}{}{0em}{}[\titlerule]
+\titlespacing{\section}{0pt}{5pt}{3pt}
 \usepackage[unicode, draft=false]{hyperref}
 \definecolor{linkcolour}{rgb}{0,0.2,0.6}
 \hypersetup{colorlinks,breaklinks,urlcolor=linkcolour,linkcolor=linkcolour}
 \usepackage{fontawesome5}
+\usepackage{accsupp}
+\newcommand{\atsicon}[1]{\BeginAccSupp{ActualText={}}#1\EndAccSupp{}}
 
 \setlist[itemize]{noitemsep, topsep=1pt, parsep=0pt, partopsep=0pt, leftmargin=*}
 \setlength{\parskip}{1pt}
@@ -37,107 +46,89 @@
 %----------------------------------------------------------------------------------------
 
 \begin{tabularx}{\linewidth}{@{} C @{}}
-\Huge{Ankit Kumar Mishra}\\[6pt]
-\href{https://portfolio-virid-nu-3wnb5oe7nu.vercel.app}{\raisebox{-0.05\height}\faGlobe\ Portfolio} \ $|$ \
-\href{https://github.com/Theankitmishra}{\raisebox{-0.05\height}\faGithub\ Theankitmishra} \ $|$ \
-\href{https://linkedin.com/in/theankitmishraa}{\raisebox{-0.05\height}\faLinkedin\ Ankit Mishra} \ $|$ \
-\href{mailto:theankitmishraa@gmail.com}{\raisebox{-0.05\height}\faEnvelope\ theankitmishraa@gmail.com} \ $|$ \
-\href{tel:+919950561177}{\raisebox{-0.05\height}\faMobile\ +91 9950561177} \ $|$ \
-\raisebox{-0.05\height}\faMapMarker*\ Delhi, India\\
+\Huge{Ankit Kumar Mishra}\\[4pt]
+{\large\textbf{AI/ML Engineer} \ \textbar\ Agentic AI, LLM Systems \& Cloud Architecture}\\[3pt]
+\href{mailto:theankitmishraa@gmail.com}{\raisebox{-0.05\height}{\atsicon{\faEnvelope}}\ theankitmishraa@gmail.com} \ \textbar\ \href{tel:+919950561177}{\raisebox{-0.05\height}{\atsicon{\faMobile}}\ +91 9950561177} \ \textbar\ \raisebox{-0.05\height}{\atsicon{\faMapMarker*}}\ New Delhi, Delhi 110042, India\\[2pt]
+\href{https://linkedin.com/in/theankitmishraa}{\raisebox{-0.05\height}{\atsicon{\faLinkedin}}\ linkedin.com/in/theankitmishraa} \ \textbar\ \href{https://github.com/Theankitmishra}{\raisebox{-0.05\height}{\atsicon{\faGithub}}\ github.com/Theankitmishra} \ \textbar\ \href{https://portfolio-virid-nu-3wnb5oe7nu.vercel.app}{\raisebox{-0.05\height}{\atsicon{\faGlobe}}\ Portfolio}\\
 \end{tabularx}
 
 %----------------------------------------------------------------------------------------
-%	SUMMARY
+%	PROFESSIONAL SUMMARY
 %----------------------------------------------------------------------------------------
 
-\section{Summary}
-M.Tech Computer Science student at Delhi Technological University specializing in Agentic AI, LLM systems, AWS cloud architectures, Terraform, and Docker. Architecting self-correcting multi-agent networks with LangGraph and DSPy. Conducting software engineering research on LLM-based mutation testing with DeepSeek Coder 6.7B on Defects4J. Experienced in building high-throughput FastAPI microservices and cross-platform applications.
+\section{Professional Summary}
+AI/ML Engineer and M.Tech Computer Science researcher at Delhi Technological University. Develops Agentic AI and LLM systems with LangGraph, DSPy, FastAPI, and scikit-learn. Deployed production AWS cloud architectures (5,000+ events/sec, 99.98\% precision) with Terraform, Docker, and CI/CD pipelines. Authored first-author Springer Software Quality Journal research evaluating 4-bit DeepSeek-Coder and Qwen2.5-Coder across 90 Defects4J Java faults.
 
 %----------------------------------------------------------------------------------------
 %	WORK EXPERIENCE
 %----------------------------------------------------------------------------------------
 
 \section{Work Experience}
-\begin{tabularx}{\linewidth}{@{}l r@{}}
-\textbf{Android Developer Intern} & \hfill Apr 2023 -- Jun 2023 \\
-\multicolumn{2}{@{}X@{}}{
+\noindent\textbf{Graduate Researcher --- LLM Mutation Testing} \ \textbar\ \textit{Delhi Technological University, New Delhi, India} \hfill Jan 2026 -- Present
 \begin{itemize}
-    \item Implemented key performance improvements by optimizing API calls and critical code paths, resulting in a measurable reduction of average UI loading time by 20\% across the application.
-    \item Optimized application compatibility across 10+ distinct Android versions and 20+ screen sizes, enhancing user experience and app stability for all stakeholders.
+    \item Developed an offline 6-stage mutation pipeline running 4-bit NF4 DeepSeek-Coder-6.7B and Qwen2.5-Coder-7B (4.2--4.6 GB VRAM), reaching \textbf{96.7\%} detection.
+    \item Evaluated \textbf{1,159} mutants across 90 Defects4J v2.0 faults and 17,295 tests (diversity score: 0.761, 0.779 versus 0.583 Major baseline).
+    \item Lowered duplicate kills by \textbf{3.3x} (27.2\% to 8.2\%) via coverage probing and AST filtering (1.75x--1.77x distinct obligations).
+    \item Implemented JSON diff splicing and Java compiler repair (95.8\%--96.1\% compilation), reaching \textbf{98.9\%} combined detection for Springer Software Quality Journal.
 \end{itemize}
-}\\
-\end{tabularx}
 
-%----------------------------------------------------------------------------------------
-%	RESEARCH
-%----------------------------------------------------------------------------------------
-
-\section{Research}
-\begin{tabularx}{\linewidth}{@{}l r@{}}
-\textbf{LLM-Based Mutation Testing for Java Programs} & \hfill Jan 2025 -- Present \\
-\multicolumn{2}{@{}X@{}}{
+\vspace{3pt}
+\noindent\textbf{Android Developer Intern} \ \textbar\ \textit{Mobile Application Development, New Delhi, India} \hfill Apr 2023 -- Jun 2023
 \begin{itemize}
-    \item Investigating large language models (DeepSeek Coder 6.7B) for automated mutation testing of Java programs using the Defects4J benchmark; evaluating mutation score and diversity against rule-based baselines.
-    \item Implementing the LLMut prompt design (Wang et al.\ 2025, ACM TOSEM) with 4-bit NF4 quantisation on Kaggle T4 GPU; manuscript in preparation for submission to a software engineering venue.
+    \item Reduced average UI loading time by \textbf{20\%} across Flutter and Android (Java/Kotlin) screens via REST API caching.
+    \item Integrated third-party REST APIs with pagination and flat view layouts across \textbf{15+} mobile screens, cutting UI jank.
+    \item Resolved layout bugs and memory leaks across \textbf{10+} Android OS versions and 20+ screen sizes using Agile/Scrum, Git, and CI/CD.
 \end{itemize}
-}\\
-\end{tabularx}
 
 %----------------------------------------------------------------------------------------
 %	PROJECTS
 %----------------------------------------------------------------------------------------
 
 \section{Projects}
-
-\begin{tabularx}{\linewidth}{@{}l r@{}}
-
-\href{https://github.com/Theankitmishra/self-correcting-multi-agent}{\textbf{Self-Correcting Multi-Agent AI System}} \ $|$ \ \href{https://portfolio-virid-nu-3wnb5oe7nu.vercel.app}{\small\faExternalLink*\ Live Demo} & \hfill \small Python $\cdot$ LangGraph $\cdot$ LangChain $\cdot$ OpenAI API $\cdot$ FastAPI\\[2pt]
-\multicolumn{2}{@{}X@{}}{
+\noindent\href{https://github.com/Theankitmishra/self-correcting-multi-agent}{\textbf{Self-Correcting Multiagent AI System}} \ \textbar\ \href{https://portfolio-virid-nu-3wnb5oe7nu.vercel.app}{\small\atsicon{\faExternalLink*}\ Live Demo} \hfill {\small Python \textbullet\ LangGraph \textbullet\ DSPy \textbullet\ FastAPI \textbullet\ Docker}
 \begin{itemize}
-    \item Architected and engineered a multi-agent AI system using LangGraph StateGraph with specialised agents for autonomous content generation, evaluation, and refinement, achieving 35\% improvement in overall quality and efficiency.
-    \item Engineered self-correcting feedback loops using Agent-as-a-Judge evaluation, reducing LLM hallucination rates by 40\% and improving factual accuracy by 30\%.
-    \item Designed human-in-the-loop approval gates and conditional routing logic, saving 10+ hours per content cycle and ensuring production safety; integrated LLM tool calling for external API connections.
-    \item Built an advanced REST API using FastAPI, facilitating concurrent access for over 500 users and implementing LangGraph checkpointing for state persistence; streamlined user interactions and increased engagement metrics.
+    \item Designed a Python multiagent AI workflow using LangGraph, LangChain, and DSPy, improving output quality by \textbf{35\%}.
+    \item Executed self-correcting judge loops with Pydantic schemas and approval gates, cutting LLM hallucination rates by \textbf{40\%}.
+    \item Deployed an asynchronous FastAPI REST service in Docker supporting \textbf{500+} concurrent users via LangGraph state persistence.
 \end{itemize}
-}\\
 
-\href{https://github.com/Theankitmishra/cloud-log-analytics}{\textbf{Cloud Log Analytics \& Anomaly Detection}} \ $|$ \ \href{https://portfolio-virid-nu-3wnb5oe7nu.vercel.app}{\small\faExternalLink*\ Live Demo} & \hfill \small AWS $\cdot$ FastAPI $\cdot$ Python $\cdot$ Terraform $\cdot$ Docker $\cdot$ scikit-learn\\[2pt]
-\multicolumn{2}{@{}X@{}}{
+\vspace{3pt}
+\noindent\href{https://github.com/Theankitmishra/customer-churn-analytics}{\textbf{Revenue Risk \& Drift-Triggered MLOps}} \ \textbar\ \href{https://github.com/Theankitmishra/customer-churn-analytics}{\small\atsicon{\faExternalLink*}\ GitHub Repo} \hfill {\small Python \textbullet\ PyTorch \textbullet\ XGBoost \textbullet\ SQL \textbullet\ FastAPI}
 \begin{itemize}
-    \item Built a production-grade cloud log analytics platform on AWS using EC2 Auto Scaling Groups, Application Load Balancer (HTTPS/TLS 1.3), RDS PostgreSQL (Multi-AZ, encrypted), and CloudWatch Logs for real-time log ingestion via SSE.
-    \item Implemented a scheduled AWS Lambda anomaly detector (EventBridge, every 5 min) using scikit-learn IsolationForest on 4-feature time-bucket aggregates; routes CRITICAL/HIGH alerts to SNS (Email + Slack).
-    \item Hardened infrastructure with IMDSv2, least-privilege Security Groups, non-root Docker containers, Trivy CVE scanning, and Terraform-managed secrets via AWS Secrets Manager; automated zero-downtime rolling deploys.
+    \item Trained PyTorch, XGBoost, and Random Forest models across \textbf{50,000+} SQL records (0.83 ROC-AUC, \$654K+ calibrated savings).
+    \item Created PSI and Kolmogorov-Smirnov drift monitors with SHA-256 champion gates, counterfactual attribution, and \textbf{4} K-Means cohorts.
 \end{itemize}
-}\\[4pt]
 
-\end{tabularx}
+\vspace{3pt}
+\noindent\href{https://github.com/Theankitmishra/cloud-log-analytics}{\textbf{Cloud Log Analytics \& Anomaly Detection}} \ \textbar\ \href{https://portfolio-virid-nu-3wnb5oe7nu.vercel.app}{\small\atsicon{\faExternalLink*}\ Live Demo} \hfill {\small AWS \textbullet\ FastAPI \textbullet\ Python \textbullet\ Terraform \textbullet\ Docker \textbullet\ scikit-learn}
+\begin{itemize}
+    \item Built a real-time log analytics backend on AWS cloud architectures (EC2, ALB, RDS PostgreSQL) streaming \textbf{5,000+} events/sec.
+    \item Automated \textbf{8} AWS services with Terraform, non-root Docker, Trivy CVE scans, and Lambda IsolationForest alerts (\textbf{99.98\%} precision).
+\end{itemize}
 
 %----------------------------------------------------------------------------------------
 %	EDUCATION
 %----------------------------------------------------------------------------------------
 
 \section{Education}
-\begin{tabularx}{\linewidth}{@{}l X@{}}
-2024 -- 2026 (Exp.) & M.Tech in Computer Science at \textbf{Delhi Technological University} \hfill (GPA: 7.92/10.0) \\
-2020 -- 2024        & B.Tech in Computer Science at \textbf{Bikaner Technical University} \hfill (GPA: 8.24/10.0) \\
-2019                & Class 12th CBSE \hfill (8.5/10.0) \\
-2017                & Class 10th CBSE \hfill (9.8/10.0) \\
-\end{tabularx}
+\noindent\textbf{Master of Technology (M.Tech) in Computer Science} \hfill Aug 2025 -- May 2027\\
+Delhi Technological University \ \textbar\ New Delhi, Delhi, India \hfill GPA: 7.72/10.0
+
+\vspace{3pt}
+\noindent\textbf{Bachelor of Technology (B.Tech) in Computer Science} \hfill Aug 2020 -- May 2024\\
+Bikaner Technical University \ \textbar\ Bikaner, Rajasthan, India \hfill GPA: 8.24/10.0
 
 %----------------------------------------------------------------------------------------
 %	SKILLS
 %----------------------------------------------------------------------------------------
 
 \section{Skills}
-\begin{tabularx}{\linewidth}{@{}l X@{}}
-Languages       & Python, Dart, Java, C++, SQL \\
-Agentic AI      & LangGraph, LangChain, DSPy, Multi-Agent Systems, Tool/Function Calling, RAG \\
-ML / DL         & Scikit-learn, Isolation Forest, TensorFlow, Keras, NumPy, Pandas, CNN, RNN \\
-LLM \& NLP      & OpenAI API, DeepSeek Coder, HuggingFace Transformers, Pydantic, Prompt Engineering \\
-Cloud \& DevOps & AWS (EC2, Lambda, RDS, ALB, CloudWatch, SNS, ECR, Secrets Manager), Terraform, Docker \\
-Mobile          & Flutter, Android (Java/Kotlin) \\
-Tools           & Git, GitHub, FastAPI, Linux, Kaggle, HuggingFace Hub, Android Studio \\
-Practices       & Agile/Scrum, CI/CD, Code Review, Technical Documentation, System Design \\
-\end{tabularx}
+\begin{itemize}
+    \item \textit{Languages \& Core CS:} Python, Java, C++, Dart, SQL, Data Structures and Algorithms, System Design, Agile/Scrum
+    \item \textit{Agentic AI \& LLMs:} Agentic AI, LLM systems, Large Language Models (LLMs), Natural Language Processing (NLP), LangGraph, LangChain, DSPy, DeepSeek-Coder, Qwen2.5-Coder, OpenAI API, Prompt Engineering, RAG
+    \item \textit{Machine Learning:} Deep Learning, scikit-learn, IsolationForest, PyTorch, TensorFlow, NumPy, Pandas, Defects4J, Research Methodologies
+    \item \textit{Cloud, DevOps \& Tools:} AWS cloud architectures (EC2, Lambda, RDS, ALB, CloudWatch, SNS, ECR, Secrets Manager), Terraform, Docker, MLOps, FastAPI, Git, GitHub, CI/CD, Linux, Kaggle
+    \item \textit{Mobile Development:} Flutter, Android (Java/Kotlin), Android Studio, Cross-Platform UI Optimization
+\end{itemize}
 
 \end{document}
