@@ -1,481 +1,396 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const htmlEl = document.documentElement;
+  // 1. PRELOADER GREETING CURTAIN
   const loadingContainer = document.getElementById('loadingContainer');
-  const loadingScreen = document.getElementById('loadingScreen');
+  const greetingText = document.getElementById('loaderGreetingText');
+  const langTag = document.getElementById('loaderLangTag');
   const replayIntroBtn = document.getElementById('replayIntroBtn');
   const footerReplayBtn = document.getElementById('footerReplayBtn');
-  const themeToggle = document.getElementById('themeToggle');
-  const menuBtn = document.getElementById('menuBtn');
-  const navMenu = document.getElementById('navMenu');
-  const toastEl = document.getElementById('toast');
+
+  const greetings = [
+    { word: 'Hello', lang: 'EN // NEW DELHI · DTU' },
+    { word: 'नमस्ते', lang: 'HI // SYSTEMS ENGINE' },
+    { word: 'Bonjour', lang: 'FR // AGENTIC AI' },
+    { word: 'Ciao', lang: 'IT // ZERO-TRUST' },
+    { word: 'Namaste', lang: 'READY // VERIFIED PORTFOLIO' }
+  ];
+
+  let introTimers = [];
+  function clearIntroTimers() {
+    introTimers.forEach(clearTimeout);
+    introTimers = [];
+  }
+
+  function runEntryGreeting(isReplay = false) {
+    if (!loadingContainer) {
+      initHeroEntranceAnimation();
+      return;
+    }
+    clearIntroTimers();
+    loadingContainer.classList.remove('hidden', 'curtain-up');
+    document.body.style.overflow = 'hidden';
+
+    const stepMs = isReplay ? 240 : 120;
+    greetings.forEach((item, idx) => {
+      const t = setTimeout(() => {
+        if (greetingText) {
+          greetingText.style.opacity = '0.35';
+          greetingText.style.transform = 'translateY(6px)';
+          setTimeout(() => {
+            greetingText.textContent = item.word;
+            if (langTag) langTag.textContent = item.lang;
+            greetingText.style.opacity = '1';
+            greetingText.style.transform = 'translateY(0)';
+          }, 60);
+        }
+      }, idx * stepMs);
+      introTimers.push(t);
+    });
+
+    const liftDelay = isReplay ? (greetings.length * stepMs + 220) : (greetings.length * stepMs + 140);
+    introTimers.push(setTimeout(() => {
+      loadingContainer.classList.add('curtain-up');
+      document.body.style.overflow = '';
+      initHeroEntranceAnimation();
+      if (!isReplay && window.location.hash && !['#ai-assistant', '#agent-demo', '#cloud-telemetry'].includes(window.location.hash)) {
+        const anchor = document.querySelector(window.location.hash);
+        if (anchor) anchor.scrollIntoView({ behavior: 'auto' });
+      }
+      introTimers.push(setTimeout(() => {
+        loadingContainer.classList.add('hidden');
+      }, 460));
+    }, liftDelay));
+  }
+
+  runEntryGreeting(false);
+  if (replayIntroBtn) replayIntroBtn.addEventListener('click', () => runEntryGreeting(true));
+  if (footerReplayBtn) footerReplayBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => runEntryGreeting(true), 250);
+  });
+
+  // 2. SCROLL-DRIVEN TELEMETRY (--sy / --sp / #scrollProgress)
   const scrollProgress = document.getElementById('scrollProgress');
+  let rafScheduled = false;
+  function updateScrollVars() {
+    rafScheduled = false;
+    const sy = window.scrollY || window.pageYOffset || 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const sp = Math.min(1, Math.max(0, sy / maxScroll));
+    document.documentElement.style.setProperty('--sy', sy.toFixed(1));
+    document.documentElement.style.setProperty('--sp', sp.toFixed(4));
+    if (scrollProgress) scrollProgress.style.width = `${(sp * 100).toFixed(2)}%`;
+    const dock = document.querySelector('.hud-dock');
+    if (dock) dock.classList.toggle('visible', sy > 180);
+  }
+  window.addEventListener('scroll', () => {
+    if (!rafScheduled) {
+      rafScheduled = true;
+      requestAnimationFrame(updateScrollVars);
+    }
+  }, { passive: true });
+  updateScrollVars();
+
+  // 3. CUSTOM CURSOR & CARD SPOTLIGHT
   const cursorDot = document.getElementById('cursorDot');
   const cursorRing = document.getElementById('cursorRing');
-  const typewriterEl = document.getElementById('typewriterText');
-  const heroCanvas = document.getElementById('heroCanvas');
+  const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
 
-  // Check if GSAP is available
-  const hasGSAP = typeof window.gsap !== 'undefined';
-  if (hasGSAP && typeof window.ScrollTrigger !== 'undefined') {
-    window.gsap.registerPlugin(window.ScrollTrigger);
-  }
-
-  // =========================================================================
-  // 1. ENTRY MESSAGE SEQUENCE (AADARSHRAI GREETING, ZERO LAG)
-  // Cycles: Hello -> Bonjour -> नमस्ते -> Ciao -> Olá -> こんにちは -> Hallå -> Guten tag -> Namaste
-  // =========================================================================
-  let introRunning = false;
-
-  function runEntryGreeting() {
-    if (introRunning || !loadingContainer || !loadingScreen) return;
-    introRunning = true;
-
-    loadingContainer.classList.remove('done');
-    loadingScreen.classList.remove('lift');
-    document.body.classList.add('loading');
-
-    const words = Array.from(
-      loadingContainer.querySelectorAll('.loading-words h2.home-active')
-    );
-
-    words.forEach((w) => w.classList.remove('active'));
-
-    let step = 0;
-
-    function nextWord() {
-      if (step > 0) {
-        words[step - 1].classList.remove('active');
+  if (!isTouchDevice && cursorDot && cursorRing) {
+    let mouseX = -100, mouseY = -100, ringX = -100, ringY = -100, visible = false;
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      if (!visible) {
+        visible = true;
+        cursorDot.style.opacity = '1';
+        cursorRing.style.opacity = '1';
       }
+      cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+    }, { passive: true });
 
-      if (step < words.length) {
-        words[step].classList.add('active');
-        const isFirst = step === 0;
-        const isLast = step === words.length - 1;
-        step++;
-        const delay = isLast ? 320 : isFirst ? 220 : 140;
-        setTimeout(nextWord, delay);
-      } else {
-        // Lift the curved curtain via hardware-accelerated CSS transform
-        loadingScreen.classList.add('lift');
-        document.body.classList.remove('loading');
+    (function animateRing() {
+      ringX += (mouseX - ringX) * 0.2;
+      ringY += (mouseY - ringY) * 0.2;
+      cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+      requestAnimationFrame(animateRing);
+    })();
 
-        setTimeout(() => {
-          loadingContainer.classList.add('done');
-          introRunning = false;
-          // Trigger hero entrance once curtain lifts
-          initHeroEntranceAnimation();
-        }, 850);
-      }
-    }
-
-    nextWord();
-  }
-
-  runEntryGreeting();
-
-  if (replayIntroBtn) {
-    replayIntroBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      runEntryGreeting();
+    document.querySelectorAll('a, button, .track-pill, .project-card').forEach((el) => {
+      el.addEventListener('mouseenter', () => cursorRing.classList.add('active'));
+      el.addEventListener('mouseleave', () => cursorRing.classList.remove('active'));
     });
   }
 
-  if (footerReplayBtn) {
-    footerReplayBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      runEntryGreeting();
-    });
-  }
-
-  // =========================================================================
-  // 2. NATIVE SYSTEM CURSOR (CLEAN, ZERO INTERFERENCE)
-  // =========================================================================
-  const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-  if (cursorDot) cursorDot.style.display = 'none';
-  if (cursorRing) cursorRing.style.display = 'none';
-
-  // =========================================================================
-  // 3. GSAP MAGNETIC ATTRACTION ON BUTTONS & PILLS (AWARD-WINNING EFFECT)
-  // =========================================================================
-  if (hasGSAP && isFinePointer) {
-    const magneticTargets = document.querySelectorAll('.magnetic-btn');
-
-    magneticTargets.forEach((btn) => {
-      btn.addEventListener('mousemove', (e) => {
-        const rect = btn.getBoundingClientRect();
-        const btnCenterX = rect.left + rect.width / 2;
-        const btnCenterY = rect.top + rect.height / 2;
-
-        const deltaX = (e.clientX - btnCenterX) * 0.32;
-        const deltaY = (e.clientY - btnCenterY) * 0.32;
-
-        window.gsap.to(btn, {
-          x: deltaX,
-          y: deltaY,
-          duration: 0.35,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
-      });
-
-      btn.addEventListener('mouseleave', () => {
-        window.gsap.to(btn, {
-          x: 0,
-          y: 0,
-          duration: 0.65,
-          ease: 'elastic.out(1.1, 0.4)',
-          overwrite: 'auto',
-        });
-      });
-    });
-  }
-
-  // =========================================================================
-  // 4. GSAP 3D INTERACTIVE CARD TILT & SPOTLIGHT GLARE
-  // =========================================================================
-  const tiltCards = document.querySelectorAll('.gsap-tilt-card');
-  tiltCards.forEach((card) => {
+  document.querySelectorAll('.project-card, .obys-card, .timeline-card').forEach((card) => {
     card.addEventListener('mousemove', (e) => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      // Update spotlight position
-      card.style.setProperty('--mouse-x', `${x}px`);
-      card.style.setProperty('--mouse-y', `${y}px`);
-
-      if (hasGSAP && isFinePointer) {
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        const tiltX = ((y - centerY) / centerY) * -5;
-        const tiltY = ((x - centerX) / centerX) * 5;
-
-        window.gsap.to(card, {
-          rotateX: tiltX,
-          rotateY: tiltY,
-          transformPerspective: 1000,
-          duration: 0.4,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
-      }
-    });
-
-    card.addEventListener('mouseleave', () => {
-      if (hasGSAP) {
-        window.gsap.to(card, {
-          rotateX: 0,
-          rotateY: 0,
-          duration: 0.6,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
     });
   });
 
-  // =========================================================================
-  // 5. GSAP SCROLLTRIGGER REVEAL & STAGGERED BATCH TIMELINE
-  // =========================================================================
+  // 4. GSAP ENTRANCE, SCROLL REVEALS & COUNTERS (NEVER TRAPS OPACITY AT 0)
   function initHeroEntranceAnimation() {
-    if (!hasGSAP) return;
-    window.gsap.from('#heroTitle', {
-      duration: 1,
-      y: 30,
-      opacity: 0,
-      ease: 'power3.out',
-    });
+    if (typeof gsap === 'undefined') return;
+    gsap.from('.hero-copy > *', { y: 14, duration: 0.48, stagger: 0.05, ease: 'power3.out', clearProps: 'transform' });
+    gsap.from('#heroDeck', { y: 16, duration: 0.52, delay: 0.08, ease: 'power3.out', clearProps: 'transform' });
   }
 
-  if (hasGSAP && window.ScrollTrigger) {
-    const sections = document.querySelectorAll('.gsap-reveal-section');
-    sections.forEach((section) => {
-      window.gsap.from(section, {
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 85%',
-          toggleActions: 'play none none none',
-        },
-        y: 40,
-        opacity: 0,
-        duration: 0.9,
+  if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
+    document.querySelectorAll('.gsap-reveal-section').forEach((sec) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 1.15) return; // already visible or above
+      gsap.from(sec, {
+        y: 22,
+        duration: 0.65,
         ease: 'power3.out',
+        clearProps: 'all',
+        scrollTrigger: { trigger: sec, start: 'top 92%', once: true }
       });
-
-      // Animate child cards in stagger
-      const cards = section.querySelectorAll('.obys-card, .project-card, .timeline-card');
-      if (cards.length > 0) {
-        window.gsap.from(cards, {
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-          y: 30,
-          opacity: 0,
-          duration: 0.8,
-          stagger: 0.14,
-          ease: 'power3.out',
-        });
-      }
     });
 
-    // Animate Obys modular metrics grid when scrolled into view
-    const metricsGrid = document.querySelector('.obys-metrics-grid');
-    if (metricsGrid) {
-      window.ScrollTrigger.create({
-        trigger: metricsGrid,
-        start: 'top 90%',
-        once: true,
-        onEnter: () => {
-          const counterEls = metricsGrid.querySelectorAll('[data-counter]');
-          counterEls.forEach((el) => {
-            const targetVal = parseFloat(el.getAttribute('data-counter'));
-            const isFloat = el.getAttribute('data-counter').includes('.');
-            const obj = { val: 0 };
-
-            window.gsap.to(obj, {
-              val: targetVal,
-              duration: 1.8,
-              ease: 'power2.out',
-              onUpdate: () => {
-                el.textContent = isFloat ? obj.val.toFixed(2) : Math.round(obj.val);
-              },
-            });
+    const metricCounters = document.querySelectorAll('[data-counter]');
+    if (metricCounters.length) {
+      const runCounters = () => {
+        metricCounters.forEach((el) => {
+          if (el.dataset.counted) return;
+          el.dataset.counted = '1';
+          const raw = el.getAttribute('data-counter') || '0';
+          const target = parseFloat(raw);
+          const decimals = (raw.split('.')[1] || '').length;
+          const obj = { val: 0 };
+          gsap.to(obj, {
+            val: target,
+            duration: 1.0,
+            ease: 'power2.out',
+            onUpdate: () => {
+              el.textContent = decimals ? obj.val.toFixed(decimals) : Math.round(obj.val).toString();
+            }
           });
-        },
-      });
-    }
-  } else {
-    // Native IntersectionObserver fallback
-    const revealSections = document.querySelectorAll('.gsap-reveal-section');
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.style.opacity = '1';
-            entry.target.style.transform = 'translateY(0)';
-            observer.unobserve(entry.target);
-          }
         });
-      }, { threshold: 0.08 });
-
-      revealSections.forEach((sec) => {
-        sec.style.opacity = '0';
-        sec.style.transform = 'translateY(24px)';
-        sec.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
-        observer.observe(sec);
-      });
+      };
+      ScrollTrigger.create({ trigger: '.obys-metrics-grid', start: 'top 95%', once: true, onEnter: runCounters });
     }
   }
 
-  // =========================================================================
-  // 6. TYPEWRITER ANIMATION (FROM ABHISHEKWORKS.COM)
-  // =========================================================================
-  if (typewriterEl) {
-    const roles = [
-      'AI/LLM Systems Engineer',
-      'Cloud Infrastructure Engineer',
-      'Multi-Agent AI Architect',
-      'Mutation Testing Researcher',
-      'Full-Stack & Android Developer',
-      'Problem Solver',
-    ];
-    let roleIdx = 0;
-    let charIdx = roles[0].length;
-    let isDeleting = true;
+  // Magnetic subtle hover buttons
+  if (!isTouchDevice) {
+    document.querySelectorAll('.magnetic-btn').forEach((btn) => {
+      btn.addEventListener('mousemove', (e) => {
+        const r = btn.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) * 0.16;
+        const dy = (e.clientY - (r.top + r.height / 2)) * 0.16;
+        btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.transform = '';
+      });
+    });
+  }
 
-    function tickTypewriter() {
-      const currentWord = roles[roleIdx];
-
-      if (isDeleting) {
-        charIdx--;
-        typewriterEl.textContent = currentWord.substring(0, charIdx);
-        if (charIdx === 0) {
-          isDeleting = false;
-          roleIdx = (roleIdx + 1) % roles.length;
-          setTimeout(tickTypewriter, 260);
-          return;
-        }
-        setTimeout(tickTypewriter, 32);
-      } else {
-        charIdx++;
-        typewriterEl.textContent = currentWord.substring(0, charIdx);
-        if (charIdx === currentWord.length) {
-          isDeleting = true;
-          setTimeout(tickTypewriter, 2000);
-          return;
-        }
-        setTimeout(tickTypewriter, 55);
+  // 5. TYPEWRITER ROLES
+  const typewriterEl = document.getElementById('typewriterText');
+  const roles = [
+    'Agentic AI & Zero-Trust Systems Engineer',
+    'AWS Terraform & Drift-Triggered MLOps Builder',
+    'Springer SQJ Researcher · M.Tech CS @ DTU'
+  ];
+  let rIdx = 0, cIdx = 0, deleting = false;
+  function tickTypewriter() {
+    if (!typewriterEl) return;
+    const word = roles[rIdx];
+    if (!deleting) {
+      cIdx++;
+      typewriterEl.textContent = word.slice(0, cIdx);
+      if (cIdx === word.length) {
+        deleting = true;
+        setTimeout(tickTypewriter, 2000);
+        return;
+      }
+    } else {
+      cIdx--;
+      typewriterEl.textContent = word.slice(0, cIdx);
+      if (cIdx === 0) {
+        deleting = false;
+        rIdx = (rIdx + 1) % roles.length;
       }
     }
-
-    setTimeout(tickTypewriter, 2200);
+    setTimeout(tickTypewriter, deleting ? 26 : 48);
   }
+  if (typewriterEl) setTimeout(tickTypewriter, 900);
 
-  // =========================================================================
-  // 7. LIGHTWEIGHT HERO TWINKLING VIOLET DUST CANVAS
-  // =========================================================================
-  if (heroCanvas) {
-    const ctx = heroCanvas.getContext('2d', { alpha: true });
-    let width = 0;
-    let height = 0;
-    let particles = [];
-    let heroVisible = true;
-
-    function initParticles() {
-      width = heroCanvas.offsetWidth;
-      height = heroCanvas.offsetHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      heroCanvas.width = width * dpr;
-      heroCanvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const count = width < 600 ? 14 : 24;
-      particles = Array.from({ length: count }, (_, i) => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: 0.7 + Math.random() * 1.1,
-        vx: (Math.random() - 0.5) * 0.22,
-        vy: (Math.random() - 0.5) * 0.22,
-        phase: i * 0.9,
-        speed: 0.0012 + Math.random() * 0.0015,
+  // 6. HERO WARM CRIMSON / GOLD DUST CANVAS (ZERO CYAN)
+  const canvas = document.getElementById('heroCanvas');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    let dots = [];
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth || window.innerWidth;
+      canvas.height = canvas.offsetHeight || 620;
+      const count = Math.min(55, Math.floor((canvas.width * canvas.height) / 18000));
+      dots = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.6,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        gold: Math.random() > 0.6
       }));
     }
-
-    function renderParticles(ts) {
-      if (heroVisible && !document.hidden) {
-        ctx.clearRect(0, 0, width, height);
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 0) p.x = width;
-          else if (p.x > width) p.x = 0;
-          if (p.y < 0) p.y = height;
-          else if (p.y > height) p.y = 0;
-
-          const alpha = 0.14 + ((Math.sin(ts * p.speed + p.phase) + 1) * 0.5) * 0.6;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(220, 210, 255, ${alpha.toFixed(2)})`;
-          ctx.fill();
-        }
-      }
-      requestAnimationFrame(renderParticles);
-    }
-
-    initParticles();
-    requestAnimationFrame(renderParticles);
-
-    let resizeTimer;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(initParticles, 200);
-    }, { passive: true });
-
-    if ('IntersectionObserver' in window) {
-      const heroObs = new IntersectionObserver(([entry]) => {
-        heroVisible = entry.isIntersecting;
-      }, { threshold: 0.01 });
-      heroObs.observe(heroCanvas);
-    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    (function drawCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const isStudio = document.documentElement.getAttribute('data-theme') === 'studio';
+      dots.forEach((d) => {
+        d.x = (d.x + d.vx + canvas.width) % canvas.width;
+        d.y = (d.y + d.vy + canvas.height) % canvas.height;
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = d.gold
+          ? (isStudio ? 'rgba(20, 20, 22, 0.25)' : 'rgba(247, 227, 99, 0.52)')
+          : 'rgba(232, 9, 43, 0.55)';
+        ctx.fill();
+      });
+      requestAnimationFrame(drawCanvas);
+    })();
   }
 
-  // =========================================================================
-  // 8. SCROLL PROGRESS
-  // =========================================================================
-  if (scrollProgress) {
-    window.addEventListener('scroll', () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const progress = docHeight > 0 ? Math.min(scrollTop / docHeight, 1) : 0;
-      scrollProgress.style.transform = `scaleX(${progress.toFixed(4)})`;
-    }, { passive: true });
-  }
+  // 7. INTERACTIVE HERO SHOWCASE DECK
+  const deckSlides = [
+    {
+      index: '01 / 05',
+      img: 'assets/multi-agent-preview.png',
+      title: 'Self-Correcting Multi-Agent AI',
+      desc: 'Stateful LangGraph workflow with DSPy judge loops & HITL checkpoints cutting hallucinations by 40% across 500+ users.',
+      metric: '+35% Quality · -40% Hallucinations'
+    },
+    {
+      index: '02 / 05',
+      img: 'assets/aegis_undo_architecture.png',
+      title: 'AegisUndo — Zero-Trust AI Firewall',
+      desc: '7-layer MCP stdio & LLM proxy with 13-rule AST/IaC scanner, Ed25519 verification, LoRA DPO, and sub-15ms rollback.',
+      metric: '<15ms Rollback · 13/13 Security Tests'
+    },
+    {
+      index: '03 / 05',
+      img: 'assets/cloud-analytics-preview.png',
+      title: 'Cloud Log Analytics & Anomaly Engine',
+      desc: 'Multi-AZ AWS VPC (8 services) provisioned via Terraform + Trivy CVE gates + IsolationForest streaming telemetry.',
+      metric: '5,000+ Events/s · 99.98% Precision'
+    },
+    {
+      index: '04 / 05',
+      img: 'assets/production_deployment_architecture.gif',
+      title: 'Revenue Risk & Drift MLOps Engine',
+      desc: '50,000+ SQL records feeding PyTorch, XGBoost & RF (0.83 ROC-AUC) with PSI/KS drift monitors & SHA-256 gates.',
+      metric: '+$654K Gain · <5ms Inference'
+    },
+    {
+      index: '05 / 05',
+      img: 'assets/dtu_research_motion_breakthrough.gif',
+      title: 'Shorts Studio & DTU 4-Bit Research',
+      desc: 'Audio-first Groq Whisper + OpenCV Shorts engine (~90% smaller downloads) alongside 98.9% Defects4J LLM research.',
+      metric: '98.9% Detection · 4.2 GB VRAM'
+    }
+  ];
+  let slidePos = 0;
+  const deckIdx = document.getElementById('deckIndex');
+  const deckImg = document.getElementById('deckImage');
+  const deckTitle = document.getElementById('deckTitle');
+  const deckDesc = document.getElementById('deckDesc');
+  const deckMetric = document.getElementById('deckMetric');
+  const deckPrev = document.getElementById('deckPrev');
+  const deckNext = document.getElementById('deckNext');
 
-  // =========================================================================
-  // 9. THEME TOGGLE (DEVICE DETECTION + MANUAL OVERRIDE)
-  // =========================================================================
-  const getDeviceTheme = () => {
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  };
-
-  const savedTheme = localStorage.getItem('akm_clean_theme');
-  const activeTheme = savedTheme || getDeviceTheme();
-  htmlEl.setAttribute('data-theme', activeTheme);
-
-  // Dynamically update theme if user switches their OS mode (only if they haven't manually locked one)
-  if (window.matchMedia) {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const handleSystemThemeChange = (e) => {
-      if (!localStorage.getItem('akm_clean_theme')) {
-        const newTheme = e.matches ? 'dark' : 'light';
-        htmlEl.setAttribute('data-theme', newTheme);
-      }
-    };
-    if (mediaQuery.addEventListener) {
-      mediaQuery.addEventListener('change', handleSystemThemeChange);
-    } else if (mediaQuery.addListener) {
-      mediaQuery.addListener(handleSystemThemeChange);
+  function renderSlide(idx) {
+    slidePos = (idx + deckSlides.length) % deckSlides.length;
+    const s = deckSlides[slidePos];
+    if (deckIdx) deckIdx.textContent = s.index;
+    if (deckTitle) deckTitle.textContent = s.title;
+    if (deckDesc) deckDesc.textContent = s.desc;
+    if (deckMetric) deckMetric.textContent = s.metric;
+    if (deckImg) {
+      deckImg.style.opacity = '0.25';
+      setTimeout(() => {
+        deckImg.src = s.img;
+        deckImg.style.opacity = '1';
+      }, 120);
     }
   }
+  if (deckPrev) deckPrev.addEventListener('click', () => renderSlide(slidePos - 1));
+  if (deckNext) deckNext.addEventListener('click', () => renderSlide(slidePos + 1));
 
-  themeToggle.addEventListener('click', () => {
-    const current = htmlEl.getAttribute('data-theme');
-    const next = current === 'dark' ? 'light' : 'dark';
-    htmlEl.setAttribute('data-theme', next);
-    localStorage.setItem('akm_clean_theme', next);
+  // 8. TRACK FILTER PILLS (#projectFilters)
+  const filterBtns = document.querySelectorAll('#projectFilters .track-pill');
+  const projectCards = document.querySelectorAll('#projects .project-card');
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const f = btn.getAttribute('data-filter') || 'all';
+      filterBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      projectCards.forEach((card) => {
+        const tracks = (card.getAttribute('data-track') || '').split(/\s+/);
+        const show = f === 'all' || tracks.includes(f);
+        card.classList.toggle('is-hidden', !show);
+      });
+    });
   });
 
-  // =========================================================================
-  // 10. MOBILE MENU
-  // =========================================================================
-  menuBtn.addEventListener('click', () => {
-    navMenu.classList.toggle('open');
-  });
+  // 9. 3-THEME CYCLER (NOIR -> CRIMSON -> STUDIO)
+  const themeToggle = document.getElementById('themeToggle');
+  const themes = ['noir', 'crimson', 'studio'];
+  const themeLabels = { noir: 'Theme: Noir', crimson: 'Theme: Crimson', studio: 'Theme: Studio' };
 
-  navMenu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => navMenu.classList.remove('open'));
-  });
+  function applyTheme(name) {
+    const clean = name === 'light' ? 'studio' : (themes.includes(name) ? name : 'noir');
+    document.documentElement.setAttribute('data-theme', clean);
+    if (themeToggle) themeToggle.textContent = themeLabels[clean];
+    try { localStorage.setItem('akm_clean_theme', clean); } catch (e) {}
+  }
 
-  // =========================================================================
-  // 11. ONE-CLICK COPY TO CLIPBOARD
-  // =========================================================================
-  let toastTimeout;
+  let initialTheme = document.documentElement.getAttribute('data-theme') || 'noir';
+  applyTheme(initialTheme);
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'noir';
+      const next = themes[(themes.indexOf(cur) + 1) % themes.length];
+      applyTheme(next);
+    });
+  }
+
+  // 10. MOBILE NAV DRAWER & CLIPBOARD TOAST
+  const menuBtn = document.getElementById('menuBtn');
+  const navMenu = document.getElementById('navMenu');
+  if (menuBtn && navMenu) {
+    menuBtn.addEventListener('click', () => navMenu.classList.toggle('open'));
+    navMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => navMenu.classList.remove('open'));
+    });
+  }
+
+  const toast = document.getElementById('toast');
+  let toastTimer = null;
   function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add('show');
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => {
-      toastEl.classList.remove('show');
-    }, 2200);
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
   document.querySelectorAll('.copy-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const text = btn.getAttribute('data-copy');
-      if (!text) return;
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast(`Copied: ${text}`);
-        });
-      } else {
-        const temp = document.createElement('textarea');
-        temp.value = text;
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand('copy');
-        document.body.removeChild(temp);
-        showToast(`Copied: ${text}`);
+      const val = btn.getAttribute('data-copy');
+      if (val && navigator.clipboard) {
+        navigator.clipboard.writeText(val).then(() => showToast(`Copied: ${val}`));
       }
     });
   });
 
-  // =========================================================================
-  // 12. REAL-TIME AI ASSISTANT & KNOWLEDGE SEARCH (HR & TECH FRIENDLY)
+
   // =========================================================================
   const agentModalBackdrop = document.getElementById('agentModalBackdrop');
   const openAgentModalBtn = document.getElementById('openAgentModalBtn');
@@ -960,8 +875,25 @@ document.addEventListener('DOMContentLoaded', () => {
     openAgentModalBtn.addEventListener('click', openAgentModal);
   }
 
+
+  // Extra navigation & hero deck triggers synced cleanly with modals
+  ['navAskAgentBtn', 'heroAgentTrigger', 'dockAgentBtn'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', openAgentModal);
+  });
+  const dockCloudBtn = document.getElementById('dockCloudBtn');
+  if (dockCloudBtn) dockCloudBtn.addEventListener('click', openCloudGallery);
+
   if (openCloudGalleryBtn) {
     openCloudGalleryBtn.addEventListener('click', openCloudGallery);
+  }
+
+  // Direct deep-link URL hash handler on initial page load (e.g. from LinkedIn)
+  const initialHash = window.location.hash;
+  if (initialHash === '#ai-assistant' || initialHash === '#agent-demo') {
+    setTimeout(openAgentModal, 450);
+  } else if (initialHash === '#cloud-telemetry') {
+    setTimeout(openCloudGallery, 450);
   }
 
   const openCloudDemoBtn = document.getElementById('openCloudDemoBtn');
@@ -1085,7 +1017,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (simScoreVal) simScoreVal.innerHTML = '0.14 <span class="badge-normal">NORMAL</span>';
       if (simScoreBar) {
         simScoreBar.style.width = '14%';
-        simScoreBar.style.backgroundColor = '#38bdf8';
+        simScoreBar.style.backgroundColor = '#5eff88';
       }
       if (simStatusPill) {
         simStatusPill.innerHTML = '<span class="pulse-status-dot"></span> STATUS: INGESTION STABLE';
@@ -1131,7 +1063,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (simScoreVal) simScoreVal.innerHTML = '0.18 <span class="badge-normal">NORMAL</span>';
       if (simScoreBar) {
         simScoreBar.style.width = '18%';
-        simScoreBar.style.backgroundColor = '#38bdf8';
+        simScoreBar.style.backgroundColor = '#5eff88';
       }
       if (simStatusPill) {
         simStatusPill.innerHTML = '<span class="pulse-status-dot"></span> STATUS: INGESTION STABLE';
@@ -1228,6 +1160,50 @@ document.addEventListener('DOMContentLoaded', () => {
   function getKnowledgeResponse(rawQuery) {
     const q = rawQuery.toLowerCase().trim();
 
+    // 0. AEGISUNDO / ZERO-TRUST SECURITY / MLOPS / SHORTS STUDIO
+    if (q.includes('aegis') || q.includes('security') || q.includes('firewall') || q.includes('mcp') || q.includes('rollback')) {
+      return {
+        title: 'AegisUndo — Zero-Trust AI Agent Security Platform',
+        summary: 'A 7-layer runtime proxy & MCP stdio firewall intercepting OpenAI, Anthropic, Gemini, and MCP tool calls before unsafe mutations occur. Open-sourced at <a href="https://github.com/Theankitmishra/aegis-undo" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">github.com/Theankitmishra/aegis-undo</a>.',
+        bullets: [
+          '<strong>13-Rule AST/MCP/IaC Scanner</strong>: Scores vulnerable targets 0/100 and catches prompt-injection, shell sinks, and Dockerfile/Terraform risks (100/100 hardened).',
+          '<strong>Cryptographic Verification</strong>: Enforces Ed25519 anti-replay signatures, AES-256-GCM vault sealing, and Canary Honeytokens.',
+          '<strong>Sub-15ms Snapshot Rollback</strong>: Reverts unsafe agent workspace mutations deterministically; verified with 13/13 passing security tests.',
+          '<strong>LoRA DPO Guardrail Alignment</strong>: Aligns tool-calling policies via PyTorch LoRA Direct Preference Optimization.'
+        ],
+        highlight: '🛡️ <strong>Zero-Trust Metric</strong>: &lt;15ms workspace rollback and 13/13 passing automated adversarial security checks.',
+        techDetails: { node: 'AegisUndo.7LayerProxy', accuracy: '100/100', hallucination_drift: '0.00', checkpoint: 'chk_aegis_mcp_firewall' }
+      };
+    }
+
+    if (q.includes('mlops') || q.includes('churn') || q.includes('revenue') || q.includes('drift') || q.includes('xgboost')) {
+      return {
+        title: 'Revenue Risk & Drift-Triggered MLOps Engine',
+        summary: 'End-to-end production MLOps pipeline trained across <strong>50,000+ SQL warehouse records</strong> combining PyTorch, XGBoost, Random Forest, and K-Means clustering. Code: <a href="https://github.com/Theankitmishra/customer-churn-analytics" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">github.com/Theankitmishra/customer-churn-analytics</a>.',
+        bullets: [
+          '<strong>Model Ensemble & Calibration</strong>: Random Forest hits <strong>0.83 ROC-AUC</strong> alongside 4 K-Means cohorts, delivering calibrated intervention thresholds for <strong>+$654K net financial gain</strong>.',
+          '<strong>Drift-Triggered Retraining</strong>: Real-time PSI (Population Stability Index) & Kolmogorov-Smirnov (KS) monitors guard production inputs.',
+          '<strong>SHA-256 Champion/Challenger Gates</strong>: Sub-5ms FastAPI inference verified with 10 automated unit checks.'
+        ],
+        highlight: '📈 <strong>Production Impact</strong>: +$654K calibrated net gain with sub-5ms FastAPI latency and automated PSI/KS drift checks.',
+        techDetails: { node: 'MLOps.ChampionGate', accuracy: '0.83 AUC', hallucination_drift: 'PSI < 0.1', checkpoint: 'chk_mlops_drift_guard' }
+      };
+    }
+
+    if (q.includes('shorts') || q.includes('video') || q.includes('opencv') || q.includes('ffmpeg') || q.includes('whisper')) {
+      return {
+        title: 'Shorts Studio — Video Perception & RSI Pipeline',
+        summary: 'An open-source AI video-to-Shorts system built for minimal bandwidth and offline flexibility: <a href="https://github.com/Theankitmishra/yt-shorts" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">github.com/Theankitmishra/yt-shorts</a>.',
+        bullets: [
+          '<strong>Audio-First Ingest</strong>: ~90% smaller downloads via yt-dlp speech/loudness scoring before selective HD segment fetch.',
+          '<strong>Transcription & Perception</strong>: Groq Whisper v3 (`whisper-large-v3-turbo`) or offline `faster-whisper` + OpenCV face tracking & scene-cut detection.',
+          '<strong>6-Rubric RSI Loop</strong>: Evaluates hook strength, boundaries, pacing, framing, clarity, and duration into 1080×1920 FFmpeg karaoke captions.'
+        ],
+        highlight: '🎬 <strong>Perception Highlight</strong>: ~90% lower bandwidth consumption with 6-rubric Recursive Self-Improvement scoring.',
+        techDetails: { node: 'ShortsStudio.RSIPipeline', accuracy: '6-Rubric', hallucination_drift: '0.00', checkpoint: 'chk_shorts_rsi_v1' }
+      };
+    }
+
     // 1. WHY HIRE ANKIT
     if (q.includes('why hire') || q.includes('hire ankit') || q.includes('why should we') || q.includes('candidate') || q.includes('strength')) {
       return {
@@ -1299,7 +1275,7 @@ document.addEventListener('DOMContentLoaded', () => {
         title: 'Master\'s Research: 4-bit NF4 Quantized DeepSeek-Coder-6.7B in Java Mutation Testing',
         summary: 'Large Language Models are normally too huge and expensive to run on standard computers. Ankit\'s research investigates how to compress the <strong>DeepSeek-Coder-6.7B</strong> model using <strong>4-bit NormalFloat (NF4) quantization</strong> to find bugs in Java code at a fraction of the hardware cost.',
         bullets: [
-          '<strong>71.6% Memory Reduction</strong>: Slashed GPU VRAM requirements from <strong>14.8 GB down to just 4.2 GB</strong>, allowing heavy code models to run on affordable consumer GPUs.',
+          '<strong>Springer SQJ 4-Bit NF4 Pipeline</strong>: Runs DeepSeek-Coder-6.7B & Qwen2.5-Coder-7B in <strong>4.2–4.6 GB VRAM</strong> across <strong>90 Defects4J v2.0 faults</strong> and <strong>17,295 unit tests</strong>, generating <strong>1,159 mutants</strong> with <strong>98.9% combined detection</strong> and <strong>3.3× fewer duplicate kills</strong> (27.2% → 8.2%).',
           '<strong>Zero Compromise on Bug Detection</strong>: Tested across the <strong>Defects4J benchmark</strong> (millions of lines of Java code). The quantized model suffered less than a 1.2% delta in mutation kill score compared to uncompressed FP16 models.',
           '<strong>AST Mutation Testing</strong>: Leveraged Abstract Syntax Tree (AST) operators to automatically inject simulated bugs and benchmark how accurately the AI isolates the root cause.',
           '<strong>PyTorch & BitsAndBytes</strong>: Implemented using Hugging Face Transformers, BitsAndBytes NF4 double quantization, and PyTorch on CUDA acceleration.'
@@ -1318,7 +1294,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (q.includes('aws') || q.includes('cloud') || q.includes('log') || q.includes('sse') || q.includes('stream') || q.includes('anomaly') || q.includes('isolation forest') || q.includes('infrastructure')) {
       return {
         title: 'Ankit\'s AWS High-Availability Log Analytics & ML Anomaly Detector',
-        summary: 'A resilient, high-throughput cloud infrastructure platform built on Amazon Web Services (AWS) that ingests over <strong>12,400+ logs every second</strong> in real time and uses Machine Learning to automatically detect hacker attacks, traffic surges, and system failures. Fully open-sourced at <a href="https://github.com/Theankitmishra/cloud-log-analytics" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline;">Theankitmishra/cloud-log-analytics</a>.',
+        summary: 'A resilient, high-throughput cloud infrastructure platform built on Amazon Web Services (AWS) that ingests over <strong>5,000+ events every second</strong> in real time and uses Machine Learning to automatically detect hacker attacks, traffic surges, and system failures. Fully open-sourced at <a href="https://github.com/Theankitmishra/cloud-log-analytics" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">Theankitmishra/cloud-log-analytics</a>.',
         bullets: [
           '<strong>High-Throughput Streaming & Sub-18ms Latency</strong>: Built with <strong>EC2 Auto-Scaling Groups</strong> behind an <strong>Application Load Balancer (ALB with TLS 1.3 encryption)</strong>, streaming live telemetry via <strong>Server-Sent Events (SSE)</strong> and persisting to Multi-AZ RDS PostgreSQL with pgcrypto.',
           '<strong>Automated ML Anomaly Detection (99.4% Recall)</strong>: An <strong>AWS Lambda</strong> function runs automatically every 5 minutes (via EventBridge) using <code>scikit-learn IsolationForest</code> on 4-feature time buckets (volume, error rate, warn rate, avg latency) to isolate anomalies with 99.4% empirical recall.',
@@ -1362,12 +1338,12 @@ document.addEventListener('DOMContentLoaded', () => {
         title: 'Contact Information & Academic Background',
         summary: 'Ankit is based in <strong>New Delhi, India</strong>, currently pursuing his Master of Technology in Computer Science at <strong>Delhi Technological University (DTU)</strong> and is actively open to software and AI engineering roles.',
         bullets: [
-          '<strong>Email</strong>: <a href="mailto:theankitmishraa@gmail.com" style="color:#38bdf8; text-decoration:underline;">theankitmishraa@gmail.com</a>',
-          '<strong>Phone</strong>: <a href="tel:+919950561177" style="color:#38bdf8; text-decoration:underline;">+91 9950561177</a>',
-          '<strong>Live Portfolio</strong>: <a href="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:underline;">portfolio-virid-nu-3wnb5oe7nu.vercel.app</a>',
-          '<strong>LinkedIn</strong>: <a href="https://www.linkedin.com/in/theankitmishraa/" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:underline;">linkedin.com/in/theankitmishraa</a>',
-          '<strong>GitHub</strong>: <a href="https://github.com/Theankitmishra" target="_blank" rel="noopener noreferrer" style="color:#38bdf8; text-decoration:underline;">github.com/Theankitmishra</a>',
-          '<strong>Education</strong>: M.Tech in Computer Science @ Delhi Technological University (2024–2026, <strong>CGPA: 7.92 / 10.0</strong>) · B.Tech in CS @ Bikaner Technical University (2020–2024, <strong>CGPA: 8.24 / 10.0</strong>).'
+          '<strong>Email</strong>: <a href="mailto:theankitmishraa@gmail.com" style="color: #f7e363; text-decoration: underline;">theankitmishraa@gmail.com</a>',
+          '<strong>Phone</strong>: <a href="tel:+919950561177" style="color: #f7e363; text-decoration: underline;">+91 9950561177</a>',
+          '<strong>Live Portfolio</strong>: <a href="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">portfolio-virid-nu-3wnb5oe7nu.vercel.app</a>',
+          '<strong>LinkedIn</strong>: <a href="https://www.linkedin.com/in/theankitmishraa/" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">linkedin.com/in/theankitmishraa</a>',
+          '<strong>GitHub</strong>: <a href="https://github.com/Theankitmishra" target="_blank" rel="noopener noreferrer" style="color: #f7e363; text-decoration: underline;">github.com/Theankitmishra</a>',
+          '<strong>Education</strong>: M.Tech in Computer Science @ Delhi Technological University (Aug 2025–May 2027, <strong>GPA: 7.72 / 10.0</strong>) · B.Tech in CS @ Bikaner Technical University (2020–2024, <strong>CGPA: 8.24 / 10.0</strong>).'
         ],
         highlight: '📍 <strong>Status</strong>: Available for full-time engineering roles, AI system architecture, and cloud/backend opportunities.',
         techDetails: {
@@ -1462,7 +1438,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const systemPrompt = `You are the AI Portfolio Assistant for Ankit Kumar Mishra.
 Ankit's Profile:
-- Pursuing M.Tech in CS at Delhi Technological University (DTU, 2024–2026, CGPA: 7.92). B.Tech in CS from BTU (2020–2024, CGPA: 8.24).
+- Pursuing M.Tech in CS at Delhi Technological University (DTU, Aug 2025–May 2027, GPA: 7.72/10.0, GATE Teaching Assistant). B.Tech in CS from BTU (2020–2024, CGPA: 8.24).
 - Thesis Research: 4-bit NF4 quantized DeepSeek-Coder-6.7B model for Java fault localization on Defects4J (slashed memory by 71.6% from 14.8GB to 4.2GB with <1.2% mutation delta).
 - Key Projects: 1) Self-Correcting Multi-Agent AI System (LangGraph StateGraph, Researcher, Writer, Reviewer Judge, Human-in-the-Loop gates, FastAPI). 2) AWS Cloud Log Analytics & Anomaly Detection (ALB TLS 1.3, EC2 Auto Scaling, RDS Multi-AZ, Lambda IsolationForest, SSE real-time streaming, IMDSv2).
 - Skills: Python, C++, SQL, Bash, LangGraph, LangChain, PyTorch, Hugging Face, BitsAndBytes, Scikit-learn, AWS, Docker, Terraform, FastAPI, PostgreSQL.
@@ -1697,6 +1673,5 @@ Guidelines:
     });
   }
 });
-
 
 

@@ -1,45 +1,40 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="noir">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ankit Kumar Mishra — AI Systems, Agent Security &amp; MLOps Engineer</title>
+  <meta name="description" content="M.Tech CS @ DTU (GATE TA) building Self-Correcting Multi-Agent AI, AegisUndo Zero-Trust Agent Security, AWS Cloud Log Analytics, Drift-Triggered MLOps, and 4-bit LLM Mutation Testing research." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ankit Kumar Mishra — AI Systems &amp; Agent Security Engineer" />
+  <meta property="og:description" content="5 Production Systems · Springer SQJ LLM Research (98.9% Defects4J detection) · M.Tech CS @ DTU." />
+  <meta property="og:image" content="assets/og-preview.png" />
+
   <script>
     (function () {
       try {
         var saved = localStorage.getItem('akm_clean_theme');
-        var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', saved || system);
-      } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
+        var allowed = ['noir', 'crimson', 'studio', 'light'];
+        if (saved && allowed.indexOf(saved) !== -1) {
+          document.documentElement.setAttribute('data-theme', saved === 'light' ? 'studio' : saved);
+        } else {
+          document.documentElement.setAttribute('data-theme', 'noir');
+        }
+      } catch (e) {}
     })();
   </script>
-  <title>Ankit Kumar Mishra — AI/LLM &amp; Cloud Engineer</title>
-  <meta name="description" content="Ankit Kumar Mishra — M.Tech Computer Science at Delhi Technological University. Building Agentic AI Systems, LLM Mutation Testing Research, and Production AWS Cloud Infrastructure." />
-  <link rel="canonical" href="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app/" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Ankit Kumar Mishra — AI/LLM &amp; Cloud Engineer" />
-  <meta property="og:description" content="M.Tech Computer Science at Delhi Technological University. Building Agentic AI Systems, LLM Mutation Testing Research, and Production AWS Cloud Infrastructure." />
-  <meta property="og:url" content="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app/" />
-  <meta property="og:image" content="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app/assets/og-preview.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ankit Kumar Mishra — AI/LLM &amp; Cloud Engineer" />
-  <meta name="twitter:description" content="M.Tech CS at DTU. Building Agentic AI Systems &amp; AWS Cloud Infrastructure." />
-  <meta name="twitter:image" content="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app/assets/og-preview.png" />
-  
-  <!-- Fonts: Clash Display, Satoshi, Plus Jakarta Sans, Yellowtail, JetBrains Mono -->
+
+  <!-- Fonts: Clash Display, Inter Tight, Instrument Serif, DM Mono, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
-  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@300,400,500,600,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Yellowtail&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  
-  <!-- GSAP & ScrollTrigger (GreenSock Animation Platform) -->
+  <link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <!-- Vercel Web Analytics & Speed Insights (Native Static Site Tracking) -->
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
@@ -48,773 +43,656 @@
     window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/speed-insights/script.js"></script>
-
-  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="loading">
-  <!-- =====================================================================
-       CUSTOM CURSOR (GSAP-POWERED MAGNETIC DOT + TRAILING VIOLET RING)
-       ===================================================================== -->
-  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+<body>
 
-  <!-- =====================================================================
-       ENTRY MESSAGE / PRELOADER (FROM AADARSHRAI.VERCEL.APP, ZERO LAG)
-       ===================================================================== -->
-  <div class="loading-container" id="loadingContainer">
+  <!-- 1. PRELOADER CURTAIN -->
+  <div class="loading-container" id="loadingContainer" aria-hidden="true">
     <div class="loading-screen" id="loadingScreen">
-      <div class="loading-words" id="loadingWords">
-        <h2 class="home-active home-active-first"><span class="dot"></span>Hello</h2>
-        <h2 class="home-active"><span class="dot"></span>Bonjour</h2>
-        <h2 class="home-active"><span class="dot"></span>नमस्ते</h2>
-        <h2 class="home-active"><span class="dot"></span>Ciao</h2>
-        <h2 class="home-active"><span class="dot"></span>Olá</h2>
-        <h2 class="home-active jap"><span class="dot"></span>こんにちは</h2>
-        <h2 class="home-active"><span class="dot"></span>Hallå</h2>
-        <h2 class="home-active"><span class="dot"></span>Guten tag</h2>
-        <h2 class="home-active home-active-last"><span class="dot"></span>Namaste</h2>
+      <div class="loader-brand-top">
+        <span class="loader-dot"></span>
+        <span>ANKIT KUMAR MISHRA // SYSTEM INIT</span>
       </div>
-      <!-- Smooth GPU-composited curved bottom edge -->
-      <svg class="curtain-curve" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,0 L1440,0 Q720,120 0,0 Z" />
-      </svg>
+      <div class="loader-greeting-stage">
+        <div class="loader-greeting-text" id="loaderGreetingText">Hello</div>
+      </div>
+      <div class="loader-lang-tag" id="loaderLangTag">EN // NEW DELHI · DTU</div>
+      <div class="loader-progress-track">
+        <div class="loader-progress-fill"></div>
+      </div>
     </div>
   </div>
 
-  <!-- Top Scroll Progress Bar -->
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
-
-  <!-- Architectural Obys Grid Background Guides -->
+  <!-- Background Precision Columns & Cursor -->
   <div class="grid-guides" aria-hidden="true">
-    <div class="grid-line"></div>
-    <div class="grid-line"></div>
-    <div class="grid-line"></div>
-    <div class="grid-line"></div>
+    <span></span><span></span><span></span><span></span>
+  </div>
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="cursor-dot" id="cursorDot"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Right-Edge Premotio Coordinate Ruler -->
+  <aside class="edge-ruler" aria-hidden="true">
+    <span class="edge-tick major"></span>
+    <span class="edge-tick"></span>
+    <span class="edge-tick"></span>
+    <span class="edge-tick major"></span>
+    <span class="edge-tick"></span>
+    <span class="edge-tick"></span>
+    <span class="edge-tick major"></span>
+    <div class="edge-needle" id="scrollNeedle"></div>
+  </aside>
+
+  <!-- Telemetry Marquee Ticker -->
+  <div class="ticker-bar" aria-label="Verified Engineering Telemetry">
+    <div class="ticker-track">
+      <span class="ticker-item"><span class="ticker-dot"></span><strong>SYS // NOIR-V4</strong></span>
+      <span class="ticker-item"><strong>DTU M.TECH CS</strong> · GPA 7.72/10.0 · GATE TA</span>
+      <span class="ticker-item"><strong>SPRINGER SQJ RESEARCH</strong> · 98.9% DEFECTS4J DETECTION (4-BIT NF4)</span>
+      <span class="ticker-item"><strong>AEGISUNDO</strong> · 7-LAYER MCP FIREWALL · &lt;15MS ROLLBACK</span>
+      <span class="ticker-item"><strong>AWS CLOUD LOGS</strong> · 5,000+ EVENTS/S · 99.98% PRECISION</span>
+      <span class="ticker-item"><strong>MLOPS ENGINE</strong> · +$654K NET GAIN · 0.83 ROC-AUC</span>
+      <span class="ticker-item"><span class="ticker-dot"></span><strong>SYS // NOIR-V4</strong></span>
+      <span class="ticker-item"><strong>DTU M.TECH CS</strong> · GPA 7.72/10.0 · GATE TA</span>
+      <span class="ticker-item"><strong>SPRINGER SQJ RESEARCH</strong> · 98.9% DEFECTS4J DETECTION (4-BIT NF4)</span>
+      <span class="ticker-item"><strong>AEGISUNDO</strong> · 7-LAYER MCP FIREWALL · &lt;15MS ROLLBACK</span>
+      <span class="ticker-item"><strong>AWS CLOUD LOGS</strong> · 5,000+ EVENTS/S · 99.98% PRECISION</span>
+      <span class="ticker-item"><strong>MLOPS ENGINE</strong> · +$654K NET GAIN · 0.83 ROC-AUC</span>
+    </div>
   </div>
 
-  <!-- Clean Sticky Header -->
+  <!-- Frosted Pill Header -->
   <header class="header">
-    <div class="container header-inner">
-      <a href="#top" class="logo magnetic-btn" id="replayIntroBtn" title="Click to replay greeting">
-        <span class="logo-mark">AM</span>
-        <span class="logo-name">Ankit Kumar Mishra</span>
+    <div class="nav-pill">
+      <a href="#top" class="brand-mark">
+        <span class="brand-dot"></span>
+        <span>AM // PORTFOLIO</span>
       </a>
 
-      <nav class="nav" id="navMenu" aria-label="Main navigation">
-        <a href="#about" class="nav-item"><span>About</span><i class="nav-line"></i></a>
-        <a href="#projects" class="nav-item"><span>Projects</span><i class="nav-line"></i></a>
-        <a href="#research" class="nav-item"><span>Research</span><i class="nav-line"></i></a>
-        <a href="#experience" class="nav-item"><span>Experience</span><i class="nav-line"></i></a>
-        <a href="#skills" class="nav-item"><span>Skills</span><i class="nav-line"></i></a>
-        <a href="#contact" class="nav-item"><span>Contact</span><i class="nav-line"></i></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#projects">01.Work</a>
+        <a href="#research">02.Research</a>
+        <a href="#experience">03.Timeline</a>
+        <a href="#skills">04.Stack</a>
+        <a href="#contact">05.Contact</a>
       </nav>
 
-      <div class="header-actions">
-        <button class="icon-btn magnetic-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle Dark / Light Mode">
-          <svg class="sun-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-          <svg class="moon-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <div class="nav-actions">
+        <button class="pill-btn magnetic-btn" id="themeToggle" type="button" title="Cycle Palette: Noir / Crimson / Studio">
+          Theme: Noir
         </button>
-        <a href="mailto:theankitmishraa@gmail.com" class="btn btn-sm magnetic-btn">Hire Me</a>
-        <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">
-          <span></span>
-          <span></span>
+        <button class="pill-btn magnetic-btn" id="replayIntroBtn" type="button" title="Replay System Curtain">
+          Replay
+        </button>
+        <button class="pill-btn pill-btn-accent magnetic-btn" id="navAskAgentBtn" type="button">
+          Ask AI Agent
+        </button>
+        <button class="pill-btn hamburger-btn" id="menuBtn" type="button" aria-label="Toggle menu">
+          Menu
         </button>
       </div>
+    </div>
+
+    <div class="nav-mobile-drawer" id="navMenu">
+      <a href="#projects">01. Flagship Systems (05)</a>
+      <a href="#research">02. DTU Research (98.9%)</a>
+      <a href="#experience">03. Experience &amp; Education</a>
+      <a href="#skills">04. Engineering Stack</a>
+      <a href="#contact">05. Contact &amp; Links</a>
     </div>
   </header>
 
-  <main id="top" class="page-content">
-    <!-- ===================================================================
-         HERO SECTION (Clean Layout + Cosmic Violet Glow, Chrome & Typewriter)
-         =================================================================== -->
-    <section class="hero" id="about">
-      <!-- Lightweight GPU Canvas for Ambient Twinkling Dust -->
-      <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+  <main id="top">
 
-      <!-- Ambient Violet Glow Orbs -->
-      <div class="hero-glow-outer" aria-hidden="true"></div>
-      <div class="hero-glow-mid" aria-hidden="true"></div>
-      <div class="hero-glow-beam" aria-hidden="true"></div>
+    <!-- 2. HERO STAGE -->
+    <section class="hero-stage">
+      <canvas class="hero-bg-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero-watermark" aria-hidden="true">2026</div>
 
-      <div class="container hero-container">
-        <!-- Obys Corner Crosshairs -->
-        <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
-        <span class="grid-cross grid-cross-tr" aria-hidden="true">+</span>
-
-        <div class="hero-meta-row anim-up-1">
-          <div class="status-badge">
-            <span class="status-dot"></span>
-            <span>M.Tech CS @ Delhi Technological University · Open to Opportunities</span>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="status-pill">
+            <span class="live-dot"></span>
+            <span>OPEN FOR JAN 2027 INTERNSHIPS &amp; AI/ML ROLES · NEW DELHI</span>
           </div>
-          <div class="obys-coord-tag">
-            <span class="coord-prefix">LOC:</span> 28.7501° N, 77.1177° E · DTU
+
+          <h1 class="hero-title" id="heroTitle">
+            Ankit Kumar <br />
+            <span class="serif-accent">Mishra.</span>
+          </h1>
+
+          <div class="hero-role-row">
+            <span>&gt;</span>
+            <span id="typewriterText">Agentic AI &amp; Zero-Trust Systems Engineer</span>
+            <span class="type-cursor" aria-hidden="true"></span>
+          </div>
+
+          <p class="hero-lead">
+            <strong>M.Tech CS @ Delhi Technological University</strong> (GATE Teaching Assistant).
+            Building self-correcting LangGraph agents, 7-layer MCP security firewalls, Multi-AZ
+            AWS anomaly pipelines, and <strong>Springer SQJ</strong> 4-bit LLM mutation research.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#projects" class="btn-primary magnetic-btn">Explore Systems ↓</a>
+            <button type="button" id="heroAgentTrigger" class="btn-outline magnetic-btn">
+              <span class="live-dot"></span> Launch AI Sandbox ↗
+            </button>
+            <a href="https://github.com/Theankitmishra" target="_blank" rel="noopener noreferrer" class="btn-outline magnetic-btn">GitHub ↗</a>
+            <a href="https://linkedin.com/in/theankitmishraa" target="_blank" rel="noopener noreferrer" class="btn-outline magnetic-btn">LinkedIn ↗</a>
           </div>
         </div>
 
-        <p class="hero-greeting anim-up-1">
-          HEY, I’M <span class="script-accent">Ankit</span>
-        </p>
-
-        <h1 class="hero-title anim-up-2" id="heroTitle">
-          Ankit Kumar Mishra
-        </h1>
-
-        <p class="hero-subtitle anim-up-3">
-          <span class="hero-role-prefix">I’m an </span>
-          <span class="typewriter-text" id="typewriterText">AI/LLM Systems Engineer</span><span class="typewriter-cursor" aria-hidden="true">|</span>
-        </p>
-
-        <p class="hero-bio anim-up-3">
-          I’m an M.Tech Computer Science student at <strong>Delhi Technological University (DTU)</strong> specialising in <strong>Agentic AI workflows</strong>, <strong>LLM-based software testing research</strong>, and <strong>production-grade AWS infrastructure</strong>. I enjoy building systems that are reliable by design—from self-correcting LangGraph agents to zero-downtime Terraform deployments.
-        </p>
-
-        <!-- Chrome Role Pills (Magnetic on Hover) -->
-        <div class="hero-pills anim-up-4">
-          <span class="chrome-pill magnetic-btn">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            <span>The AI Architect</span>
-          </span>
-          <span class="chrome-pill magnetic-btn">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            <span>The Cloud Builder</span>
-          </span>
-          <span class="chrome-pill magnetic-btn">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-            <span>The Researcher</span>
-          </span>
-        </div>
-
-        <div class="hero-links anim-up-4">
-          <a href="#projects" class="btn btn-primary magnetic-btn">View Projects</a>
-          <a href="https://github.com/Theankitmishra" target="_blank" rel="noopener noreferrer" class="btn btn-secondary magnetic-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-            <span>GitHub</span>
-          </a>
-          <a href="https://www.linkedin.com/in/theankitmishraa/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary magnetic-btn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
-            <span>LinkedIn</span>
-          </a>
-          <button type="button" class="btn btn-secondary copy-btn magnetic-btn" data-copy="theankitmishraa@gmail.com">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            <span>theankitmishraa@gmail.com</span>
-          </button>
-        </div>
-
-        <!-- =================================================================
-             OBYS RECTANGULAR MODULAR METRICS GRID (4 CELLS, CRISP HAIRLINES)
-             ================================================================= -->
-        <div class="obys-metrics-grid anim-up-5">
-          <div class="obys-grid-cell">
-            <div class="cell-head">
-              <span class="cell-num">[ 01 ]</span>
-              <span class="cell-status">COMPLETED</span>
-            </div>
-            <div class="cell-metric">
-              <span class="metric-val" data-counter="7.92">7.92</span>
-              <span class="metric-unit">/ 10.0</span>
-            </div>
-            <div class="cell-body">
-              <strong>M.Tech in CS</strong>
-              <span>Delhi Technological University</span>
-            </div>
+        <!-- Interactive Hero Showcase Deck -->
+        <div class="hero-deck gsap-tilt-card" id="heroDeck">
+          <div class="deck-top-bar">
+            <span>FLAGSHIP SYSTEM SPOTLIGHT</span>
+            <span class="deck-index" id="deckIndex">01 / 05</span>
           </div>
-
-          <div class="obys-grid-cell">
-            <div class="cell-head">
-              <span class="cell-num">[ 02 ]</span>
-              <span class="cell-status">GRADUATED</span>
-            </div>
-            <div class="cell-metric">
-              <span class="metric-val" data-counter="8.24">8.24</span>
-              <span class="metric-unit">/ 10.0</span>
-            </div>
-            <div class="cell-body">
-              <strong>B.Tech in CS</strong>
-              <span>Bikaner Technical University</span>
-            </div>
+          <div class="deck-preview-frame">
+            <img id="deckImage" src="assets/multi-agent-preview.png" alt="Flagship system architecture preview" />
           </div>
-
-          <div class="obys-grid-cell">
-            <div class="cell-head">
-              <span class="cell-num">[ 03 ]</span>
-              <span class="cell-status">IN PROGRESS</span>
-            </div>
-            <div class="cell-metric">
-              <span class="metric-val">DeepSeek</span>
-              <span class="metric-unit">6.7B</span>
-            </div>
-            <div class="cell-body">
-              <strong>4-bit NF4 Research</strong>
-              <span>Defects4J Mutation Testing</span>
-            </div>
-          </div>
-
-          <div class="obys-grid-cell">
-            <div class="cell-head">
-              <span class="cell-num">[ 04 ]</span>
-              <span class="cell-status">DEPLOYED</span>
-            </div>
-            <div class="cell-metric">
-              <span class="metric-val">AWS</span>
-              <span class="metric-unit">+ LangGraph</span>
-            </div>
-            <div class="cell-body">
-              <strong>Production Ready</strong>
-              <span>Cyclic Multi-Agent &amp; Cloud</span>
+          <h3 class="deck-title" id="deckTitle">Self-Correcting Multi-Agent AI</h3>
+          <p class="deck-desc" id="deckDesc">
+            Stateful LangGraph workflow with DSPy judge loops &amp; HITL checkpoints cutting hallucinations by 40% across 500+ concurrent users.
+          </p>
+          <div class="deck-bottom-bar">
+            <span class="deck-metric-pill" id="deckMetric">+35% Quality · -40% Hallucinations</span>
+            <div class="deck-controls">
+              <button class="deck-arrow" id="deckPrev" type="button" aria-label="Previous system">←</button>
+              <button class="deck-arrow" id="deckNext" type="button" aria-label="Next system">→</button>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================
-         PROJECTS SECTION (Obys Rectangular Grid Architecture + GSAP 3D Tilt)
-         =================================================================== -->
-    <section class="section gsap-reveal-section" id="projects">
-      <div class="section-divider-glow" aria-hidden="true"></div>
+    <!-- 3. EXOSAT 4-COLUMN VERIFIED METRICS STRIP -->
+    <section class="metrics-strip obys-metrics-grid" aria-label="Verified Benchmarks">
+      <div class="container metrics-grid">
+        <div class="metric-cell">
+          <div class="metric-num">
+            <span data-counter="7.72">7.72</span><span class="suffix">/10</span>
+          </div>
+          <div class="metric-label">M.Tech CS @ DTU · GATE TA</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-num">
+            <span data-counter="98.9">98.9</span><span class="suffix">%</span>
+          </div>
+          <div class="metric-label">Defects4J Combined Detection</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-num">
+            <span data-counter="5000">5000</span><span class="suffix">+/s</span>
+          </div>
+          <div class="metric-label">AWS Log Events · 99.98% Prec.</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-num">
+            <span class="suffix">&lt;</span><span data-counter="15">15</span><span class="suffix">ms</span>
+          </div>
+          <div class="metric-label">AegisUndo Zero-Trust Rollback</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FLAGSHIP PROJECTS SECTION (5 VERIFIED SYSTEMS + TRACK FILTERS) -->
+    <section class="section-block gsap-reveal-section" id="projects">
       <div class="container">
-        <!-- Obys Section Coordinate Header -->
-        <div class="obys-section-bar">
-          <span class="obys-section-index">[ 01 // SELECTED WORK ]</span>
-          <span class="obys-section-spec">RECTANGULAR MODULAR SYSTEM</span>
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">01 // PRODUCTION SYSTEMS</div>
+            <h2 class="sec-title">Selected Engineering Work</h2>
+          </div>
+          <div class="track-pills" id="projectFilters" role="tablist" aria-label="Filter projects by domain">
+            <button class="track-pill active" data-filter="all" type="button">All Systems (5)</button>
+            <button class="track-pill" data-filter="agents" type="button">AI &amp; Agents</button>
+            <button class="track-pill" data-filter="security" type="button">Agent Security</button>
+            <button class="track-pill" data-filter="cloud" type="button">Cloud / AWS</button>
+            <button class="track-pill" data-filter="mlops" type="button">MLOps &amp; Perception</button>
+          </div>
         </div>
 
-        <div class="section-header">
-          <span class="section-tag">PROJECTS</span>
-          <h2 class="section-title">Featured Engineering Work</h2>
-          <p class="section-subtitle">Production-focused systems built around stateful multi-agent orchestration and hardened cloud infrastructure.</p>
-        </div>
+        <div class="projects-grid">
 
-        <div class="project-grid">
-          <!-- Project 1 -->
-          <article class="project-card obys-card gsap-tilt-card">
-            <!-- Corner Crosses -->
-            <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
-            <span class="grid-cross grid-cross-tr" aria-hidden="true">+</span>
-            <span class="grid-cross grid-cross-bl" aria-hidden="true">+</span>
-            <span class="grid-cross grid-cross-br" aria-hidden="true">+</span>
-            
-            <div class="card-spotlight" aria-hidden="true"></div>
-            <div class="card-top-shimmer" aria-hidden="true"></div>
-
-            <div class="project-card-top">
-              <div class="project-meta-bar">
-                <span class="obys-index">[ 01 / 02 ]</span>
-                <span class="project-category">Agentic AI &amp; Backend Systems</span>
-                <span class="card-badge-status"><i class="status-pulse"></i> LIVE</span>
+          <!-- 01: Self-Correcting Multiagent AI System (Featured Wide) -->
+          <article class="project-card featured-wide gsap-tilt-card" data-track="agents">
+            <div>
+              <div class="card-meta-top">
+                <span class="card-idx">01 // AGENTIC ORCHESTRATION</span>
+                <span>FASTAPI · DOCKER · OPENAI</span>
               </div>
-              <h3 class="project-name">Self-Correcting Multi-Agent AI System</h3>
-              <p class="project-summary">
-                A cyclic multi-agent system where specialised AI personas collaborate, critique, and refine generated content with human-in-the-loop safety gates.
+              <h3 class="card-title">Self-Correcting Multi-Agent AI System</h3>
+              <p class="card-summary">
+                Stateful Python workflow using LangGraph, LangChain, DSPy, and Pydantic judge loops
+                with human-in-the-loop checkpoints inside async FastAPI &amp; Docker containers.
               </p>
-
-              <ul class="clean-list">
-                <li>Architected an enterprise multi-agent system using <strong>LangGraph StateGraph</strong> where specialised AI agents (<strong>Writer</strong>, <strong>Reviewer Judge</strong>, <strong>Reviser</strong>) collaborate through stateful, cyclic workflows to autonomously generate, critique, and self-correct content.</li>
-                <li>Implemented dynamic self-correcting feedback loops with an <strong>Agent-as-a-Judge</strong> evaluation pattern, scoring drafts across 4 strict verification rubrics and eliminating hallucinations common in single-pass LLM prompts.</li>
-                <li>Engineered multi-provider LLM support across <strong>OpenAI</strong>, <strong>DigitalOcean Serverless GenAI</strong>, and <strong>Groq LPU</strong>, with conditional routing logic and Human-in-the-Loop (HITL) safety gates.</li>
-                <li>Deployed as a production-grade <strong>FastAPI</strong> microservice with real-time <strong>Server-Sent Events (SSE)</strong> streaming, persistent state checkpointing, and Docker containerization.</li>
-              </ul>
-            </div>
-
-            <div class="project-card-bottom">
-              <div class="arch-pill-flow" aria-label="System workflow">
-                <span>Writer (Draft)</span>
-                <span class="arrow">→</span>
-                <span class="accent-node">Reviewer (Judge)</span>
-                <span class="arrow">⇄</span>
-                <span>Reviser (Self-Correction)</span>
-                <span class="arrow">→</span>
-                <span class="ok-node">Verified Output</span>
+              <div class="card-metrics-row">
+                <span class="metric-chip"><strong>+35%</strong> Output Quality</span>
+                <span class="metric-chip"><strong>-40%</strong> Hallucinations</span>
+                <span class="metric-chip"><strong>500+</strong> Concurrent Users</span>
+                <span class="metric-chip"><strong>10+ hrs</strong> Saved / Cycle</span>
               </div>
-
-              <div class="tag-list">
-                <span class="shiny-tag magnetic-btn">Python</span>
-                <span class="shiny-tag magnetic-btn">LangGraph</span>
-                <span class="shiny-tag magnetic-btn">Agent-as-a-Judge</span>
-                <span class="shiny-tag magnetic-btn">FastAPI</span>
-                <span class="shiny-tag magnetic-btn">Docker</span>
-                <span class="shiny-tag magnetic-btn">SSE Streaming</span>
+              <div class="card-stack-row" style="margin-top: 0.9rem;">
+                <span class="stack-tag">Python</span>
+                <span class="stack-tag">LangGraph</span>
+                <span class="stack-tag">LangChain</span>
+                <span class="stack-tag">DSPy</span>
+                <span class="stack-tag">Pydantic</span>
+                <span class="stack-tag">FastAPI</span>
+                <span class="stack-tag">Docker</span>
               </div>
-
-              <div class="project-actions">
-                <button type="button" class="btn btn-primary magnetic-btn launch-agent-btn" id="openAgentModalBtn">
+              <div class="card-actions-row">
+                <button type="button" id="openAgentModalBtn" class="launch-agent-btn magnetic-btn">
                   <span class="live-pulse-dot" aria-hidden="true"></span>
-                  <span>Ask AI Assistant (Live Demo)</span>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                  Launch Interactive Agent Graph ↗
                 </button>
-                <a href="https://github.com/Theankitmishra/self-correcting-multi-agent" target="_blank" rel="noopener noreferrer" class="btn btn-secondary magnetic-btn">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                  <span>View Repository (GitHub)</span>
-                </a>
+                <a href="https://github.com/Theankitmishra/self-correcting-multi-agent" target="_blank" rel="noopener noreferrer" class="repo-btn">GitHub Repo ↗</a>
               </div>
+            </div>
+            <div class="card-visual-box">
+              <img src="assets/multi-agent-preview.png" alt="Self-Correcting Multi-Agent System Preview" loading="lazy" />
             </div>
           </article>
 
-          <!-- Project 2 -->
-          <article class="project-card obys-card gsap-tilt-card">
-            <!-- Corner Crosses -->
-            <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
-            <span class="grid-cross grid-cross-tr" aria-hidden="true">+</span>
-            <span class="grid-cross grid-cross-bl" aria-hidden="true">+</span>
-            <span class="grid-cross grid-cross-br" aria-hidden="true">+</span>
-
-            <div class="card-spotlight" aria-hidden="true"></div>
-            <div class="card-top-shimmer" aria-hidden="true"></div>
-
-            <div class="project-card-top">
-              <div class="project-meta-bar">
-                <span class="obys-index">[ 02 / 02 ]</span>
-                <span class="project-category">Cloud Infrastructure &amp; MLOps</span>
-                <span class="card-badge-status"><i class="status-pulse"></i> HIGH AVAILABILITY</span>
-              </div>
-              <h3 class="project-name">Cloud Log Analytics &amp; Anomaly Detection</h3>
-              <p class="project-summary">
-                A hardened, high-availability AWS log ingestion platform with real-time SSE streaming and scheduled serverless ML anomaly detection.
-              </p>
-
-              <ul class="clean-list">
-                <li>Built a production-grade cloud log analytics platform on AWS using <strong>EC2 Auto Scaling Groups</strong>, <strong>Application Load Balancer (HTTPS/TLS 1.3)</strong>, <strong>RDS PostgreSQL (Multi-AZ, encrypted)</strong>, and <strong>CloudWatch Logs</strong> for real-time log ingestion via <strong>SSE</strong>.</li>
-                <li>Implemented a scheduled <strong>AWS Lambda</strong> anomaly detector (<strong>EventBridge, every 5 min</strong>) using <strong>scikit-learn IsolationForest</strong> on 4-feature time-bucket aggregates; routes <code>CRITICAL</code>/<code>HIGH</code> alerts to <strong>SNS (Email + Slack)</strong>.</li>
-                <li>Hardened infrastructure with <strong>IMDSv2</strong>, least-privilege Security Groups, <strong>non-root Docker containers</strong>, <strong>Trivy CVE scanning</strong>, and Terraform-managed secrets via <strong>AWS Secrets Manager</strong>; automated zero-downtime rolling deploys.</li>
-              </ul>
+          <!-- 02: AegisUndo — Zero-Trust AI Agent Security Platform -->
+          <article class="project-card gsap-tilt-card" data-track="security agents">
+            <div class="card-meta-top">
+              <span class="card-idx">02 // ZERO-TRUST AI SECURITY</span>
+              <span>MCP · LORA DPO · AST</span>
             </div>
-
-            <div class="project-card-bottom">
-              <div class="arch-pill-flow" aria-label="System workflow">
-                <span>ALB (TLS 1.3) + EC2 ASG</span>
-                <span class="arrow">→</span>
-                <span>RDS Multi-AZ + SSE</span>
-                <span class="arrow">→</span>
-                <span class="accent-node">Lambda IsolationForest</span>
-                <span class="arrow">→</span>
-                <span class="ok-node">SNS (Slack/Email)</span>
-              </div>
-
-              <div class="tag-list">
-                <span class="shiny-tag magnetic-btn">AWS (EC2 &amp; Lambda)</span>
-                <span class="shiny-tag magnetic-btn">FastAPI</span>
-                <span class="shiny-tag magnetic-btn">Terraform (IaC)</span>
-                <span class="shiny-tag magnetic-btn">Docker</span>
-                <span class="shiny-tag magnetic-btn">scikit-learn</span>
-                <span class="shiny-tag magnetic-btn">IMDSv2 &amp; Trivy</span>
-              </div>
-
-              <div class="project-actions">
-                <button type="button" class="btn btn-primary magnetic-btn launch-cloud-btn" id="openCloudDemoBtn">
-                  <span class="live-pulse-dot cyan-pulse" aria-hidden="true"></span>
-                  <span>Architecture Deep Dive (AI Demo)</span>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                </button>
-                <button type="button" class="btn btn-secondary magnetic-btn telemetry-gallery-btn" id="openCloudGalleryBtn">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                  <span>Live Telemetry &amp; Screenshots</span>
-                  <span class="tag-count-chip">4 Views</span>
-                </button>
-                <a href="https://github.com/Theankitmishra/cloud-log-analytics" target="_blank" rel="noopener noreferrer" class="btn btn-secondary magnetic-btn">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
-                  <span>View Repository (GitHub)</span>
-                </a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         RESEARCH SECTION (Obys Rectangular Modular Workbench)
-         =================================================================== -->
-    <section class="section section-alt gsap-reveal-section" id="research">
-      <div class="section-divider-glow" aria-hidden="true"></div>
-      <div class="container">
-        <!-- Obys Section Coordinate Header -->
-        <div class="obys-section-bar">
-          <span class="obys-section-index">[ 02 // ACADEMIC RESEARCH ]</span>
-          <span class="obys-section-spec">DELHI TECHNOLOGICAL UNIVERSITY</span>
-        </div>
-
-        <div class="section-header">
-          <span class="section-tag">RESEARCH SPOTLIGHT</span>
-          <h2 class="section-title">LLM-Based Mutation Testing for Java Programs</h2>
-          <p class="section-subtitle">Evaluating quantized code models on real-world Java fault benchmarks.</p>
-        </div>
-
-        <div class="research-box obys-card">
-          <!-- Corner Crosses -->
-          <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
-          <span class="grid-cross grid-cross-tr" aria-hidden="true">+</span>
-          <span class="grid-cross grid-cross-bl" aria-hidden="true">+</span>
-          <span class="grid-cross grid-cross-br" aria-hidden="true">+</span>
-
-          <div class="card-top-shimmer" aria-hidden="true"></div>
-          <div class="research-info">
-            <div class="research-status-row">
-              <span class="status-chip"><span class="status-dot"></span> Work in Progress</span>
-              <span class="venue-chip">[ MANUSCRIPT IN PREPARATION ]</span>
-            </div>
-
-            <ul class="clean-list">
-              <li>
-                <strong>Defects4J Benchmark Evaluation:</strong> Investigating the use of large language models (<strong>DeepSeek Coder 6.7B</strong>) for automated mutation testing of Java programs using the <strong>Defects4J</strong> benchmark; evaluating mutation score and diversity against rule-based baselines.
-              </li>
-              <li>
-                <strong>4-Bit Quantized LLMut Implementation:</strong> Implementing the <strong>LLMut prompt design</strong> <em>(Wang et al. 2025, ACM TOSEM)</em> with <strong>4-bit NF4 quantisation</strong> on <strong>Kaggle T4 GPU</strong>; manuscript in preparation for submission to a software engineering venue.
-              </li>
-            </ul>
-
-            <div class="tag-list">
-              <span class="shiny-tag magnetic-btn">DeepSeek Coder 6.7B</span>
-              <span class="shiny-tag magnetic-btn">Defects4J</span>
-              <span class="shiny-tag magnetic-btn">4-bit NF4 Quantisation</span>
-              <span class="shiny-tag magnetic-btn">Kaggle T4 GPU</span>
-              <span class="shiny-tag magnetic-btn">Java</span>
-              <span class="shiny-tag magnetic-btn">ACM TOSEM Prompt Design</span>
-            </div>
-          </div>
-
-          <div class="research-code-panel">
-            <div class="code-panel-head">
-              <span>SEMANTIC MUTANT EXAMPLE // DEFECTS4J</span>
-              <span>DEEPSEEK-6.7B (NF4)</span>
-            </div>
-<pre><code><span class="c-muted">// Original Java focal check</span>
-<span class="c-del">- if (index &lt; 0 || index &gt;= size)</span>
-
-<span class="c-muted">// Traditional rule-based operator (trivial flip)</span>
-<span class="c-warn">? if (index &lt; 0 &amp;&amp; index &gt;= size)</span>
-
-<span class="c-muted">// LLMut semantic mutant (tests boundary condition)</span>
-<span class="c-add">+ if (index &lt; 0 || index &gt; size)</span></code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         EXPERIENCE & EDUCATION SECTION (Clean 2-Column Rectangular Timeline)
-         =================================================================== -->
-    <section class="section gsap-reveal-section" id="experience">
-      <div class="section-divider-glow" aria-hidden="true"></div>
-      <div class="container">
-        <!-- Obys Section Coordinate Header -->
-        <div class="obys-section-bar">
-          <span class="obys-section-index">[ 03 // TIMELINE &amp; CREDENTIALS ]</span>
-          <span class="obys-section-spec">CHRONOLOGICAL INDEX</span>
-        </div>
-
-        <div class="two-col-grid">
-          <!-- Work Experience -->
-          <div>
-            <div class="section-header compact">
-              <span class="section-tag">EXPERIENCE</span>
-              <h2 class="section-title">Work History</h2>
-            </div>
-
-            <div class="timeline-list">
-              <div class="timeline-card obys-card">
-                <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
-                <span class="grid-cross grid-cross-tr" aria-hidden="true">+</span>
-                <div class="card-top-shimmer" aria-hidden="true"></div>
-                <div class="t-header">
-                  <div>
-                    <span class="obys-index">[ EXP_01 ]</span>
-                    <h3>Android Developer Intern</h3>
-                    <p class="t-inst">Mobile Application Development</p>
-                  </div>
-                  <span class="t-date">Apr 2023 – Jun 2023</span>
-                </div>
-                <ul class="clean-list">
-                  <li>Integrated third-party <strong>REST APIs</strong> and optimised critical code paths, reducing UI jank and improving overall app performance.</li>
-                  <li>Ensured compatibility across <strong>Android versions and screen sizes</strong>; drove iterative improvements from structured end-user feedback.</li>
-                </ul>
-                <div class="tag-list">
-                  <span class="shiny-tag magnetic-btn">Android (Java/Kotlin)</span>
-                  <span class="shiny-tag magnetic-btn">REST APIs</span>
-                  <span class="shiny-tag magnetic-btn">Android Studio</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Education -->
-          <div>
-            <div class="section-header compact">
-              <span class="section-tag">EDUCATION</span>
-              <h2 class="section-title">Academic Background</h2>
-            </div>
-
-            <div class="timeline-list">
-              <div class="timeline-card highlight-card obys-card">
-                <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
-                <span class="grid-cross grid-cross-tr" aria-hidden="true">+</span>
-                <div class="card-top-shimmer" aria-hidden="true"></div>
-                <div class="t-header">
-                  <div>
-                    <span class="obys-index">[ EDU_01 ]</span>
-                    <h3>M.Tech in Computer Science</h3>
-                    <p class="t-inst">Delhi Technological University</p>
-                  </div>
-                  <div class="t-right">
-                    <span class="t-date">2024 – 2026</span>
-                    <span class="t-score">GPA: 7.92 / 10.0</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="timeline-card obys-card">
-                <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
-                <span class="grid-cross grid-cross-tr" aria-hidden="true">+</span>
-                <div class="card-top-shimmer" aria-hidden="true"></div>
-                <div class="t-header">
-                  <div>
-                    <span class="obys-index">[ EDU_02 ]</span>
-                    <h3>B.Tech in Computer Science</h3>
-                    <p class="t-inst">Bikaner Technical University</p>
-                  </div>
-                  <div class="t-right">
-                    <span class="t-date">2020 – 2024</span>
-                    <span class="t-score">GPA: 8.24 / 10.0</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="timeline-card cbse-row obys-card">
-                <div class="card-top-shimmer" aria-hidden="true"></div>
-                <div>
-                  <span class="t-date">2019</span>
-                  <h4>Class 12th CBSE</h4>
-                  <span class="t-score">8.5 CGPA</span>
-                </div>
-                <div class="cbse-divider"></div>
-                <div>
-                  <span class="t-date">2017</span>
-                  <h4>Class 10th CBSE</h4>
-                  <span class="t-score">9.8 CGPA</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         SKILLS SECTION (Obys Rectangular Modular Grid Matrix)
-         =================================================================== -->
-    <section class="section section-alt gsap-reveal-section" id="skills">
-      <div class="section-divider-glow" aria-hidden="true"></div>
-      <div class="container">
-        <!-- Obys Section Coordinate Header -->
-        <div class="obys-section-bar">
-          <span class="obys-section-index">[ 04 // ENGINEERING MATRIX ]</span>
-          <span class="obys-section-spec">TECHNICAL PROFICIENCIES</span>
-        </div>
-
-        <div class="section-header">
-          <span class="section-tag">PROFICIENCIES</span>
-          <h2 class="section-title">Technical Stack</h2>
-          <p class="section-subtitle">My arsenal of execution, organised into an architectural rectangular grid.</p>
-        </div>
-
-        <div class="skills-table obys-card">
-          <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
-          <span class="grid-cross grid-cross-tr" aria-hidden="true">+</span>
-          <span class="grid-cross grid-cross-bl" aria-hidden="true">+</span>
-          <span class="grid-cross grid-cross-br" aria-hidden="true">+</span>
-          
-          <div class="card-top-shimmer" aria-hidden="true"></div>
-          
-          <div class="skill-row">
-            <div class="skill-domain">
-              <span class="domain-num">[ 01 ]</span>
-              <span>Languages</span>
-            </div>
-            <div class="tag-list">
-              <span class="shiny-tag magnetic-btn">Python</span>
-              <span class="shiny-tag magnetic-btn">Dart</span>
-              <span class="shiny-tag magnetic-btn">Java</span>
-              <span class="shiny-tag magnetic-btn">C++</span>
-              <span class="shiny-tag magnetic-btn">SQL</span>
-            </div>
-          </div>
-
-          <div class="skill-row">
-            <div class="skill-domain">
-              <span class="domain-num">[ 02 ]</span>
-              <span>Agentic AI</span>
-            </div>
-            <div class="tag-list">
-              <span class="shiny-tag magnetic-btn">LangGraph</span>
-              <span class="shiny-tag magnetic-btn">LangChain</span>
-              <span class="shiny-tag magnetic-btn">Prompt Engineering</span>
-              <span class="shiny-tag magnetic-btn">RAG</span>
-              <span class="shiny-tag magnetic-btn">Multi-Agent Systems</span>
-              <span class="shiny-tag magnetic-btn">Tool/Function Calling</span>
-            </div>
-          </div>
-
-          <div class="skill-row">
-            <div class="skill-domain">
-              <span class="domain-num">[ 03 ]</span>
-              <span>LLM &amp; NLP</span>
-            </div>
-            <div class="tag-list">
-              <span class="shiny-tag magnetic-btn">OpenAI API</span>
-              <span class="shiny-tag magnetic-btn">HuggingFace Transformers</span>
-              <span class="shiny-tag magnetic-btn">DeepSeek</span>
-              <span class="shiny-tag magnetic-btn">Pydantic</span>
-              <span class="shiny-tag magnetic-btn">LLM Orchestration</span>
-            </div>
-          </div>
-
-          <div class="skill-row">
-            <div class="skill-domain">
-              <span class="domain-num">[ 04 ]</span>
-              <span>Cloud &amp; DevOps</span>
-            </div>
-            <div class="tag-list">
-              <span class="shiny-tag magnetic-btn">AWS EC2</span>
-              <span class="shiny-tag magnetic-btn">AWS Lambda</span>
-              <span class="shiny-tag magnetic-btn">AWS RDS</span>
-              <span class="shiny-tag magnetic-btn">ALB</span>
-              <span class="shiny-tag magnetic-btn">CloudWatch</span>
-              <span class="shiny-tag magnetic-btn">AWS SNS</span>
-              <span class="shiny-tag magnetic-btn">AWS ECR</span>
-              <span class="shiny-tag magnetic-btn">Secrets Manager</span>
-              <span class="shiny-tag magnetic-btn">Terraform</span>
-              <span class="shiny-tag magnetic-btn">Docker</span>
-            </div>
-          </div>
-
-          <div class="skill-row">
-            <div class="skill-domain">
-              <span class="domain-num">[ 05 ]</span>
-              <span>ML / Deep Learning</span>
-            </div>
-            <div class="tag-list">
-              <span class="shiny-tag magnetic-btn">Scikit-learn</span>
-              <span class="shiny-tag magnetic-btn">TensorFlow</span>
-              <span class="shiny-tag magnetic-btn">Keras</span>
-              <span class="shiny-tag magnetic-btn">NumPy</span>
-              <span class="shiny-tag magnetic-btn">Pandas</span>
-              <span class="shiny-tag magnetic-btn">CNN</span>
-              <span class="shiny-tag magnetic-btn">RNN</span>
-              <span class="shiny-tag magnetic-btn">LSTM</span>
-            </div>
-          </div>
-
-          <div class="skill-row">
-            <div class="skill-domain">
-              <span class="domain-num">[ 06 ]</span>
-              <span>Mobile &amp; Tools</span>
-            </div>
-            <div class="tag-list">
-              <span class="shiny-tag magnetic-btn">Flutter</span>
-              <span class="shiny-tag magnetic-btn">Android (Java/Kotlin)</span>
-              <span class="shiny-tag magnetic-btn">FastAPI</span>
-              <span class="shiny-tag magnetic-btn">Git</span>
-              <span class="shiny-tag magnetic-btn">Kaggle</span>
-              <span class="shiny-tag magnetic-btn">HuggingFace Hub</span>
-              <span class="shiny-tag magnetic-btn">Android Studio</span>
-            </div>
-          </div>
-
-          <div class="skill-row">
-            <div class="skill-domain">
-              <span class="domain-num">[ 07 ]</span>
-              <span>Soft Skills</span>
-            </div>
-            <div class="tag-list">
-              <span class="shiny-tag magnetic-btn">Agile Development</span>
-              <span class="shiny-tag magnetic-btn">Problem Solving</span>
-              <span class="shiny-tag magnetic-btn">Team Collaboration</span>
-              <span class="shiny-tag magnetic-btn">Communication</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         CONTACT SECTION (Obys Rectangular Communication Unit)
-         =================================================================== -->
-    <section class="section gsap-reveal-section" id="contact">
-      <div class="section-divider-glow" aria-hidden="true"></div>
-      <div class="container">
-        <!-- Obys Section Coordinate Header -->
-        <div class="obys-section-bar">
-          <span class="obys-section-index">[ 05 // TRANSMISSION ]</span>
-          <span class="obys-section-spec">COORDINATES &amp; CHANNELS</span>
-        </div>
-
-        <div class="contact-panel obys-card">
-          <span class="grid-cross grid-cross-tl" aria-hidden="true">+</span>
-          <span class="grid-cross grid-cross-tr" aria-hidden="true">+</span>
-          <span class="grid-cross grid-cross-bl" aria-hidden="true">+</span>
-          <span class="grid-cross grid-cross-br" aria-hidden="true">+</span>
-
-          <div class="card-top-shimmer" aria-hidden="true"></div>
-          <div class="contact-panel-left">
-            <span class="section-tag">GET IN TOUCH</span>
-            <h2 class="section-title">Let’s engineer something exceptional.</h2>
-            <p class="contact-desc">
-              I’m actively looking for opportunities in <strong>AI/LLM Engineering</strong>, <strong>Cloud Infrastructure</strong>, and <strong>Software Engineering</strong>. Reach out directly via email or phone.
+            <h3 class="card-title">AegisUndo — AI Agent Security Platform</h3>
+            <p class="card-summary">
+              7-layer runtime proxy &amp; MCP stdio firewall intercepting OpenAI, Anthropic, and Gemini tool calls.
+              Includes 13-rule AST/MCP/Docker/Terraform scanner, Ed25519 anti-replay verification, and Canary Honeytokens.
             </p>
-            <div class="contact-actions">
-              <a href="mailto:theankitmishraa@gmail.com" class="btn btn-primary magnetic-btn">Email Me Directly</a>
-              <button type="button" class="btn btn-secondary copy-btn magnetic-btn" data-copy="theankitmishraa@gmail.com">
-                Copy Email
-              </button>
-              <button type="button" class="btn btn-secondary copy-btn magnetic-btn" data-copy="+91 9950561177">
-                Copy Phone (+91 9950561177)
-              </button>
+            <div class="card-metrics-row">
+              <span class="metric-chip"><strong>&lt;15ms</strong> Snapshot Rollback</span>
+              <span class="metric-chip"><strong>13/13</strong> Security Tests</span>
+              <span class="metric-chip"><strong>0 → 100</strong> Scanner Score</span>
             </div>
+            <div class="card-stack-row">
+              <span class="stack-tag">Python</span>
+              <span class="stack-tag">MCP Firewall</span>
+              <span class="stack-tag">PyTorch LoRA DPO</span>
+              <span class="stack-tag">Ed25519</span>
+              <span class="stack-tag">AES-256-GCM</span>
+            </div>
+            <div class="card-actions-row">
+              <a href="https://github.com/Theankitmishra/aegis-undo" target="_blank" rel="noopener noreferrer" class="repo-btn">GitHub Repo ↗</a>
+            </div>
+          </article>
+
+          <!-- 03: Cloud Log Analytics & Anomaly Detection -->
+          <article class="project-card gsap-tilt-card" data-track="cloud mlops">
+            <div class="card-meta-top">
+              <span class="card-idx">03 // AWS TERRAFORM + ML</span>
+              <span>8 AWS SERVICES · TRIVY</span>
+            </div>
+            <h3 class="card-title">Cloud Log Analytics &amp; Anomaly Detection</h3>
+            <p class="card-summary">
+              Multi-AZ AWS VPC (10.0.0.0/16) provisioning 8 services via Terraform with non-root Docker,
+              Trivy CVE gates, IMDSv2, and scikit-learn IsolationForest streaming anomaly detection.
+            </p>
+            <div class="card-metrics-row">
+              <span class="metric-chip"><strong>5,000+</strong> Events / Sec</span>
+              <span class="metric-chip"><strong>99.98%</strong> Precision</span>
+              <span class="metric-chip"><strong>-40%</strong> False Alerts</span>
+            </div>
+            <div class="card-stack-row">
+              <span class="stack-tag">AWS VPC / ALB / RDS</span>
+              <span class="stack-tag">Terraform</span>
+              <span class="stack-tag">Lambda</span>
+              <span class="stack-tag">IsolationForest</span>
+              <span class="stack-tag">Trivy</span>
+            </div>
+            <div class="card-actions-row">
+              <button type="button" id="openCloudGalleryBtn" class="launch-cloud-btn magnetic-btn">
+                <span class="live-pulse-dot signal-pulse" aria-hidden="true"></span>
+                Open Live Simulator &amp; AWS Gallery ↗
+              </button>
+              <button type="button" id="openCloudDemoBtn" class="telemetry-gallery-btn">
+                Ask AI About AWS ↗
+              </button>
+              <a href="https://github.com/Theankitmishra/cloud-log-analytics" target="_blank" rel="noopener noreferrer" class="repo-btn">GitHub Repo ↗</a>
+            </div>
+          </article>
+
+          <!-- 04: Revenue Risk & Drift-Triggered MLOps Engine -->
+          <article class="project-card gsap-tilt-card" data-track="mlops">
+            <div class="card-meta-top">
+              <span class="card-idx">04 // DRIFT-TRIGGERED MLOPS</span>
+              <span>PYTORCH · XGBOOST · SQL</span>
+            </div>
+            <h3 class="card-title">Revenue Risk &amp; Drift MLOps Engine</h3>
+            <p class="card-summary">
+              End-to-end pipeline over 50,000+ SQL records training PyTorch, Gradient Boosting, Random Forest,
+              and 4 K-Means cohorts with PSI/KS data-drift monitors and SHA-256 Champion/Challenger gates.
+            </p>
+            <div class="card-metrics-row">
+              <span class="metric-chip"><strong>+$654K</strong> Net Gain</span>
+              <span class="metric-chip"><strong>0.83</strong> ROC-AUC</span>
+              <span class="metric-chip"><strong>&lt;5ms</strong> Inference</span>
+              <span class="metric-chip"><strong>10/10</strong> Unit Checks</span>
+            </div>
+            <div class="card-stack-row">
+              <span class="stack-tag">Python</span>
+              <span class="stack-tag">SQL</span>
+              <span class="stack-tag">PyTorch</span>
+              <span class="stack-tag">XGBoost</span>
+              <span class="stack-tag">Random Forest</span>
+              <span class="stack-tag">PSI / KS Drift</span>
+            </div>
+            <div class="card-actions-row">
+              <a href="https://github.com/Theankitmishra/customer-churn-analytics" target="_blank" rel="noopener noreferrer" class="repo-btn">GitHub Repo ↗</a>
+            </div>
+          </article>
+
+          <!-- 05: Shorts Studio — Video Perception & RSI Pipeline -->
+          <article class="project-card gsap-tilt-card" data-track="mlops agents">
+            <div class="card-meta-top">
+              <span class="card-idx">05 // COMPUTER VISION &amp; RSI</span>
+              <span>OPENCV · FFMPEG · GROQ</span>
+            </div>
+            <h3 class="card-title">Shorts Studio — Perception &amp; RSI Pipeline</h3>
+            <p class="card-summary">
+              Open-source video-to-Shorts pipeline with audio-first yt-dlp ingest, Groq Whisper v3,
+              OpenCV face tracking &amp; scene-cut detection, 6-rubric RSI self-refinement, and 1080×1920 FFmpeg rendering.
+            </p>
+            <div class="card-metrics-row">
+              <span class="metric-chip"><strong>~90%</strong> Smaller Ingest</span>
+              <span class="metric-chip"><strong>6-Rubric</strong> RSI Loop</span>
+              <span class="metric-chip"><strong>1080×1920</strong> Karaoke Export</span>
+            </div>
+            <div class="card-stack-row">
+              <span class="stack-tag">Python</span>
+              <span class="stack-tag">OpenCV</span>
+              <span class="stack-tag">FFmpeg</span>
+              <span class="stack-tag">FastAPI</span>
+              <span class="stack-tag">Groq Whisper v3</span>
+            </div>
+            <div class="card-actions-row">
+              <a href="https://github.com/Theankitmishra/yt-shorts" target="_blank" rel="noopener noreferrer" class="repo-btn">GitHub Repo ↗</a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DTU RESEARCH SPOTLIGHT -->
+    <section class="section-block gsap-reveal-section" id="research">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">02 // PUBLISHED RESEARCH TRACK</div>
+            <h2 class="sec-title">Offline 4-Bit LLM Mutation Testing</h2>
+          </div>
+          <span class="venue-badge">SPRINGER SOFTWARE QUALITY JOURNAL · FIRST AUTHOR</span>
+        </div>
+
+        <div class="research-grid">
+          <div class="research-card gsap-tilt-card">
+            <h3 style="margin-top:0; font-family:var(--font-display); font-size:1.45rem;">
+              DTU Graduate Research · Quantized Code LLMs on Commodity GPU
+            </h3>
+            <p style="color:var(--body); margin-bottom:1.25rem;">
+              Designed a 6-stage offline mutation testing pipeline running <strong>4-bit NF4 quantized</strong>
+              <code>DeepSeek-Coder-6.7B</code> and <code>Qwen2.5-Coder-7B</code> strictly within <strong>4.2–4.6 GB VRAM</strong>.
+              Evaluated <strong>1,159 semantic mutants</strong> across <strong>90 Defects4J v2.0 Java faults</strong> and
+              <strong>17,295 unit tests</strong>.
+            </p>
+            <div class="card-metrics-row" style="margin-bottom:1.2rem;">
+              <span class="metric-chip"><strong>98.9%</strong> Combined Fault Detection</span>
+              <span class="metric-chip"><strong>3.3×</strong> Fewer Duplicate Kills (27.2% → 8.2%)</span>
+              <span class="metric-chip"><strong>95.8%–96.1%</strong> Mutant Compilation</span>
+              <span class="metric-chip"><strong>4.2–4.6 GB</strong> T4 VRAM Footprint</span>
+            </div>
+            <p style="font-family:var(--font-mono); font-size:0.78rem; color:var(--muted); margin:0;">
+              AST syntactic equivalence filtering + targeted operator constraints eliminate redundant mutants while retaining semantic fault-revealing power.
+            </p>
           </div>
 
-          <div class="contact-panel-right">
-            <div class="contact-detail-row">
-              <span>[ CHANNEL_01 ] EMAIL</span>
-              <a href="mailto:theankitmishraa@gmail.com">theankitmishraa@gmail.com</a>
+          <div class="diff-terminal">
+            <div class="term-top">
+              <span>Defects4J_Chart_9 // AST-Filtered Semantic Mutant</span>
+              <span style="color:var(--ok);">[VALIDATED · COMPILES]</span>
             </div>
-            <div class="contact-detail-row">
-              <span>[ CHANNEL_02 ] PHONE</span>
-              <a href="tel:+919950561177">+91 9950561177</a>
-            </div>
-            <div class="contact-detail-row">
-              <span>[ CHANNEL_03 ] GITHUB</span>
-              <a href="https://github.com/Theankitmishra" target="_blank" rel="noopener noreferrer">github.com/Theankitmishra ↗</a>
-            </div>
-            <div class="contact-detail-row">
-              <span>[ CHANNEL_04 ] LINKEDIN</span>
-              <a href="https://www.linkedin.com/in/theankitmishraa/" target="_blank" rel="noopener noreferrer">linkedin.com/in/theankitmishraa ↗</a>
-            </div>
-            <div class="contact-detail-row">
-              <span>[ CHANNEL_05 ] CAMPUS</span>
-              <span>New Delhi, India (DTU)</span>
+            <div style="color:var(--muted); font-size:0.72rem;">// Stage 3: 4-bit NF4 DeepSeek-Coder-6.7B Operator Injection</div>
+            <div class="diff-line diff-del">- if (startIndex &lt;= endIndex) { return new TimeSeries(this.name); }</div>
+            <div class="diff-line diff-add">+ if (startIndex &lt; endIndex) { return new TimeSeries(this.name); }</div>
+            <div style="color:var(--muted); font-size:0.72rem; margin-top:0.35rem;">// Stage 5: AST Equivalence Pruning Result</div>
+            <div style="color:var(--fg);">
+              &gt; Mutant ID #M-0842 · Non-equivalent boundary fault<br />
+              &gt; Duplicate kill cluster avoided: <span style="color:var(--ok);">TRUE (8.2% rate)</span><br />
+              &gt; Fault killed by suite: <span style="color:var(--accent-2);">PASS · Contributed to 98.9% detection</span>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <!-- 6. EXPERIENCE & EDUCATION TIMELINE -->
+    <section class="section-block gsap-reveal-section" id="experience">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">03 // EXPERIENCE &amp; ACADEMICS</div>
+            <h2 class="sec-title">Engineering Trajectory</h2>
+          </div>
+        </div>
+
+        <div class="timeline-split">
+          <div>
+            <h3 style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent); letter-spacing:0.12em; margin-top:0;">
+              EXPERIENCE &amp; RESEARCH
+            </h3>
+
+            <article class="tl-item timeline-card">
+              <div class="tl-head">
+                <h4 class="tl-role">Teaching / Technical Assistant (GATE Qualified)</h4>
+                <span class="tl-date">Aug 2025 – Present</span>
+              </div>
+              <div class="tl-org">Delhi Technological University (DTU) · New Delhi, India</div>
+              <ul class="tl-bullets">
+                <li>Mentor undergraduate engineering labs in Python, Java, and Data Structures &amp; Algorithms.</li>
+                <li>Grade technical assignments, run reproducible debugging clinics, and supervise coding evaluations.</li>
+              </ul>
+            </article>
+
+            <article class="tl-item timeline-card">
+              <div class="tl-head">
+                <h4 class="tl-role">Graduate Research Fellow — AI &amp; Software Quality</h4>
+                <span class="tl-date">2026 – Present</span>
+              </div>
+              <div class="tl-org">Delhi Technological University (DTU) · New Delhi, India</div>
+              <ul class="tl-bullets">
+                <li>Authored Springer Software Quality Journal pipeline generating 1,159 mutants on 4-bit NF4 LLMs (4.2–4.6 GB VRAM).</li>
+                <li>Achieved 98.9% combined detection across 90 Defects4J faults and cut duplicate kills 3.3× (27.2% → 8.2%).</li>
+              </ul>
+            </article>
+
+            <article class="tl-item timeline-card">
+              <div class="tl-head">
+                <h4 class="tl-role">Android Developer Intern</h4>
+                <span class="tl-date">Apr 2023 – Jun 2023</span>
+              </div>
+              <div class="tl-org">Engineering Internship · Remote</div>
+              <ul class="tl-bullets">
+                <li>Shipped REST-integrated Android features, optimized local caching flows, and resolved lifecycle UI bugs.</li>
+              </ul>
+            </article>
+          </div>
+
+          <div>
+            <h3 style="font-family:var(--font-mono); font-size:0.78rem; color:var(--accent-2); letter-spacing:0.12em; margin-top:0;">
+              EDUCATION
+            </h3>
+
+            <article class="tl-item timeline-card" style="border-left-color: var(--accent-2);">
+              <div class="tl-head">
+                <h4 class="tl-role">Master of Technology (M.Tech) in Computer Science</h4>
+                <span class="tl-date">Aug 2025 – May 2027</span>
+              </div>
+              <div class="tl-org">Delhi Technological University (DTU) · New Delhi, India</div>
+              <p style="margin:0.4rem 0 0; font-family:var(--font-mono); font-size:0.82rem; color:var(--ok);">
+                GPA: 7.72 / 10.0 · Available Jan 2027 (6-Month Internship / FTE)
+              </p>
+            </article>
+
+            <article class="tl-item timeline-card" style="border-left-color: var(--indigo);">
+              <div class="tl-head">
+                <h4 class="tl-role">Bachelor of Technology (B.Tech) in Computer Science</h4>
+                <span class="tl-date">Aug 2020 – May 2024</span>
+              </div>
+              <div class="tl-org">Bikaner Technical University · Rajasthan, India</div>
+              <p style="margin:0.4rem 0 0; font-family:var(--font-mono); font-size:0.82rem; color:var(--ok);">
+                GPA: 8.24 / 10.0
+              </p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CATEGORIZED TECHNICAL STACK -->
+    <section class="section-block gsap-reveal-section" id="skills">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">04 // VERIFIED STACK</div>
+            <h2 class="sec-title">Technical Engineering Matrix</h2>
+          </div>
+        </div>
+
+        <div class="skills-matrix">
+          <div class="skill-card obys-card">
+            <div class="skill-cat">Languages &amp; Backend</div>
+            <div class="skill-list">
+              <span class="skill-chip">Python</span>
+              <span class="skill-chip">Java</span>
+              <span class="skill-chip">SQL</span>
+              <span class="skill-chip">FastAPI</span>
+              <span class="skill-chip">REST APIs</span>
+              <span class="skill-chip">Pydantic</span>
+            </div>
+          </div>
+
+          <div class="skill-card obys-card">
+            <div class="skill-cat">Agentic AI &amp; LLMs</div>
+            <div class="skill-list">
+              <span class="skill-chip">LangGraph</span>
+              <span class="skill-chip">LangChain</span>
+              <span class="skill-chip">DSPy</span>
+              <span class="skill-chip">MCP Servers</span>
+              <span class="skill-chip">RAG</span>
+              <span class="skill-chip">LoRA / 4-bit NF4</span>
+            </div>
+          </div>
+
+          <div class="skill-card obys-card">
+            <div class="skill-cat">ML, Deep Learning &amp; CV</div>
+            <div class="skill-list">
+              <span class="skill-chip">PyTorch</span>
+              <span class="skill-chip">XGBoost</span>
+              <span class="skill-chip">Scikit-learn</span>
+              <span class="skill-chip">IsolationForest</span>
+              <span class="skill-chip">OpenCV</span>
+              <span class="skill-chip">FFmpeg</span>
+            </div>
+          </div>
+
+          <div class="skill-card obys-card">
+            <div class="skill-cat">Cloud, Infra &amp; MLOps</div>
+            <div class="skill-list">
+              <span class="skill-chip">AWS (VPC/ALB/EC2/RDS/Lambda)</span>
+              <span class="skill-chip">Terraform</span>
+              <span class="skill-chip">Docker</span>
+              <span class="skill-chip">GitHub Actions</span>
+              <span class="skill-chip">PSI / KS Drift</span>
+            </div>
+          </div>
+
+          <div class="skill-card obys-card">
+            <div class="skill-cat">Security &amp; Quality</div>
+            <div class="skill-list">
+              <span class="skill-chip">Trivy CVE Scans</span>
+              <span class="skill-chip">AST Verification</span>
+              <span class="skill-chip">Ed25519 / AES-256-GCM</span>
+              <span class="skill-chip">Defects4J</span>
+              <span class="skill-chip">Pytest</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. CONTACT PANEL -->
+    <section class="section-block gsap-reveal-section" id="contact">
+      <div class="container">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker">05 // DIRECT CHANNELS</div>
+            <h2 class="sec-title">Let’s Build Resilient Systems</h2>
+          </div>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-tile">
+            <div>
+              <div class="contact-label">Email</div>
+              <div class="contact-val">theankitmishraa@gmail.com</div>
+            </div>
+            <button class="copy-btn" type="button" data-copy="theankitmishraa@gmail.com">Copy</button>
+          </div>
+
+          <div class="contact-tile">
+            <div>
+              <div class="contact-label">Phone (New Delhi, India)</div>
+              <div class="contact-val">+91 9950561177</div>
+            </div>
+            <button class="copy-btn" type="button" data-copy="+91 9950561177">Copy</button>
+          </div>
+
+          <div class="contact-tile">
+            <div>
+              <div class="contact-label">GitHub</div>
+              <a class="contact-val" href="https://github.com/Theankitmishra" target="_blank" rel="noopener noreferrer">github.com/Theankitmishra ↗</a>
+            </div>
+          </div>
+
+          <div class="contact-tile">
+            <div>
+              <div class="contact-label">LinkedIn</div>
+              <a class="contact-val" href="https://linkedin.com/in/theankitmishraa" target="_blank" rel="noopener noreferrer">linkedin.com/in/theankitmishraa ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <div class="footer-brand">
-        <span class="obys-index">[ SYSTEM ]</span>
-        <span>© 2026 Ankit Kumar Mishra · M.Tech CS @ DTU</span>
-      </div>
-      <div class="footer-links">
-        <a href="#top" id="footerReplayBtn" class="magnetic-btn">Replay Intro</a>
-        <a href="https://github.com/Theankitmishra" target="_blank" rel="noopener noreferrer" class="magnetic-btn">GitHub</a>
-        <a href="mailto:theankitmishraa@gmail.com" class="magnetic-btn">Email</a>
-      </div>
+      <span>© 2026 Ankit Kumar Mishra · M.Tech CS @ DTU · New Delhi, India</span>
+      <button type="button" id="footerReplayBtn" class="pill-btn">Replay System Curtain ↑</button>
     </div>
   </footer>
 
-  <!-- ===================================================================
-       LIVE MULTI-AGENT SYSTEM SANDBOX MODAL (LANGGRAPH + HITL)
-       =================================================================== -->
+  <!-- Sticky Bottom Telemetry HUD Dock -->
+  <nav class="hud-dock" aria-label="Quick System Actions">
+    <span class="dock-badge">[SYS // PORTFOLIO]</span>
+    <button type="button" id="dockAgentBtn" class="pill-btn pill-btn-accent">Ask AI Agent</button>
+    <button type="button" id="dockCloudBtn" class="pill-btn">AWS Simulator</button>
+    <button type="button" class="pill-btn copy-btn" data-copy="theankitmishraa@gmail.com">Copy Email</button>
+    <a href="#top" class="pill-btn">Top ↑</a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+
   <div class="agent-modal-backdrop" id="agentModalBackdrop" aria-hidden="true" style="display: none;">
     <div class="agent-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <!-- Obys Corner Crosses -->
@@ -1160,7 +1038,7 @@
       <div class="cloud-stats-strip">
         <div class="cloud-stat-item">
           <span class="stat-label">PEAK INGESTION</span>
-          <span class="stat-value font-mono">12,400+ <span class="unit">logs/s</span></span>
+          <span class="stat-value font-mono">5,000+ <span class="unit">events/s</span></span>
         </div>
         <div class="cloud-stat-divider"></div>
         <div class="cloud-stat-item">
@@ -1299,7 +1177,7 @@
                 </div>
                 <div class="spec-row">
                   <span class="spec-k">Throughput Tested:</span>
-                  <span class="spec-v">12,400+ logs/second under load without dropped packets</span>
+                  <span class="spec-v">5,000+ events/second under load without dropped packets</span>
                 </div>
                 <div class="spec-row">
                   <span class="spec-k">Database Indexing:</span>
