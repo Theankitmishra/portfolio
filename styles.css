@@ -1470,7 +1470,7 @@ html[data-sound-state="off"] .nav_sound line {
 }
 @media (max-width: 680px) {
   .nav__status { display: none; }
-  .nav__right { display: contents; }
+  .nav__right { gap: 0.4rem; }
   .nav__brand, .hamburger-btn { white-space: nowrap; }
   .nav_theme {
     width: 36px;

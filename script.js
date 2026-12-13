@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!canvas || typeof THREE === 'undefined') return;
     try {
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(window.innerWidth, window.innerHeight);
 
       const scene = new THREE.Scene();
@@ -548,6 +548,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ];
 
       const EXHIBIT_VIEW_OFFSET = 18;
+      const maxAniso = renderer.capabilities && renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
       const artFrames = [];
       let texturesLoaded = 0;
       const frameBackGeo = new THREE.BoxGeometry(8.0, 4.6, 0.22);
@@ -561,20 +562,24 @@ document.addEventListener('DOMContentLoaded', () => {
           roughness: 0.45,
           metalness: 0.4,
           transparent: true,
-          opacity: 0
+          opacity: 0,
+          fog: false
         });
         const back = new THREE.Mesh(frameBackGeo, backMat);
         back.position.y = 5.45;
         wallGrp.add(back);
 
         const tex = texLoader.load(ex.img, () => { texturesLoaded++; });
-        const artMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0 });
+        tex.anisotropy = maxAniso;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        const artMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, fog: false });
         const artMesh = new THREE.Mesh(artPlaneGeo, artMat);
         artMesh.position.set(0, 5.45, 0.13);
         wallGrp.add(artMesh);
 
         // Warm-Amber Gallery LED Edge Bars framing centered suspended banner (clear center corridor below for dragon)
-        const trimMat = new THREE.MeshBasicMaterial({ color: 0xffc98a, transparent: true, opacity: 0 });
+        const trimMat = new THREE.MeshBasicMaterial({ color: 0xffc98a, transparent: true, opacity: 0, fog: false });
         const botBar = new THREE.Mesh(bottomBarGeo, trimMat);
         botBar.position.y = 3.13;
         const topBar = new THREE.Mesh(bottomBarGeo, trimMat);
@@ -861,7 +866,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isPortrait = aspect < 0.85;
         const visHalfH = EXHIBIT_VIEW_OFFSET * Math.tan((camera.fov * 0.5 * Math.PI) / 180);
         const visFullW = visHalfH * 2 * aspect;
-        const mobileBannerScale = isPortrait ? Math.min(1.18, Math.max(0.76, (visFullW * 0.84) / 8.0)) : 1.0;
+        const mobileBannerScale = isPortrait ? Math.min(1.26, Math.max(0.82, (visFullW * 0.90) / 8.0)) : 1.0;
         const camPitchAtExhibitY = targetCamY + (curLookY - targetCamY) * (EXHIBIT_VIEW_OFFSET / 22);
         const targetWorldCenterY = camPitchAtExhibitY + 0.49 * visHalfH;
         const slideSpread = isPortrait ? 3.8 : 6.5;
