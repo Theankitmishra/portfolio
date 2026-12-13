@@ -764,15 +764,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const dz = cameraTargetZ - camera.position.z;
         camera.position.z += dz * camLerp;
         camLight.position.z = camera.position.z - 8;
-        const targetFov = 54 + Math.min(6, Math.abs(dz) * 0.3);
+        // Aim gently upward on Hero Plaza so AN[dragon]KIT sits low under clean sky above
+        const aspect = Math.max(0.4, (window.innerWidth || 1440) / Math.max(1, window.innerHeight || 900));
+        const baseFov = aspect < 0.85 ? Math.min(82, 54 + (0.85 - aspect) * 62) : 54;
+        const targetFov = baseFov + Math.min(6, Math.abs(dz) * 0.3);
         if (Math.abs(targetFov - camera.fov) > 0.025) {
           camera.fov += (targetFov - camera.fov) * 0.18;
           camera.updateProjectionMatrix();
         }
 
-        // Aim gently upward on Hero Plaza so AN[dragon]KIT sits low under clean sky above
         const targetCamY = isHero ? 2.55 : 2.4;
-        const targetLookY = isHero ? 3.55 : 2.0;
+        const targetLookY = isHero ? (aspect < 0.85 ? 2.9 : 3.55) : 2.0;
         curLookY += (targetLookY - curLookY) * Math.min(1, dt * 6);
         camera.position.x += (pointerX * 1.65 - camera.position.x) * 0.15;
         camera.position.y += (targetCamY - pointerY * 0.75 - camera.position.y) * 0.15;
@@ -841,6 +843,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const focusZ = camera.position.z - EXHIBIT_VIEW_OFFSET;
         let activeExhibitIdx = -1;
         let bestVis = 0;
+        const mobileBannerScale = aspect < 0.85 ? Math.max(0.54, Math.min(0.88, aspect * 1.38)) : 1.0;
+        const bannerPosY = aspect < 0.85 ? -0.95 : -1.6;
+        const slideSpread = aspect < 0.85 ? 3.8 : 6.5;
         for (let i = 0; i < artFrames.length; i++) {
           const f = artFrames[i];
           const dist = Math.abs(f.z - focusZ);
@@ -852,10 +857,11 @@ document.addEventListener('DOMContentLoaded', () => {
             f.artMat.opacity = vis;
             f.backMat.opacity = vis * 0.94;
             f.trimMat.opacity = vis * 0.88;
-            const targetScale = 0.90 + vis * 0.10;
+            const targetScale = (0.90 + vis * 0.10) * mobileBannerScale;
             f.grp.scale.set(targetScale, targetScale, 1);
             // Smoothly glides from Left or Right edge right into center (x = 0)
-            f.grp.position.x = f.side * (1 - vis) * 6.5;
+            f.grp.position.x = f.side * (1 - vis) * slideSpread;
+            f.grp.position.y = bannerPosY;
             f.grp.rotation.y = -f.side * (1 - vis) * 0.32;
           }
           if (vis > bestVis) {
@@ -2065,6 +2071,24 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       lastMouseX = mx;
     });
+
+    let lastTouchX = null;
+    contactSec.addEventListener('touchmove', (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const r = contactSec.getBoundingClientRect();
+      const tx = e.touches[0].clientX - r.left;
+      const ty = e.touches[0].clientY - r.top;
+      if (lastTouchX !== null) {
+        strings.forEach((s) => {
+          const crossed = (lastTouchX < s.x && tx >= s.x) || (lastTouchX > s.x && tx <= s.x);
+          if (crossed && s.cooldown <= 0) {
+            pluckString(s, ty, false);
+          }
+        });
+      }
+      lastTouchX = tx;
+    }, { passive: true });
+    contactSec.addEventListener('touchend', () => { lastTouchX = null; }, { passive: true });
 
     contactSec.addEventListener('click', (e) => {
       if (e.target.closest('a, button')) return;
