@@ -1019,9 +1019,9 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         });
         if (selectedTech) {
-          if (panelCount) panelCount.textContent = `USED IN ${n.projects.length} OF 7 VERIFIED SYSTEMS`;
+          if (panelCount) panelCount.textContent = `USED IN ${n.projects.length} OF 7 SYSTEMS`;
           if (panelTitle) panelTitle.textContent = n.name;
-          if (panelDesc) panelDesc.textContent = `Connected across co-occurring architecture nodes in ${n.projects.join(', ')}.`;
+          if (panelDesc) panelDesc.textContent = `Used together across ${n.projects.join(', ')}.`;
           if (panelLinks) {
             panelLinks.innerHTML = n.projects
               .map((proj) => `<a href="#work" class="panel__link"><span>${proj}</span><span>↗</span></a>`)
@@ -1030,9 +1030,9 @@ document.addEventListener('DOMContentLoaded', () => {
           drawConstellationLines(selectedTech);
         } else {
           if (techLinesSvg) techLinesSvg.innerHTML = '';
-          if (panelCount) panelCount.textContent = '24 VERIFIED TECHNOLOGIES';
-          if (panelTitle) panelTitle.textContent = 'Select any node to trace architecture';
-          if (panelDesc) panelDesc.textContent = 'Click a discipline pill or any floating technology node to inspect which flagship systems ship it.';
+          if (panelCount) panelCount.textContent = '24 TOOLS & FRAMEWORKS';
+          if (panelTitle) panelTitle.textContent = 'Select a tool to see where it is used';
+          if (panelDesc) panelDesc.textContent = 'Click a category or any tool below to inspect which projects and research pipelines use it.';
         }
       });
       techField.appendChild(btn);
@@ -1066,107 +1066,107 @@ document.addEventListener('DOMContentLoaded', () => {
     {
       id: 'multiagent',
       title: 'Self-Correcting Multi-Agent AI System',
-      meta: { role: 'Creator & Backend Architect', impact: '+35% Quality · -40% Hallucinations', repo: 'https://github.com/Theankitmishra/self-correcting-multi-agent' },
-      overview: 'Stateful cyclic LangGraph orchestration pairing Writer, DSPy-compiled Reviewer Judge, and Human-in-the-Loop checkpoint nodes behind async FastAPI SSE streams.',
-      challenge: 'Single-pass LLM prompts drift under ambiguous specs, producing unsupported claims in production answers.',
-      solution: 'Engineered a cyclic reflection graph backed by Pydantic rubrics: failed judge checks automatically route back to a targeted Reviser node before reaching human approval.',
+      meta: { role: 'Creator & Backend Developer', impact: '+35% Quality · -40% Hallucinations', repo: 'https://github.com/Theankitmishra/self-correcting-multi-agent' },
+      overview: 'A stateful LangGraph workflow pairing a Writer agent, a DSPy Reviewer, and human approval checkpoints inside an async FastAPI server.',
+      challenge: 'Single-pass AI prompts often drift off topic or invent unsupported details on complex tasks.',
+      solution: 'Built a review loop with Pydantic checks: when a draft fails review, it automatically loops back for targeted fixes before reaching human sign-off.',
       features: [
-        '01 · Autonomous Cyclic Judge Loops improving output faithfulness by 35% and cutting hallucinations 40%.',
-        '02 · Persistent state checkpointing saving 10+ engineering hours per release cycle across 500+ concurrent users.',
-        '03 · Live interactive 4-stage pipeline sandbox embedded directly inside this portfolio.'
+        '01 · Review-and-retry loops improved output quality by 35% and cut hallucinations by 40%.',
+        '02 · Persistent LangGraph state in Docker supports 500+ concurrent users smoothly.',
+        '03 · Interactive 4-step sandbox demo built right into this portfolio.'
       ],
-      nodes: ['Ingest / FastAPI', 'LangGraph Router', 'DSPy Reviewer Judge', 'HITL Gate & SSE'],
+      nodes: ['FastAPI Ingest', 'LangGraph Router', 'DSPy Reviewer', 'Approval & Stream'],
       demoAction: 'agent'
     },
     {
       id: 'aegis',
-      title: 'AegisUndo — Zero-Trust AI Agent Security Platform',
-      meta: { role: 'Security & AI Systems Engineer', impact: '<15ms Rollback · 13/13 Tests', repo: 'https://github.com/Theankitmishra/aegis-undo' },
-      overview: '7-layer runtime security proxy and MCP stdio firewall intercepting OpenAI, Anthropic, Gemini, and filesystem tool executions before irreversible damage happens.',
-      challenge: 'Prompt injections and rogue MCP tool invocations can exfiltrate secrets or corrupt local workspaces within milliseconds.',
-      solution: 'Built a 13-rule AST/MCP/Dockerfile/Terraform static scanner paired with Ed25519 anti-replay verification, AES-256-GCM vaulting, Canary honeytokens, and PyTorch LoRA DPO alignment.',
+      title: 'AegisUndo — AI Agent Security Firewall',
+      meta: { role: 'Creator & Security Engineer', impact: '<15ms Rollback · 13/13 Tests', repo: 'https://github.com/Theankitmishra/aegis-undo' },
+      overview: 'A 7-layer security proxy and MCP firewall that inspects OpenAI, Anthropic, and Gemini tool calls before they run on your system.',
+      challenge: 'Prompt injections or unsafe tool calls can leak secrets or damage files in milliseconds.',
+      solution: 'Combined a 13-rule code and infrastructure scanner with Ed25519 request signing, AES-256-GCM encryption, honeytokens, and LoRA DPO safety checks.',
       features: [
-        '01 · 13-rule scanner distinguishes 0/100 vulnerable targets from 100/100 hardened repos.',
-        '02 · Deterministic workspace snapshot engine reverts unauthorized edits in <15ms.',
-        '03 · Validated end-to-end with 13/13 automated adversarial security tests passing.'
+        '01 · 13-rule scanner separates vulnerable code (0/100) from hardened setups (100/100).',
+        '02 · Fast workspace snapshots undo unauthorized file changes in under 15ms.',
+        '03 · Verified end to end with all 13/13 security tests passing.'
       ],
-      nodes: ['Agent Call Ingress', 'Ed25519 + Honeytokens', '13-Rule AST & LoRA DPO', '<15ms Undo Snapshot'],
+      nodes: ['Tool Call Check', 'Ed25519 + Tokens', '13-Rule Scan + DPO', '<15ms Undo'],
       demoAction: null
     },
     {
       id: 'cloud',
       title: 'Cloud Log Analytics & Anomaly Detection',
-      meta: { role: 'Cloud & ML Engineer', impact: '5,000+ Events/s · 99.98% Prec.', repo: 'https://github.com/Theankitmishra/cloud-log-analytics' },
-      overview: 'Multi-AZ AWS VPC (10.0.0.0/16) provisioning 8 core AWS services via Terraform, streaming real-time microservice telemetry through IsolationForest ML anomaly detection.',
-      challenge: 'High-volume API bursts overwhelm static threshold alerts and leak CVEs without strict container & metadata hardening.',
-      solution: 'Provisioned ALB, EC2 Auto Scaling, Multi-AZ RDS PostgreSQL, Lambda, CloudWatch, SNS, Secrets Manager, and EventBridge using non-root Docker, IMDSv2, and Trivy CI gates.',
+      meta: { role: 'Cloud & ML Engineer', impact: '5,000+ Events/s · 99.98% Precision', repo: 'https://github.com/Theankitmishra/cloud-log-analytics' },
+      overview: 'An AWS log streaming and anomaly detection platform spanning 8 cloud services managed with Terraform.',
+      challenge: 'Large traffic spikes overwhelm basic threshold alerts and expose security risks if containers are misconfigured.',
+      solution: 'Automated VPC, ALB, EC2, Multi-AZ RDS PostgreSQL, Lambda, CloudWatch, SNS, and Secrets Manager using non-root Docker, IMDSv2, and Trivy scans.',
       features: [
-        '01 · Streams 5,000+ events/sec cleanly over Server-Sent Events at 99.98% anomaly precision.',
-        '02 · Reduces false-positive paging noise by 40% via 4D feature aggregation.',
-        '03 · Includes live interactive AWS Traffic Simulator modal right inside this portfolio.'
+        '01 · Processes 5,000+ log events per second with IsolationForest scoring at 99.98% precision.',
+        '02 · Sends instant SNS incident alerts only when real anomalies appear.',
+        '03 · Includes a live interactive AWS Traffic Simulator built into this portfolio.'
       ],
-      nodes: ['ALB + Multi-AZ EC2', 'FastAPI Async Ingest', 'Lambda IsolationForest', 'AWS SNS + Dashboard'],
+      nodes: ['ALB + Multi-AZ EC2', 'FastAPI Ingest', 'Lambda IsolationForest', 'SNS Alerts'],
       demoAction: 'cloud'
     },
     {
       id: 'mlops',
-      title: 'Revenue Risk & Drift-Triggered MLOps Engine',
-      meta: { role: 'MLOps & Data Systems Engineer', impact: '+$654K Gain · 0.83 ROC-AUC', repo: 'https://github.com/Theankitmishra/customer-churn-analytics' },
-      overview: 'Production revenue-protection pipeline across 50,000+ SQL warehouse records combining PyTorch, Gradient Boosting, Random Forest, and 4 K-Means behavioral cohorts.',
-      challenge: 'Static churn classifiers silently degrade as customer spend distributions shift over quarters.',
-      solution: 'Implemented automated PSI & Kolmogorov-Smirnov drift monitors, SHA-256 Champion/Challenger promotion gates, and decision-threshold calibration for net financial ROI.',
+      title: 'Revenue Risk & Drift MLOps Engine',
+      meta: { role: 'MLOps & Data Engineer', impact: '$654K+ Savings · 0.83 ROC-AUC', repo: 'https://github.com/Theankitmishra/customer-churn-analytics' },
+      overview: 'A churn prediction and retention pipeline trained on 50,000+ SQL customer records using PyTorch, XGBoost, Random Forest, and 4 K-Means segments.',
+      challenge: 'Customer behavior shifts over time, causing static ML models to lose accuracy without warning.',
+      solution: 'Added automated PSI and Kolmogorov-Smirnov drift monitors alongside SHA-256 model verification gates and FastAPI prediction endpoints.',
       features: [
-        '01 · Achieved 0.83 ROC-AUC with calibrated intervention thresholds yielding +$654K net gain.',
-        '02 · Sub-5ms FastAPI scoring endpoints verified by 10/10 automated unit & contract checks.',
-        '03 · Cryptographically hashed model artifacts prevent unverified weight promotion.'
+        '01 · Reached 0.83 ROC-AUC with calibrated retention rules worth $654K+ in projected savings.',
+        '02 · Groups customers into 4 behavioral cohorts for targeted retention actions.',
+        '03 · Checks every model artifact with SHA-256 hashes before promotion.'
       ],
-      nodes: ['50K+ SQL Warehouse', 'Ensemble + 4 K-Means', 'PSI / KS Drift Gate', '<5ms FastAPI Scoring'],
+      nodes: ['50K+ SQL Records', 'PyTorch + XGBoost', 'PSI / KS Drift Check', 'FastAPI Serving'],
       demoAction: null
     },
     {
       id: 'jobcopilot',
-      title: 'Job Command Center — Model-Agnostic AI Job Copilot',
-      meta: { role: 'Creator & Full-Stack Systems Builder', impact: '8/8 Tests · 100/100 ATS Router · Vercel Live', repo: 'https://github.com/Theankitmishra/job-copilot' },
-      overview: 'Model-agnostic automated job search cockpit pulling public ATS boards (Greenhouse, Lever, Ashby, Remotive) with multi-location proximity scoring, BYOK AI tailoring, and zero-fabrication resume verification.',
-      challenge: 'Conventional job automation tools lock users into one paid LLM API and hallucinate unverified skills onto tailored resumes.',
-      solution: 'Engineered a Python + Vercel serverless pipeline supporting Groq Llama 3.3, Qwen 2.5, Ollama local, Gemini, OpenAI, Claude, or zero-key offline heuristics behind SSRF/prompt-injection guards and Cross-ATS 100/100 CV verification.',
+      title: 'Job Command Center — AI Job Copilot',
+      meta: { role: 'Creator & Full-Stack Builder', impact: '8/8 Tests · 100/100 ATS · Live App', repo: 'https://github.com/Theankitmishra/job-copilot' },
+      overview: 'A job-search dashboard that collects live openings from Greenhouse, Lever, Ashby, and Remotive, scores fit by location and skills, and tailors applications.',
+      challenge: 'Most AI job tools force one paid API key and add fake skills onto resumes.',
+      solution: 'Built a Python + Vercel web app supporting Groq, Qwen, local Ollama, Gemini, OpenAI, Claude, or offline rules—with SSRF safety checks and zero-fabrication CV checks.',
       features: [
-        '01 · Multi-location proximity engine prioritizing Delhi NCR (+18), Indian hubs (+13), and remote roles.',
-        '02 · Security-hardened URL ingestion (SSRF + prompt-injection stripper in guard.py / url_fetcher.py).',
-        '03 · Live deployed editorial UI (Noir / Crimson / Studio themes) validated by 8/8 automated unit tests.'
+        '01 · Ranks jobs by skills and location preference (Delhi NCR, major Indian hubs, or remote).',
+        '02 · Strips unsafe links and prompt injections before parsing job descriptions.',
+        '03 · Live deployed on Vercel with Noir, Crimson, and Studio themes and 8/8 unit tests passing.'
       ],
-      nodes: ['ATS Feeds + URL Guard', 'Proximity Fit Scorer', 'BYOK Multi-LLM Engine', '100/100 CV + Cockpit'],
+      nodes: ['Job Feeds + Guard', 'Location & Fit Score', 'Multi-LLM Engine', '100/100 CV Check'],
       liveUrl: 'https://jobcopilot-alpha.vercel.app',
       demoAction: null
     },
     {
       id: 'shorts',
-      title: 'Shorts Studio — Video Perception & RSI Pipeline',
-      meta: { role: 'CV & Multimedia Pipeline Builder', impact: '~90% Smaller Ingest · 6-Rubric RSI', repo: 'https://github.com/Theankitmishra/yt-shorts' },
-      overview: 'Open-source video-to-Shorts system performing audio-first yt-dlp ingest, Groq Whisper v3 / offline faster-whisper transcription, OpenCV face tracking, and 1080×1920 FFmpeg renders.',
-      challenge: 'Conventional AI clippers waste gigabytes downloading full 1080p streams before identifying usable spoken hooks.',
-      solution: 'Fetches lightweight audio first (~90% smaller downloads), scores hook + loudness peaks, evaluates 6 Recursive Self-Improvement rubrics, and selectively renders cropped HD frames.',
+      title: 'Shorts Studio — Automated Video Clipping & Subtitles',
+      meta: { role: 'Computer Vision & Media Developer', impact: '~90% Less Download · Auto Subtitles', repo: 'https://github.com/Theankitmishra/yt-shorts' },
+      overview: 'An open-source tool that finds highlight moments from audio first, transcribes with Whisper, tracks speaker faces with OpenCV, and renders vertical 1080×1920 shorts.',
+      challenge: 'Standard clippers download huge full-length HD videos before even checking where good moments are.',
+      solution: 'Downloads lightweight audio first (~90% smaller), scores strong hooks, and downloads video segments only for selected clips.',
       features: [
-        '01 · ~90% bandwidth reduction via selective two-phase yt-dlp segment fetching.',
-        '02 · OpenCV talking-head vs screen-share routing with word-synced .ass karaoke subtitles.',
-        '03 · Supports 100% offline faster-whisper alongside Groq LPU acceleration.'
+        '01 · Cuts download bandwidth by ~90% with two-step audio-first segment fetching.',
+        '02 · Automatically tracks faces vs screen-shares and burns synced subtitles.',
+        '03 · Runs either fast cloud Whisper (Groq) or 100% offline faster-whisper.'
       ],
-      nodes: ['Audio-First yt-dlp', 'Groq / faster-whisper', '6-Rubric RSI Scorer', 'OpenCV + 1080×1920'],
+      nodes: ['Audio-First Fetch', 'Whisper Transcript', 'Hook Scoring', 'OpenCV + FFmpeg'],
       demoAction: null
     },
     {
       id: 'research',
-      title: 'Offline 4-Bit NF4 LLM Mutation Testing (DTU — Springer SQJ)',
+      title: 'Offline 4-Bit LLM Mutation Testing (DTU — Springer SQJ)',
       meta: { role: 'First Author · DTU Research', impact: '98.9% Detection · 4.2 GB VRAM', repo: 'https://github.com/Theankitmishra' },
-      overview: '6-stage offline mutation testing architecture compressing DeepSeek-Coder-6.7B and Qwen2.5-Coder-7B to 4-bit NormalFloat (NF4) for commodity GPUs.',
-      challenge: 'LLM mutant generators often produce syntactically trivial clones or uncompilable edits requiring costly cloud clusters.',
-      solution: 'Paired 4-bit NF4 quantization (4.2–4.6 GB VRAM) with AST equivalence pruning across 90 Defects4J v2.0 Java faults and 17,295 unit tests.',
+      overview: 'A 6-stage offline software testing system that runs 4-bit quantized DeepSeek-Coder-6.7B and Qwen2.5-Coder-7B on a single 4.2–4.6 GB GPU.',
+      challenge: 'AI-generated code mutants often fail to compile or repeat trivial edits that waste test suite runtime.',
+      solution: 'Combined 4-bit quantization with Java AST filtering and compiler repair across 90 Defects4J v2.0 bugs and 17,295 unit tests.',
       features: [
-        '01 · Generated 1,159 semantic mutants achieving 95.8%–96.1% compilation reliability.',
-        '02 · Cut duplicate kills 3.3× (27.2% → 8.2%) while reaching 98.9% combined fault detection.',
-        '03 · Authored as Graduate Research Fellow at Delhi Technological University.'
+        '01 · Evaluated 1,159 mutants with 95.8%–96.1% compilation success.',
+        '02 · Cut duplicate kills 3.3× (27.2% → 8.2%) and reached 98.9% combined detection.',
+        '03 · Authored at Delhi Technological University for Springer Software Quality Journal.'
       ],
-      nodes: ['Defects4J Target AST', '4-Bit NF4 Code LLM', 'AST Duplicate Filter', '98.9% Test Suite Kill'],
+      nodes: ['Defects4J AST', '4-Bit Code LLM', 'Duplicate Filter', '98.9% Detection'],
       demoAction: null
     }
   ];
