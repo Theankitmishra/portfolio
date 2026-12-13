@@ -372,45 +372,164 @@ document.addEventListener('DOMContentLoaded', () => {
         });
       }
 
-      // Autonomous Floating Neural Core Drone Companion (zero walking stick figure!)
+      // Cute 3D Dragon Companion — turns forward when scrolling down, comes toward screen when scrolling upward
       const walker = new THREE.Group();
-      const droneHullMat = new THREE.MeshStandardMaterial({ color: 0x121826, roughness: 0.32, metalness: 0.58 });
-      const droneCoreMat = new THREE.MeshStandardMaterial({ color: 0x4264ff, emissive: 0x2644cc, emissiveIntensity: 0.85, roughness: 0.2 });
-      const visorMat = new THREE.MeshBasicMaterial({ color: 0xffc98a });
+      const dragonMat = new THREE.MeshStandardMaterial({ color: 0x587bff, emissive: 0x1d349e, emissiveIntensity: 0.35, roughness: 0.42, metalness: 0.12 });
+      const bellyMat = new THREE.MeshStandardMaterial({ color: 0xffd5a1, emissive: 0x5c3610, emissiveIntensity: 0.16, roughness: 0.55 });
+      const hornMat = new THREE.MeshStandardMaterial({ color: 0xffc98a, emissive: 0x6b4114, emissiveIntensity: 0.25, roughness: 0.38 });
+      const wingMat = new THREE.MeshStandardMaterial({ color: 0x8eaaff, emissive: 0x3b5ae0, emissiveIntensity: 0.35, transparent: true, opacity: 0.86, side: THREE.DoubleSide, roughness: 0.32 });
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x07090d, roughness: 0.1, metalness: 0.25 });
+      const sparkleMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const blushMat = new THREE.MeshBasicMaterial({ color: 0xff9b8a, transparent: true, opacity: 0.78 });
 
-      const coreOrb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), droneCoreMat);
-      const shellMid = new THREE.Mesh(new THREE.OctahedronGeometry(0.46, 0), new THREE.MeshStandardMaterial({ color: 0x161c2a, wireframe: true, transparent: true, opacity: 0.45 }));
-      const cheekL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.38), droneHullMat);
-      cheekL.position.set(-0.34, 0, 0);
-      const cheekR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.38), droneHullMat);
-      cheekR.position.set(0.34, 0, 0);
-      const visor = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.14), visorMat);
-      visor.position.set(0, 0.02, -0.32);
+      const dragonRoot = new THREE.Group();
 
-      // Dual counter-rotating aerospace gyroscopic gimbal rings
-      const gyroOuter = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.026, 12, 48), droneCoreMat);
-      const gyroInner = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.02, 10, 40), visorMat);
-      gyroInner.rotation.x = Math.PI / 2.4;
+      // Plump rounded torso + warm cream belly patch
+      const torsoMesh = new THREE.Mesh(new THREE.SphereGeometry(0.35, 20, 18), dragonMat);
+      torsoMesh.scale.set(0.95, 0.88, 1.32);
+      const bellyPatch = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 14), bellyMat);
+      bellyPatch.position.set(0, -0.09, 0.11);
+      bellyPatch.scale.set(0.86, 0.82, 1.18);
+      dragonRoot.add(torsoMesh, bellyPatch);
 
-      // Ground projection halo under the hovering drone
+      // Cute 3 dorsal back spines so dragon silhouette reads clearly from behind
+      const spineGeo = new THREE.ConeGeometry(0.055, 0.14, 8);
+      [-0.22, 0.0, 0.22].forEach((sz, si) => {
+        const sp = new THREE.Mesh(spineGeo, hornMat);
+        sp.position.set(0, 0.31 - si * 0.015, sz - 0.04);
+        sp.rotation.x = -0.35;
+        dragonRoot.add(sp);
+      });
+
+      // Expressive Head (+Z front) with rounded snout, horns, ears, rosy cheeks & blinking eyes
+      const headGrp = new THREE.Group();
+      headGrp.position.set(0, 0.36, 0.34);
+      const cranium = new THREE.Mesh(new THREE.SphereGeometry(0.28, 20, 18), dragonMat);
+      cranium.scale.set(1.06, 0.96, 1.0);
+      const snout = new THREE.Mesh(new THREE.SphereGeometry(0.165, 16, 14), bellyMat);
+      snout.position.set(0, -0.055, 0.21);
+      snout.scale.set(1.18, 0.78, 1.02);
+
+      const eyeGeo = new THREE.SphereGeometry(0.054, 12, 12);
+      const glintGeo = new THREE.SphereGeometry(0.02, 8, 8);
+      const eyeL = new THREE.Group();
+      eyeL.position.set(-0.125, 0.05, 0.225);
+      eyeL.add(new THREE.Mesh(eyeGeo, eyeMat));
+      const gL = new THREE.Mesh(glintGeo, sparkleMat);
+      gL.position.set(-0.015, 0.022, 0.042);
+      eyeL.add(gL);
+
+      const eyeR = new THREE.Group();
+      eyeR.position.set(0.125, 0.05, 0.225);
+      eyeR.add(new THREE.Mesh(eyeGeo, eyeMat));
+      const gR = new THREE.Mesh(glintGeo, sparkleMat);
+      gR.position.set(-0.015, 0.022, 0.042);
+      eyeR.add(gR);
+
+      const blushL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), blushMat);
+      blushL.position.set(-0.18, -0.045, 0.17);
+      blushL.scale.set(1.0, 0.65, 0.6);
+      const blushR = blushL.clone();
+      blushR.position.x = 0.18;
+
+      const hornGeo = new THREE.ConeGeometry(0.052, 0.19, 10);
+      const hornL = new THREE.Mesh(hornGeo, hornMat);
+      hornL.position.set(-0.11, 0.25, -0.04);
+      hornL.rotation.set(-0.35, 0, 0.24);
+      const hornR = new THREE.Mesh(hornGeo, hornMat);
+      hornR.position.set(0.11, 0.25, -0.04);
+      hornR.rotation.set(-0.35, 0, -0.24);
+
+      const earGeo = new THREE.ConeGeometry(0.058, 0.17, 6);
+      const earL = new THREE.Mesh(earGeo, dragonMat);
+      earL.position.set(-0.26, 0.12, -0.03);
+      earL.rotation.set(-0.2, 0, 1.05);
+      const earR = new THREE.Mesh(earGeo, dragonMat);
+      earR.position.set(0.26, 0.12, -0.03);
+      earR.rotation.set(-0.2, 0, -1.05);
+
+      headGrp.add(cranium, snout, eyeL, eyeR, blushL, blushR, hornL, hornR, earL, earR);
+      dragonRoot.add(headGrp);
+
+      // Cute translucent flapping dragon wings
+      const wingShape = new THREE.Shape();
+      wingShape.moveTo(0, 0);
+      wingShape.quadraticCurveTo(0.42, 0.34, 0.64, 0.16);
+      wingShape.quadraticCurveTo(0.46, -0.04, 0.50, -0.18);
+      wingShape.quadraticCurveTo(0.26, -0.06, 0.22, -0.20);
+      wingShape.quadraticCurveTo(0.08, -0.08, 0, -0.14);
+      const wingGeo = new THREE.ShapeGeometry(wingShape);
+
+      const wingLGrp = new THREE.Group();
+      wingLGrp.position.set(-0.24, 0.20, -0.04);
+      const wingLMesh = new THREE.Mesh(wingGeo, wingMat);
+      wingLMesh.scale.x = -1;
+      wingLMesh.rotation.y = 0.25;
+      wingLGrp.add(wingLMesh);
+
+      const wingRGrp = new THREE.Group();
+      wingRGrp.position.set(0.24, 0.20, -0.04);
+      const wingRMesh = new THREE.Mesh(wingGeo, wingMat);
+      wingRMesh.rotation.y = -0.25;
+      wingRGrp.add(wingRMesh);
+      dragonRoot.add(wingLGrp, wingRGrp);
+
+      // Wagging segmented tail (-Z back) with warm cream tip
+      const tailGrp = new THREE.Group();
+      tailGrp.position.set(0, -0.05, -0.38);
+      const tailSeg1 = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), dragonMat);
+      tailSeg1.position.set(0, -0.02, -0.10);
+      tailSeg1.scale.set(0.9, 0.85, 1.35);
+      const tailSeg2 = new THREE.Mesh(new THREE.SphereGeometry(0.10, 10, 10), dragonMat);
+      tailSeg2.position.set(0, 0.02, -0.28);
+      tailSeg2.scale.set(0.85, 0.85, 1.3);
+      const tailTip = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.19, 8), hornMat);
+      tailTip.position.set(0, 0.09, -0.43);
+      tailTip.rotation.x = -Math.PI * 0.42;
+      tailGrp.add(tailSeg1, tailSeg2, tailTip);
+      dragonRoot.add(tailGrp);
+
+      // Short chubby legs + paws
+      const legGeo = new THREE.CylinderGeometry(0.068, 0.082, 0.24, 10);
+      function makeLeg(x, z) {
+        const pivot = new THREE.Group();
+        pivot.position.set(x, -0.22, z);
+        const leg = new THREE.Mesh(legGeo, dragonMat);
+        leg.position.y = -0.10;
+        const paw = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 8), bellyMat);
+        paw.position.set(0, -0.22, 0.03);
+        paw.scale.set(1, 0.65, 1.25);
+        pivot.add(leg, paw);
+        return pivot;
+      }
+      const legFL = makeLeg(-0.18, 0.22);
+      const legFR = makeLeg(0.18, 0.22);
+      const legBL = makeLeg(-0.20, -0.18);
+      const legBR = makeLeg(0.20, -0.18);
+      dragonRoot.add(legFL, legFR, legBL, legBR);
+
+      // Ground projection halo under the dragon
       const groundHalo = new THREE.Mesh(
-        new THREE.RingGeometry(0.34, 0.52, 32),
-        new THREE.MeshBasicMaterial({ color: 0x4264ff, transparent: true, opacity: 0.34, side: THREE.DoubleSide })
+        new THREE.RingGeometry(0.32, 0.50, 32),
+        new THREE.MeshBasicMaterial({ color: 0x587bff, transparent: true, opacity: 0.34, side: THREE.DoubleSide })
       );
       groundHalo.rotation.x = -Math.PI / 2;
-      groundHalo.position.y = -1.62;
+      groundHalo.position.y = -1.04;
 
-      // Subtle floating `!` beacon above drone on Contact Terrace
+      // Subtle floating `!` beacon above dragon on Contact Terrace
       const exclGrp = new THREE.Group();
-      const exclStem = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.06), visorMat);
-      exclStem.position.y = 1.05;
-      const exclDot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.06), visorMat);
-      exclDot.position.y = 0.78;
+      const exclStem = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.28, 0.05), hornMat);
+      exclStem.position.y = 1.15;
+      const exclDot = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.05), hornMat);
+      exclDot.position.y = 0.92;
       exclGrp.add(exclStem, exclDot);
       exclGrp.visible = false;
 
-      walker.add(coreOrb, shellMid, cheekL, cheekR, visor, gyroOuter, gyroInner, groundHalo, exclGrp);
-      walker.position.set(0, 0.06, 2);
+      let dragonTargetYaw = 0;
+      dragonRoot.scale.setScalar(1.18);
+      groundHalo.position.y = -0.86;
+      walker.add(dragonRoot, groundHalo, exclGrp);
+      walker.position.set(0, -0.70, 2);
       scene.add(walker);
 
       const portalFloorPool = new THREE.PointLight(0xffc98a, 1.8, 18);
@@ -657,27 +776,60 @@ document.addEventListener('DOMContentLoaded', () => {
         camera.position.y += (2.4 - pointerY * 0.75 - camera.position.y) * 0.15;
         camera.lookAt(0, 2.0, camera.position.z - 22);
 
-        // Autonomous Neural Core Companion glides ahead of camera down full corridor
+        // Cute 3D Dragon Companion: faces forward (Math.PI) when scrolling down, comes toward screen (0) when scrolling up
         const desiredWalkerZ = cameraTargetZ - 16;
         const wDelta = desiredWalkerZ - walker.position.z;
         walker.position.z += wDelta * walkLerp;
         const moveMag = Math.min(1.0, Math.abs(wDelta) * 0.35);
         strideAmp += (moveMag - strideAmp) * 0.25;
         if (Math.abs(wDelta) > 0.01) {
-          walkPhase += Math.max(0.14, Math.abs(wDelta) * 0.45) * (wDelta < 0 ? 1 : -1);
+          walkPhase += Math.max(0.16, Math.abs(wDelta) * 0.55);
         }
 
-        const spinBoost = 1 + strideAmp * 3.2;
-        gyroOuter.rotation.y = timeTick * 1.4 * spinBoost;
-        gyroOuter.rotation.x = Math.sin(timeTick * 0.9) * 0.45;
-        gyroInner.rotation.z = -timeTick * 2.0 * spinBoost;
-        shellMid.rotation.y = -timeTick * 0.8 * spinBoost;
         const atContact = walker.position.z < -184;
+        if (wDelta < -0.03) {
+          dragonTargetYaw = Math.PI; // Scrolling down -> run forward down corridor
+        } else if (wDelta > 0.03) {
+          dragonTargetYaw = 0; // Scrolling upward -> turn around & come toward the screen
+        } else if (atContact || walker.position.z > 0.8) {
+          dragonTargetYaw = 0; // On hero top or contact terrace -> greet user facing screen
+        }
+
+        let yawDiff = dragonTargetYaw - dragonRoot.rotation.y;
+        while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
+        while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
+        dragonRoot.rotation.y += yawDiff * Math.min(1, dt * 11);
+
+        // Animate flapping wings, wagging tail, blinking eyes, trotting legs & gentle hop
+        const flapFreq = timeTick * (5.2 + strideAmp * 9.5);
+        const flapAngle = Math.sin(flapFreq) * (0.28 + strideAmp * 0.45);
+        wingLGrp.rotation.z = flapAngle;
+        wingRGrp.rotation.z = -flapAngle;
+
+        tailGrp.rotation.y = Math.sin(timeTick * (4.2 + strideAmp * 7.0)) * (0.22 + strideAmp * 0.25);
+        tailGrp.rotation.x = Math.cos(timeTick * 3.5) * 0.08;
+
+        const legSwing = Math.sin(walkPhase * 1.8) * strideAmp * 0.58;
+        legFL.rotation.x = legSwing;
+        legBR.rotation.x = legSwing;
+        legFR.rotation.x = -legSwing;
+        legBL.rotation.x = -legSwing;
+
+        // Occasional cute eye blink (~every 4 seconds)
+        const blinkCycle = timeTick % 3.8;
+        const eyeScaleY = blinkCycle > 3.68 ? 0.14 : 1.0;
+        eyeL.scale.y = eyeScaleY;
+        eyeR.scale.y = eyeScaleY;
+
+        headGrp.rotation.y = pointerX * 0.24;
+        headGrp.rotation.x = -pointerY * 0.16 + Math.sin(timeTick * 3.2) * 0.06;
+
+        const hopY = Math.abs(Math.sin(walkPhase * 1.8)) * strideAmp * 0.18 + Math.sin(timeTick * 3.2) * 0.06 + (atContact ? 0.14 : 0);
+        dragonRoot.position.y = hopY;
         exclGrp.visible = atContact;
-        walker.position.y = 0.06 + Math.sin(timeTick * 3.2) * 0.09 + (atContact ? 0.14 : 0);
-        groundHalo.position.y = -1.62 - (walker.position.y - 0.06);
-        walker.rotation.z = -pointerX * 0.12;
-        walker.rotation.x = strideAmp * -0.14;
+        exclGrp.position.y = Math.sin(timeTick * 6) * 0.06;
+        groundHalo.scale.setScalar(1.0 - hopY * 0.35);
+        dragonRoot.rotation.z = -pointerX * 0.08;
 
         if (document.documentElement.scrollHeight !== lastMeasuredScrollH) {
           syncArtWallCoords();
@@ -716,6 +868,7 @@ document.addEventListener('DOMContentLoaded', () => {
         debugPayload.cameraZ = Number(camera.position.z.toFixed(2));
         debugPayload.focusZ = Number(focusZ.toFixed(2));
         debugPayload.walkerZ = Number(walker.position.z.toFixed(2));
+        debugPayload.dragonYaw = Number(dragonRoot.rotation.y.toFixed(2));
         debugPayload.strideAmp = Number(strideAmp.toFixed(3));
         debugPayload.texturesLoaded = texturesLoaded;
         debugPayload.activeExhibitIdx = activeExhibitIdx;
