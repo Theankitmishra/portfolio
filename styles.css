@@ -1286,9 +1286,52 @@ html[data-sound-state="off"] .nav_sound line {
   transition: opacity 0.18s ease, transform 0.18s ease;
 }
 .nav_sound:hover .nav_sound_tooltip,
-.nav_sound:focus-visible .nav_sound_tooltip {
+.nav_sound:focus-visible .nav_sound_tooltip,
+.nav_theme:hover .nav_sound_tooltip,
+.nav_theme:focus-visible .nav_sound_tooltip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+.nav_theme {
+  position: relative;
+  height: 36px;
+  padding: 0 0.72rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, border-color 0.25s ease, background-color var(--theme-time), color 0.25s ease;
+  overflow: visible;
+  white-space: nowrap;
+}
+.nav_theme:hover {
+  transform: translateY(-1px);
+  border-color: var(--warm);
+}
+.nav_theme__icon {
+  width: 15px;
+  height: 15px;
+  display: none;
+  flex-shrink: 0;
+  color: var(--warm);
+}
+[data-theme="day"] .nav_theme__icon {
+  color: var(--highlight);
+}
+.nav_theme[data-theme-mode="night"] .nav_theme__icon--moon,
+.nav_theme[data-theme-mode="day"] .nav_theme__icon--sun,
+.nav_theme[data-theme-mode="auto"] .nav_theme__icon--auto {
+  display: block;
 }
 
 .dk-ring {
@@ -1422,6 +1465,13 @@ html[data-sound-state="off"] .nav_sound line {
 @media (max-width: 680px) {
   .nav__status { display: none; }
   .nav__brand, .hamburger-btn { white-space: nowrap; }
+  .nav_theme {
+    width: 36px;
+    padding: 0;
+  }
+  .nav_theme__label {
+    display: none;
+  }
   .hero {
     padding-top: 5.25rem;
     gap: 1.05rem;
@@ -1471,6 +1521,15 @@ html[data-sound-state="off"] .nav_sound line {
     align-items: flex-start;
     gap: 0.75rem;
   }
+}
+
+@media (max-width: 420px) {
+  .nav { padding-inline: 0.85rem; }
+  .nav__brand { padding: 0.42rem 0.72rem; gap: 0.45rem; font-size: 0.82rem; }
+  .nav__right { gap: 0.35rem; }
+  .nav_theme { width: 34px; height: 34px; }
+  .nav_sound { width: 40px; height: 34px; }
+  .hamburger-btn { padding: 0.42rem 0.68rem; font-size: 0.68rem; }
 }
 
 /* =========================================================================

@@ -910,6 +910,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const navMarker = document.getElementById('navMarker');
   const wayfinderLabel = document.getElementById('wayfinderLabel');
   const themeToggle = document.getElementById('themeToggle');
+  const navThemeToggle = document.getElementById('navThemeToggle');
+  const navThemeLabel = document.getElementById('navThemeLabel');
+  const navThemeTooltip = document.getElementById('navThemeTooltip');
   const metaThemeColor = document.getElementById('metaThemeColor');
   let themeMode = 'night'; // 'night' (default) | 'day' | 'auto'
 
@@ -999,25 +1002,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  if (themeToggle) {
-    themeToggle.textContent = 'Mode: Night';
-    themeToggle.addEventListener('click', () => {
-      if (themeMode === 'night') {
-        themeMode = 'day';
-        themeToggle.textContent = 'Mode: Day';
-        applyTheme('day');
-      } else if (themeMode === 'day') {
-        themeMode = 'auto';
-        themeToggle.textContent = 'Auto: Stage';
-        lastTheme = '';
-        syncScrollTelemetry();
-      } else {
-        themeMode = 'night';
-        themeToggle.textContent = 'Mode: Night';
-        applyTheme('night');
-      }
-    });
+  function syncThemeControls() {
+    const labels = {
+      night: { footer: 'Mode: Night', nav: 'Night', tip: 'THEME: NIGHT', aria: 'Theme is Night — click to switch to Day' },
+      day:   { footer: 'Mode: Day',   nav: 'Day',   tip: 'THEME: DAY',   aria: 'Theme is Day — click for Auto Stage theme' },
+      auto:  { footer: 'Auto: Stage', nav: 'Auto',  tip: 'THEME: AUTO',  aria: 'Theme is Auto Stage — click to switch to Night' }
+    };
+    const cfg = labels[themeMode] || labels.night;
+    if (themeToggle) themeToggle.textContent = cfg.footer;
+    if (navThemeToggle) {
+      navThemeToggle.setAttribute('data-theme-mode', themeMode);
+      navThemeToggle.setAttribute('aria-label', cfg.aria);
+    }
+    if (navThemeLabel) navThemeLabel.textContent = cfg.nav;
+    if (navThemeTooltip) navThemeTooltip.textContent = cfg.tip;
   }
+
+  function cycleThemeMode() {
+    if (themeMode === 'night') {
+      themeMode = 'day';
+      applyTheme('day');
+    } else if (themeMode === 'day') {
+      themeMode = 'auto';
+      lastTheme = '';
+      syncScrollTelemetry();
+    } else {
+      themeMode = 'night';
+      applyTheme('night');
+    }
+    syncThemeControls();
+  }
+
+  syncThemeControls();
+  if (themeToggle) themeToggle.addEventListener('click', cycleThemeMode);
+  if (navThemeToggle) navThemeToggle.addEventListener('click', cycleThemeMode);
 
   window.addEventListener('scroll', () => syncScrollTelemetry(false), { passive: true });
   window.addEventListener('resize', () => syncScrollTelemetry(true));
