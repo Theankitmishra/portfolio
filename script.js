@@ -743,6 +743,7 @@ document.addEventListener('DOMContentLoaded', () => {
       let timeTick = 0;
       let walkPhase = 0;
       let strideAmp = 0;
+      let curLookY = 3.55;
       let lastFrameTs = performance.now();
       (function animate3D() {
         requestAnimationFrame(animate3D);
@@ -769,9 +770,13 @@ document.addEventListener('DOMContentLoaded', () => {
           camera.updateProjectionMatrix();
         }
 
+        // Aim gently upward on Hero Plaza so AN[dragon]KIT sits low under clean sky above
+        const targetCamY = isHero ? 2.55 : 2.4;
+        const targetLookY = isHero ? 3.55 : 2.0;
+        curLookY += (targetLookY - curLookY) * Math.min(1, dt * 6);
         camera.position.x += (pointerX * 1.65 - camera.position.x) * 0.15;
-        camera.position.y += (2.4 - pointerY * 0.75 - camera.position.y) * 0.15;
-        camera.lookAt(0, 2.0, camera.position.z - 22);
+        camera.position.y += (targetCamY - pointerY * 0.75 - camera.position.y) * 0.15;
+        camera.lookAt(0, curLookY, camera.position.z - 22);
 
         // Cute 3D Dragon Companion: faces forward (Math.PI) when scrolling down, comes toward screen (0) when scrolling up
         const desiredWalkerZ = cameraTargetZ - 16;
