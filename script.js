@@ -1373,10 +1373,9 @@ document.addEventListener('DOMContentLoaded', () => {
   let audioCtx = null;
   let masterGain = null;
   let ambientGain = null;
-  let savedSoundPref = null;
-  try { savedSoundPref = localStorage.getItem('akm_sound_state'); } catch (e) {}
-  let userManuallyMuted = savedSoundPref === 'off';
-  let soundOn = !userManuallyMuted;
+  try { localStorage.removeItem('akm_sound_state'); } catch (e) {}
+  let userManuallyMuted = false;
+  let soundOn = true;
   let audioUnlocked = false;
 
   function ensureAudioCtx() {
@@ -1401,10 +1400,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ctx && masterGain) {
       masterGain.gain.setTargetAtTime(1.0, ctx.currentTime, 0.015);
     }
+    if (ctx && ctx.state === 'running') {
+      ['pointerdown', 'mousedown', 'click', 'keydown', 'touchstart'].forEach((ev) => {
+        window.removeEventListener(ev, unlockAudioFromGesture, true);
+      });
+    }
   }
-  window.addEventListener('pointerdown', unlockAudioFromGesture, { once: true, capture: true, passive: true });
-  window.addEventListener('keydown', unlockAudioFromGesture, { once: true, capture: true, passive: true });
-  window.addEventListener('touchstart', unlockAudioFromGesture, { once: true, capture: true, passive: true });
+  ['pointerdown', 'mousedown', 'click', 'keydown', 'touchstart'].forEach((ev) => {
+    window.addEventListener(ev, unlockAudioFromGesture, { capture: true, passive: true });
+  });
 
   function spawnRippleAndNote(x, y, withNote = false) {
     const drop = document.createElement('span');
@@ -1552,8 +1556,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const ctx = allowCtx ? ensureAudioCtx() : null;
     document.documentElement.setAttribute('data-sound-state', soundOn ? 'on' : 'off');
     if (soundToggle) soundToggle.setAttribute('aria-pressed', String(soundOn));
-    if (soundTooltip) soundTooltip.textContent = soundOn ? 'SOUND OFF' : 'SOUND ON';
-    if (soundToggle) soundToggle.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
+    if (soundTooltip) soundTooltip.textContent = soundOn ? 'SOUND: ON' : 'SOUND: OFF';
+    if (soundToggle) soundToggle.setAttribute('aria-label', soundOn ? 'Sound is on — click to turn off' : 'Sound is off — click to turn on');
 
     if (soundRing && allowCtx) {
       soundRing.classList.remove('is-popping');
@@ -1617,7 +1621,6 @@ document.addEventListener('DOMContentLoaded', () => {
     soundToggle.addEventListener('click', () => {
       const next = !soundOn;
       userManuallyMuted = !next;
-      try { localStorage.setItem('akm_sound_state', next ? 'on' : 'off'); } catch (e) {}
       const r = soundToggle.getBoundingClientRect();
       spawnRippleAndNote(r.left + r.width / 2, r.top + r.height / 2, next);
       setSoundState(next, true);
