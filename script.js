@@ -601,17 +601,30 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       let lastMeasuredScrollH = 0;
+      let lastMeasuredW = 0;
       function syncArtWallCoords() {
         const syNow = window.scrollY || window.pageYOffset || 0;
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         lastMeasuredScrollH = document.documentElement.scrollHeight;
+        lastMeasuredW = window.innerWidth || 1440;
+        const isMobileView = lastMeasuredW <= 760 && (window.innerHeight || 900) > lastMeasuredW;
         artFrames.forEach((f) => {
           const beatEl = document.querySelector(`.beat[data-exhibit="${f.idx}"]`);
           if (!beatEl) return;
           const rect = beatEl.getBoundingClientRect();
           const absTop = rect.top + syNow;
-          const elCenter = absTop + rect.height * 0.45;
-          const pi = Math.min(0.96, Math.max(0.05, (elCenter - window.innerHeight * 0.5) / maxScroll));
+          const cardEl = beatEl.querySelector('.card');
+          let targetSy;
+          if (isMobileView && cardEl) {
+            const cRect = cardEl.getBoundingClientRect();
+            const cardAbsTop = cRect.top + syNow;
+            // Peak visibility right when the mobile project card sits in the lower half below the 3D banner
+            targetSy = cardAbsTop - window.innerHeight * 0.415;
+          } else {
+            const elCenter = absTop + rect.height * 0.45;
+            targetSy = elCenter - window.innerHeight * 0.5;
+          }
+          const pi = Math.min(0.96, Math.max(0.05, targetSy / maxScroll));
           const beatCamZ = 18 - pi * 208;
           f.z = beatCamZ - EXHIBIT_VIEW_OFFSET;
           f.grp.position.z = f.z;
@@ -620,7 +633,9 @@ document.addEventListener('DOMContentLoaded', () => {
           let minNeighborDist = 20;
           if (i > 0) minNeighborDist = Math.min(minNeighborDist, Math.abs(artFrames[i].z - artFrames[i - 1].z));
           if (i < artFrames.length - 1) minNeighborDist = Math.min(minNeighborDist, Math.abs(artFrames[i + 1].z - artFrames[i].z));
-          artFrames[i].halfWindow = Math.max(5.5, Math.min(10.0, minNeighborDist * 0.45));
+          artFrames[i].halfWindow = isMobileView
+            ? Math.max(6.8, Math.min(11.5, minNeighborDist * 0.48))
+            : Math.max(5.5, Math.min(10.0, minNeighborDist * 0.45));
         }
       }
       syncArtWallCoords();
@@ -835,7 +850,7 @@ document.addEventListener('DOMContentLoaded', () => {
         groundHalo.scale.setScalar(1.0 - hopY * 0.35);
         dragonRoot.rotation.z = -pointerX * 0.08;
 
-        if (document.documentElement.scrollHeight !== lastMeasuredScrollH) {
+        if (document.documentElement.scrollHeight !== lastMeasuredScrollH || (window.innerWidth || 1440) !== lastMeasuredW) {
           syncArtWallCoords();
         }
 
@@ -843,9 +858,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const focusZ = camera.position.z - EXHIBIT_VIEW_OFFSET;
         let activeExhibitIdx = -1;
         let bestVis = 0;
-        const mobileBannerScale = aspect < 0.85 ? Math.max(0.54, Math.min(0.88, aspect * 1.38)) : 1.0;
-        const bannerPosY = aspect < 0.85 ? -0.95 : -1.6;
-        const slideSpread = aspect < 0.85 ? 3.8 : 6.5;
+        const isPortrait = aspect < 0.85;
+        const visHalfH = EXHIBIT_VIEW_OFFSET * Math.tan((camera.fov * 0.5 * Math.PI) / 180);
+        const visFullW = visHalfH * 2 * aspect;
+        const mobileBannerScale = isPortrait ? Math.min(1.18, Math.max(0.76, (visFullW * 0.84) / 8.0)) : 1.0;
+        const camPitchAtExhibitY = targetCamY + (curLookY - targetCamY) * (EXHIBIT_VIEW_OFFSET / 22);
+        const targetWorldCenterY = camPitchAtExhibitY + 0.49 * visHalfH;
+        const slideSpread = isPortrait ? 3.8 : 6.5;
         for (let i = 0; i < artFrames.length; i++) {
           const f = artFrames[i];
           const dist = Math.abs(f.z - focusZ);
@@ -858,6 +877,7 @@ document.addEventListener('DOMContentLoaded', () => {
             f.backMat.opacity = vis * 0.94;
             f.trimMat.opacity = vis * 0.88;
             const targetScale = (0.90 + vis * 0.10) * mobileBannerScale;
+            const bannerPosY = isPortrait ? (targetWorldCenterY - 5.45 * targetScale) : -1.6;
             f.grp.scale.set(targetScale, targetScale, 1);
             // Smoothly glides from Left or Right edge right into center (x = 0)
             f.grp.position.x = f.side * (1 - vis) * slideSpread;
