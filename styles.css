@@ -209,11 +209,17 @@ h1, h2, h3, h4 {
 .preloader__brand {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
+  padding: 0.58rem 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 201, 138, 0.72);
+  background: rgba(255, 201, 138, 0.08);
+  box-shadow: 0 0 26px rgba(255, 201, 138, 0.2);
   font-family: var(--font-mono);
   font-size: var(--step--1);
-  color: var(--fg);
-  opacity: 0.78;
+  color: var(--highlight);
+  opacity: 1;
 }
 .preloader__greeting {
   font-family: var(--font-sans);
@@ -221,7 +227,8 @@ h1, h2, h3, h4 {
   font-weight: 800;
   line-height: 0.9;
   letter-spacing: -0.065em;
-  color: var(--fg);
+  color: var(--highlight);
+  text-shadow: 0 0 32px rgba(255, 201, 138, 0.18);
   transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .preloader__greeting.is-namaste {
@@ -229,21 +236,24 @@ h1, h2, h3, h4 {
 }
 .preloader__bar-track {
   width: min(360px, 68vw);
-  height: 1.5px;
-  background: var(--line);
+  height: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 201, 138, 0.45);
+  background: rgba(255, 201, 138, 0.12);
   overflow: hidden;
 }
 .preloader__bar-fill {
   height: 100%;
   width: 0%;
-  background: var(--fg);
+  background: linear-gradient(90deg, var(--highlight), #ffe4bf);
   transition: width 0.15s ease;
 }
 .preloader__locale {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   letter-spacing: 0.1em;
-  color: var(--fg-faint);
+  color: var(--highlight);
+  opacity: 0.85;
   text-transform: uppercase;
 }
 
@@ -946,6 +956,27 @@ h1, h2, h3, h4 {
   flex-direction: column;
   gap: clamp(18rem, 34vh, 26rem);
   padding-block: 4rem 10rem;
+}
+.work-beats .beat[data-exhibit] {
+  margin-inline: auto;
+  width: min(100%, 48rem);
+  padding-top: clamp(19rem, 43vh, 25rem);
+  text-align: center;
+}
+.work-beats .beat[data-exhibit="5"] {
+  padding-top: clamp(23rem, 52vh, 29.5rem);
+}
+.work-beats .beat[data-exhibit] .card__tags,
+.work-beats .beat[data-exhibit] .card__actions {
+  justify-content: center;
+}
+.work-beats .beat[data-exhibit] .rows {
+  text-align: left;
+}
+@media (max-width: 760px) {
+  .work-beats .beat[data-exhibit] {
+    padding-top: clamp(13rem, 34vh, 17rem);
+  }
 }
 .card__tags {
   display: flex;

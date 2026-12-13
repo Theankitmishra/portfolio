@@ -553,7 +553,6 @@ document.addEventListener('DOMContentLoaded', () => {
       const frameBackGeo = new THREE.BoxGeometry(8.0, 4.6, 0.22);
       const artPlaneGeo = new THREE.PlaneGeometry(7.6, 4.2);
       const bottomBarGeo = new THREE.BoxGeometry(8.1, 0.09, 0.28);
-      const legStandGeo = new THREE.CylinderGeometry(0.075, 0.075, 1.45, 10);
 
       exhibits.forEach((ex, idx) => {
         const wallGrp = new THREE.Group();
@@ -565,29 +564,27 @@ document.addEventListener('DOMContentLoaded', () => {
           opacity: 0
         });
         const back = new THREE.Mesh(frameBackGeo, backMat);
-        back.position.y = 3.65;
+        back.position.y = 5.45;
         wallGrp.add(back);
 
         const tex = texLoader.load(ex.img, () => { texturesLoaded++; });
         const artMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0 });
         const artMesh = new THREE.Mesh(artPlaneGeo, artMat);
-        artMesh.position.set(0, 3.65, 0.13);
+        artMesh.position.set(0, 5.45, 0.13);
         wallGrp.add(artMesh);
 
-        // Warm-Amber Gallery Bottom LED Bar + Twin Floor-Planted Support Legs (pivot y = -1.6 floor)
+        // Warm-Amber Gallery LED Edge Bars framing centered suspended banner (clear center corridor below for dragon)
         const trimMat = new THREE.MeshBasicMaterial({ color: 0xffc98a, transparent: true, opacity: 0 });
         const botBar = new THREE.Mesh(bottomBarGeo, trimMat);
-        botBar.position.y = 1.33;
-        const legLStand = new THREE.Mesh(legStandGeo, backMat);
-        legLStand.position.set(-2.7, 0.68, 0);
-        const legRStand = new THREE.Mesh(legStandGeo, backMat);
-        legRStand.position.set(2.7, 0.68, 0);
-        wallGrp.add(botBar, legLStand, legRStand);
+        botBar.position.y = 3.13;
+        const topBar = new THREE.Mesh(bottomBarGeo, trimMat);
+        topBar.position.y = 7.77;
+        wallGrp.add(botBar, topBar);
 
-        // Safely inside aisle (max outer x = 4.55 + 4.0*cos(0.28) = 8.4m << 10.6m wall brackets)
-        const baseX = ex.side * 4.55;
-        wallGrp.position.set(baseX, -1.6, ex.z);
-        wallGrp.rotation.y = -ex.side * 0.26;
+        // Slides in from Left/Right side cleanly into horizontal center (x = 0)
+        const baseX = 0;
+        wallGrp.position.set(ex.side * 6.5, -1.6, ex.z);
+        wallGrp.rotation.y = -ex.side * 0.32;
         wallGrp.visible = false;
         scene.add(wallGrp);
         artFrames.push({
@@ -852,7 +849,9 @@ document.addEventListener('DOMContentLoaded', () => {
             f.trimMat.opacity = vis * 0.88;
             const targetScale = 0.90 + vis * 0.10;
             f.grp.scale.set(targetScale, targetScale, 1);
-            f.grp.position.x = f.baseX + f.side * (1 - vis) * 1.4;
+            // Smoothly glides from Left or Right edge right into center (x = 0)
+            f.grp.position.x = f.side * (1 - vis) * 6.5;
+            f.grp.rotation.y = -f.side * (1 - vis) * 0.32;
           }
           if (vis > bestVis) {
             bestVis = vis;
