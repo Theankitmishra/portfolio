@@ -530,8 +530,28 @@ h1, h2, h3, h4 {
 @media (min-width: 1021px) and (prefers-reduced-motion: no-preference) {
   .beat .card {
     transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
     will-change: transform;
+    border-radius: 20px;
+  }
+  .beat .card::after,
+  .expertise__panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--card-glow, 0);
+    background: radial-gradient(
+      360px circle at var(--card-mx, 50%) var(--card-my, 50%),
+      rgba(255, 201, 138, 0.13) 0%,
+      rgba(88, 123, 255, 0.06) 38%,
+      transparent 72%
+    );
+    border: 1px solid rgba(255, 201, 138, 0.22);
+    mask-image: radial-gradient(290px circle at var(--card-mx, 50%) var(--card-my, 50%), #000 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(290px circle at var(--card-mx, 50%) var(--card-my, 50%), #000 0%, transparent 78%);
+    transition: opacity 0.3s ease;
   }
 }
 .card::before {
@@ -1686,6 +1706,211 @@ html[data-sound-state="off"] .nav_sound line {
   color: var(--highlight);
   border-color: rgba(168, 77, 0, 0.45);
 }
+/* Hide redundant simple tooltip when rich Tonmeister Studio popover is active on desktop */
+@media (min-width: 769px) {
+  #soundTooltip { display: none; }
+}
+
+/* First-Gesture Spatial Audio Arming Micro-Pill */
+.audio-arm-pill {
+  position: fixed;
+  top: 4.35rem;
+  right: var(--gutter);
+  z-index: 88;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(20, 17, 10, 0.9);
+  border: 1px solid rgba(255, 201, 138, 0.48);
+  color: #ffc98a;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+html[data-audio-armed="waiting"][data-sound-state="on"] .audio-arm-pill {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.audio-arm-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffc98a;
+  box-shadow: 0 0 0 4px rgba(255, 201, 138, 0.24);
+  animation: pulseBlue 1.6s infinite ease-in-out;
+}
+
+/* Tonmeister Spatial Sound Studio Popover */
+.sound-studio {
+  position: fixed;
+  top: 4.3rem;
+  right: var(--gutter);
+  z-index: 94;
+  width: min(308px, calc(100vw - 1.7rem));
+  padding: 0.95rem 1rem 1rem;
+  border-radius: 16px;
+  background: rgba(17, 19, 24, 0.94);
+  border: 1px solid rgba(255, 201, 138, 0.34);
+  color: #f1f0ec;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.68);
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sound-studio.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.sound-studio__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.7rem;
+}
+.sound-studio__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.09em;
+  color: #ffc98a;
+  opacity: 0.85;
+}
+.sound-studio__title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #f1f0ec;
+}
+.sound-studio__mute-btn {
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(241, 240, 236, 0.2);
+  background: rgba(241, 240, 236, 0.06);
+  color: #eae9e4;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.sound-studio__mute-btn:hover {
+  border-color: #ffc98a;
+}
+.sound-studio__viz-wrap {
+  position: relative;
+  height: 54px;
+  border-radius: 10px;
+  background: rgba(8, 9, 12, 0.78);
+  border: 1px solid rgba(241, 240, 236, 0.1);
+  overflow: hidden;
+  margin-bottom: 0.7rem;
+  display: flex;
+  align-items: center;
+}
+.sound-studio__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sound-studio__audition {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 201, 138, 0.15);
+  border: 1px solid rgba(255, 201, 138, 0.4);
+  color: #ffc98a;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.sound-studio__audition:hover {
+  background: #ffc98a;
+  color: #08090b;
+}
+.sound-studio__modes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+.studio-mode-pill {
+  padding: 0.36rem 0.3rem;
+  border-radius: 8px;
+  border: 1px solid rgba(241, 240, 236, 0.13);
+  background: rgba(241, 240, 236, 0.04);
+  color: #b7beca;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+.studio-mode-pill:hover {
+  border-color: rgba(255, 201, 138, 0.45);
+  color: #ffffff;
+}
+.studio-mode-pill.is-active {
+  background: rgba(255, 201, 138, 0.18);
+  border-color: #ffc98a;
+  color: #ffc98a;
+  font-weight: 500;
+}
+.sound-studio__faders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.dk-fader {
+  position: relative;
+  height: 30px;
+  border-radius: 8px;
+  background: rgba(8, 9, 12, 0.75);
+  border: 1px solid rgba(241, 240, 236, 0.12);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.68rem;
+  user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.dk-fader:hover {
+  border-color: rgba(255, 201, 138, 0.45);
+}
+.dk-fader__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, rgba(88, 123, 255, 0.28) 0%, rgba(255, 201, 138, 0.34) 100%);
+  border-right: 1.5px solid #ffc98a;
+  pointer-events: none;
+  transition: width 0.06s linear;
+}
+.dk-fader__label,
+.dk-fader__val {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  pointer-events: none;
+}
+.dk-fader__label { color: #e4e6eb; }
+.dk-fader__val { color: #ffc98a; font-variant-numeric: tabular-nums; }
+
 .studio-stem-btn[aria-pressed="true"] {
   background: var(--warm);
   border-color: var(--warm);

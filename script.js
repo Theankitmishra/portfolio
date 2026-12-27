@@ -1748,6 +1748,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let audioCtx = null;
   let masterGain = null;
+  let analyserNode = null;
+  let ambienceBus = null;
+  let foleyBus = null;
+  let echoDelay = null;
   let reverbConv = null;
   let reverbWetGain = null;
   let seaNoiseBuf = null;
@@ -1762,6 +1766,11 @@ document.addEventListener('DOMContentLoaded', () => {
   let foleyEnergy = 0;
   let surfAlwaysOn = false;
   let padAlwaysOn = false;
+  let soundProfile = 'coastal'; // 'coastal' | 'zen' | 'foley'
+  let ambienceLevel = 0.78;
+  let foleyLevel = 0.85;
+  let welcomeBloomPlayed = false;
+  const karplusCache = new Map();
   try { localStorage.removeItem('akm_sound_state'); } catch (e) {}
   let userManuallyMuted = false;
   let soundOn = true;
@@ -1771,11 +1780,22 @@ document.addEventListener('DOMContentLoaded', () => {
       soundOn = false;
       userManuallyMuted = true;
     }
+    const savedProfile = sessionStorage.getItem('akm_sound_profile');
+    if (savedProfile === 'coastal' || savedProfile === 'zen' || savedProfile === 'foley') {
+      soundProfile = savedProfile;
+    }
   } catch (e) {}
   let audioUnlocked = false;
   let lastShoreSpeed = 0;
   let lastShoreIsDay = false;
   let lastShoreScrollAt = 0;
+
+  // Show gentle non-blocking first-tap prompt after preloader if browser hasn't unlocked Web Audio yet
+  setTimeout(() => {
+    if (soundOn && !audioUnlocked) {
+      document.documentElement.setAttribute('data-audio-armed', 'waiting');
+    }
+  }, 2950);
 
   function buildVelvetImpulse(ctx, seconds = 1.45, decay = 2.9) {
     const len = Math.floor(ctx.sampleRate * seconds);
@@ -1795,29 +1815,83 @@ document.addEventListener('DOMContentLoaded', () => {
     return ir;
   }
 
+  // 14-second stereo asymmetric natural coastal wave buffer (slow swell -> rolling L/R surf crest -> pebble hush)
   function buildPinkSeaBuffer(ctx) {
-    const seconds = 3;
-    const len = ctx.sampleRate * seconds;
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const seconds = 14;
+    const sr = ctx.sampleRate;
+    const len = sr * seconds;
+    const buf = ctx.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const out = buf.getChannelData(ch);
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      let deepLp = 0;
+      const spatialLag = ch * 0.42; // 420ms natural L->R shoreline wave travel
+      for (let i = 0; i < len; i++) {
+        const t = (i / sr + spatialLag) % seconds;
+        // Two asymmetric natural wave cycles (6.8s and 7.2s) so surf never sounds like static fan noise
+        const ph1 = (t % 7.0) / 7.0;
+        const crest1 = ph1 < 0.34
+          ? Math.pow(ph1 / 0.34, 2.1)
+          : Math.exp(-(ph1 - 0.34) * 4.4);
+        const ph2 = ((t + 3.6) % 7.0) / 7.0;
+        const crest2 = (ph2 < 0.32 ? Math.pow(ph2 / 0.32, 2.3) : Math.exp(-(ph2 - 0.32) * 4.8)) * 0.55;
+        const waveEnv = 0.24 + 0.76 * Math.min(1.15, crest1 + crest2);
+
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        const pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.044;
+        b6 = white * 0.115926;
+
+        deepLp = deepLp * 0.965 + pink * 0.035;
+        // Blend deep underwater swell at trough with brighter breaking wash at wave crest
+        out[i] = (deepLp * 1.45 + pink * crest1 * 0.92) * waveEnv;
+      }
+      const fade = Math.floor(sr * 0.85);
+      for (let i = 0; i < fade; i++) {
+        const w = i / fade;
+        out[i] = out[i] * w + out[len - fade + i] * (1 - w);
+      }
+    }
+    return buf;
+  }
+
+  // Physical-Modeling Karplus-Strong Plucked Concert Harp Buffer (genuine acoustic string harmonics)
+  function getKarplusBuffer(ctx, freq) {
+    const key = Math.round(freq * 10);
+    if (karplusCache.has(key)) return karplusCache.get(key);
+    const sr = ctx.sampleRate;
+    const dur = 2.25;
+    const len = Math.floor(sr * dur);
+    const buf = ctx.createBuffer(1, len, sr);
     const out = buf.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    const period = Math.max(12, Math.round(sr / Math.max(55, freq)));
+    const ring = new Float32Array(period);
+
+    // Warm finger-plucked excitation burst (low-passed velvet impulse so attack is warm, never metallic)
+    let prev = 0;
+    for (let i = 0; i < period; i++) {
+      const w = Math.sin((i / period) * Math.PI);
+      const n = (Math.random() * 2 - 1) * w;
+      prev = prev * 0.58 + n * 0.42;
+      ring[i] = prev;
+    }
+
+    // Frequency-compensated waveguide damping so low and high harp strings ring evenly
+    const damp = Math.min(0.9965, 0.989 + Math.min(0.007, freq / 95000));
+    let idx = 0;
     for (let i = 0; i < len; i++) {
-      const white = Math.random() * 2 - 1;
-      b0 = 0.99886 * b0 + white * 0.0555179;
-      b1 = 0.99332 * b1 + white * 0.0750759;
-      b2 = 0.96900 * b2 + white * 0.1538520;
-      b3 = 0.86650 * b3 + white * 0.3104856;
-      b4 = 0.55000 * b4 + white * 0.5329522;
-      b5 = -0.7616 * b5 - white * 0.0168980;
-      out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.045;
-      b6 = white * 0.115926;
+      const nextIdx = (idx + 1) % period;
+      const sample = ring[idx];
+      out[i] = sample;
+      ring[idx] = (sample * 0.52 + ring[nextIdx] * 0.48) * damp;
+      idx = nextIdx;
     }
-    // Crossfade loop seam cleanly so surf never clicks at wrap-around
-    const fade = Math.min(Math.floor(ctx.sampleRate * 0.35), Math.floor(len * 0.2));
-    for (let i = 0; i < fade; i++) {
-      const w = i / fade;
-      out[i] = out[i] * w + out[len - fade + i] * (1 - w);
-    }
+    karplusCache.set(key, buf);
     return buf;
   }
 
@@ -1837,18 +1911,49 @@ document.addEventListener('DOMContentLoaded', () => {
 
     masterGain = audioCtx.createGain();
     masterGain.gain.value = 0.0001;
+
+    analyserNode = audioCtx.createAnalyser();
+    analyserNode.fftSize = 64;
+    analyserNode.smoothingTimeConstant = 0.82;
+
     masterGain.connect(comp);
-    comp.connect(audioCtx.destination);
+    comp.connect(analyserNode);
+    analyserNode.connect(audioCtx.destination);
+
+    ambienceBus = audioCtx.createGain();
+    ambienceBus.gain.value = ambienceLevel;
+    ambienceBus.connect(masterGain);
+
+    foleyBus = audioCtx.createGain();
+    foleyBus.gain.value = foleyLevel;
+    foleyBus.connect(masterGain);
+
+    // Warm 275ms tape/glass echo feeding into Velvet Hall stereo reverb
+    echoDelay = audioCtx.createDelay(1.0);
+    echoDelay.delayTime.value = 0.275;
+    const echoLp = audioCtx.createBiquadFilter();
+    echoLp.type = 'lowpass';
+    echoLp.frequency.value = 1350;
+    const echoFb = audioCtx.createGain();
+    echoFb.gain.value = 0.26;
+    const echoWet = audioCtx.createGain();
+    echoWet.gain.value = 0.18;
+    echoDelay.connect(echoLp);
+    echoLp.connect(echoFb);
+    echoFb.connect(echoDelay);
+    echoLp.connect(echoWet);
+    echoWet.connect(foleyBus);
 
     // Algorithmic Velvet Hall Stereo Reverb Bus (warm cinema space for plucks, bells & chords)
     reverbConv = audioCtx.createConvolver();
-    reverbConv.buffer = buildVelvetImpulse(audioCtx, 1.45, 2.9);
+    reverbConv.buffer = buildVelvetImpulse(audioCtx, 1.55, 2.8);
     const reverbTone = audioCtx.createBiquadFilter();
     reverbTone.type = 'lowpass';
-    reverbTone.frequency.value = 2350;
+    reverbTone.frequency.value = 2400;
     reverbWetGain = audioCtx.createGain();
-    reverbWetGain.gain.value = 0.28;
+    reverbWetGain.gain.value = 0.32;
     reverbConv.connect(reverbTone).connect(reverbWetGain).connect(masterGain);
+    echoLp.connect(reverbConv);
 
     seaNoiseBuf = buildPinkSeaBuffer(audioCtx);
 
@@ -1879,18 +1984,18 @@ document.addEventListener('DOMContentLoaded', () => {
     tideLfo.connect(tideDepth).connect(shoreGain.gain);
     tideLfo.start();
 
-    shoreSrc.connect(shoreFilter).connect(shoreLP).connect(shoreGain).connect(masterGain);
+    shoreSrc.connect(shoreFilter).connect(shoreLP).connect(shoreGain).connect(ambienceBus);
     shoreSrc.start();
 
     // 1B. Stereo ocean foam shimmer layer (rolls gently across L/R ears on fast scroll swells)
     const foamSrc = audioCtx.createBufferSource();
     foamSrc.buffer = seaNoiseBuf;
     foamSrc.loop = true;
-    foamSrc.playbackRate.value = 1.18;
+    foamSrc.playbackRate.value = 1.12;
 
     foamFilter = audioCtx.createBiquadFilter();
     foamFilter.type = 'bandpass';
-    foamFilter.frequency.value = 1150;
+    foamFilter.frequency.value = 1050;
     foamFilter.Q.value = 0.75;
 
     foamGain = audioCtx.createGain();
@@ -1905,32 +2010,32 @@ document.addEventListener('DOMContentLoaded', () => {
       panDepth.gain.value = 0.55;
       panLfo.connect(panDepth).connect(foamPanner.pan);
       panLfo.start();
-      foamSrc.connect(foamFilter).connect(foamPanner).connect(foamGain).connect(masterGain);
+      foamSrc.connect(foamFilter).connect(foamPanner).connect(foamGain).connect(ambienceBus);
     } else {
-      foamSrc.connect(foamFilter).connect(foamGain).connect(masterGain);
+      foamSrc.connect(foamFilter).connect(foamGain).connect(ambienceBus);
     }
     foamSrc.start();
 
-    // 2. Motion-reactive coastal A-add9 harmonic bed (blooms on scroll or when Ambient Pad stem is enabled; zero idle drone!)
+    // 2. Motion-reactive coastal A-add9 harmonic bed (pure warm sines, zero buzz!)
     padFilter = audioCtx.createBiquadFilter();
     padFilter.type = 'lowpass';
-    padFilter.frequency.value = 480;
+    padFilter.frequency.value = 520;
     padFilter.Q.value = 0.4;
 
     padGain = audioCtx.createGain();
     padGain.gain.value = 0.0015;
-    padFilter.connect(padGain).connect(masterGain);
+    padFilter.connect(padGain).connect(ambienceBus);
     padFilter.connect(reverbConv);
 
-    const chordFreqs = [110, 164.81, 246.94];
+    const chordFreqs = [110, 164.81, 220.0, 246.94];
     padVoices = chordFreqs.map((baseFreq, i) => {
       const osc = audioCtx.createOscillator();
-      osc.type = i === 0 ? 'sine' : 'triangle';
+      osc.type = 'sine';
       osc.frequency.value = baseFreq * 0.86;
-      osc.detune.value = (i - 1) * 5;
+      osc.detune.value = (i - 1.5) * 4;
 
       const vGain = audioCtx.createGain();
-      vGain.gain.value = i === 0 ? 0.5 : 0.18;
+      vGain.gain.value = i === 0 ? 0.46 : 0.16;
 
       const breathLfo = audioCtx.createOscillator();
       breathLfo.type = 'sine';
@@ -1970,23 +2075,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const s = Math.min(1, Math.max(0, effectiveSpeed));
     const dayOffset = isDay ? 150 : 0;
 
-    // Peaceful rest state (near-silent air) -> rich stereo seashore wave rush on scroll (or continuous if Surf stem enabled)
-    const baseSurf = surfAlwaysOn ? 0.036 : 0.0055;
-    shoreFilter.frequency.setTargetAtTime(360 + dayOffset + (surfAlwaysOn ? 180 : 0) + s * 880, t, 0.26);
-    shoreGain.gain.setTargetAtTime(baseSurf + (isDay ? 0.002 : 0) + s * 0.082, t, 0.28);
+    // Profile-aware ambience mixing: Coastal (natural surf), Zen (warm pad + piano droplets), Foley (pure silent studio)
+    const surfScale = soundProfile === 'foley' ? 0 : (soundProfile === 'zen' ? 0.18 : 1.0);
+    const padProfileBoost = soundProfile === 'foley' ? 0 : (soundProfile === 'zen' ? 1.55 : 1.0);
+
+    const baseSurf = (surfAlwaysOn ? 0.042 : 0.006) * surfScale;
+    shoreFilter.frequency.setTargetAtTime(340 + dayOffset + (surfAlwaysOn ? 160 : 0) + s * 820, t, 0.28);
+    shoreGain.gain.setTargetAtTime(baseSurf + (isDay ? 0.002 * surfScale : 0) + s * 0.095 * surfScale, t, 0.28);
 
     if (foamFilter && foamGain) {
-      foamFilter.frequency.setTargetAtTime(980 + dayOffset + s * 1150, t, 0.22);
-      foamGain.gain.setTargetAtTime((surfAlwaysOn ? 0.011 : 0.0006) + Math.pow(s, 1.3) * 0.034, t, 0.25);
+      foamFilter.frequency.setTargetAtTime(920 + dayOffset + s * 1080, t, 0.24);
+      foamGain.gain.setTargetAtTime(((surfAlwaysOn ? 0.012 : 0.0005) + Math.pow(s, 1.25) * 0.036) * surfScale, t, 0.26);
     }
 
-    // Harmonic coastal bed: zero constant drone at rest unless user enables Pad stem; blooms gently while gliding
     const pitchScale = isDay ? 1.0 : 0.86;
     for (let i = 0; i < padVoices.length; i++) {
       padVoices[i].osc.frequency.setTargetAtTime(padVoices[i].baseFreq * pitchScale, t, 1.1);
     }
-    padFilter.frequency.setTargetAtTime((isDay ? 740 : 480) + s * 240, t, 0.8);
-    const targetPad = (padAlwaysOn ? 0.034 : 0.0012) + s * 0.026;
+    padFilter.frequency.setTargetAtTime((isDay ? 720 : 480) + s * 240, t, 0.8);
+    const basePad = padAlwaysOn ? 0.036 : (soundProfile === 'zen' ? 0.016 : 0.0012);
+    const targetPad = (basePad + s * 0.028) * padProfileBoost;
     padGain.gain.setTargetAtTime(targetPad, t, s > 0.05 ? 0.35 : 0.75);
   }
   window.__akmShoreUpdate = updateShoreAmbience;
@@ -1994,12 +2102,26 @@ document.addEventListener('DOMContentLoaded', () => {
   function unlockAudioFromGesture(e) {
     if (e && e.target && e.target.closest && e.target.closest('#soundToggle')) return;
     audioUnlocked = true;
+    document.documentElement.setAttribute('data-audio-armed', 'armed');
     if (!soundOn) return;
     const ctx = ensureAudioCtx();
     if (ctx) {
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      if (masterGain) masterGain.gain.setTargetAtTime(1.15, ctx.currentTime, 0.35);
-      updateShoreAmbience(lastShoreSpeed, document.documentElement.getAttribute('data-theme') === 'day');
+      const fireWelcome = () => {
+        if (masterGain) masterGain.gain.setTargetAtTime(1.15, ctx.currentTime, 0.32);
+        updateShoreAmbience(lastShoreSpeed, document.documentElement.getAttribute('data-theme') === 'day');
+        if (!welcomeBloomPlayed && soundOn) {
+          welcomeBloomPlayed = true;
+          // Gentle spa-grade Karplus harp + felt-piano welcome bloom on first interaction
+          playKarplusPluck(220.0, 0.09, -0.25, 0.45);
+          setTimeout(() => playTone(329.63, 1.1, 'sine', 0.075, 0.22, 0.5), 95);
+          setTimeout(() => playKarplusPluck(493.88, 0.07, 0.05, 0.55), 195);
+        }
+      };
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(fireWelcome).catch(() => {});
+      } else {
+        fireWelcome();
+      }
       if (ctx.state === 'running') {
         ['pointerdown', 'mousedown', 'click', 'keydown', 'touchstart'].forEach((ev) => {
           window.removeEventListener(ev, unlockAudioFromGesture, true);
@@ -2033,7 +2155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function connectWithPanAndReverb(ctx, node, pan = 0, reverbSendAmt = 0.25) {
+  function connectWithPanAndReverb(ctx, node, pan = 0, reverbSendAmt = 0.25, useEcho = false) {
     let outNode = node;
     if (ctx.createStereoPanner && Math.abs(pan) > 0.01) {
       const panner = ctx.createStereoPanner();
@@ -2041,7 +2163,13 @@ document.addEventListener('DOMContentLoaded', () => {
       node.connect(panner);
       outNode = panner;
     }
-    outNode.connect(masterGain);
+    outNode.connect(foleyBus || masterGain);
+    if (useEcho && echoDelay) {
+      const eSend = ctx.createGain();
+      eSend.gain.value = 0.24;
+      outNode.connect(eSend);
+      eSend.connect(echoDelay);
+    }
     if (reverbConv && reverbSendAmt > 0.01) {
       const send = ctx.createGain();
       send.gain.value = reverbSendAmt;
@@ -2050,45 +2178,83 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Audible, warm acoustic pluck / chord harmonic with stereo pan + Velvet Hall room tail
-  function playTone(freq, duration = 0.65, type = 'triangle', peak = 0.3, pan = 0, reverbAmt = 0.34) {
+  // Physical-Modeling Karplus-Strong Concert Harp Pluck (authentic ringing acoustic string)
+  function playKarplusPluck(freq, peak = 0.22, pan = 0, reverbAmt = 0.52) {
+    if (!soundOn || (!audioUnlocked && !audioCtx)) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx || !masterGain) return;
+    foleyEnergy = Math.min(1, foleyEnergy + peak * 1.8);
+    const now = ctx.currentTime;
+
+    const src = ctx.createBufferSource();
+    src.buffer = getKarplusBuffer(ctx, freq);
+
+    const bodyFilter = ctx.createBiquadFilter();
+    bodyFilter.type = 'lowpass';
+    bodyFilter.frequency.setValueAtTime(Math.min(4200, freq * 9.5), now);
+    bodyFilter.frequency.exponentialRampToValueAtTime(Math.max(320, freq * 1.8), now + 1.65);
+
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(peak, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.05);
+
+    src.connect(bodyFilter).connect(g);
+    connectWithPanAndReverb(ctx, g, pan, reverbAmt, true);
+    src.start(now);
+    src.stop(now + 2.1);
+  }
+
+  // Warm 3-Partial Felt-Piano / Rhodes Voicing (fundamental + chorus sine + soft felt hammer overtone, zero 8-bit triangle buzz!)
+  function playTone(freq, duration = 0.78, _type = 'sine', peak = 0.26, pan = 0, reverbAmt = 0.38) {
     if (!soundOn || (!audioUnlocked && !audioCtx)) return;
     const ctx = ensureAudioCtx();
     if (!ctx || !masterGain) return;
     foleyEnergy = Math.min(1, foleyEnergy + peak * 1.4);
     const now = ctx.currentTime;
 
-    const osc = ctx.createOscillator();
-    const harm = ctx.createOscillator();
+    const fund = ctx.createOscillator();
+    const chorus = ctx.createOscillator();
+    const bell = ctx.createOscillator();
     const filter = ctx.createBiquadFilter();
     const g = ctx.createGain();
 
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
-    harm.type = 'sine';
-    harm.frequency.setValueAtTime(freq * 2, now);
+    fund.type = 'sine';
+    fund.frequency.setValueAtTime(freq, now);
+
+    chorus.type = 'sine';
+    chorus.frequency.setValueAtTime(freq * 1.0022, now); // +3.8 cents warm stereo Rhodes shimmer
+
+    bell.type = 'sine';
+    bell.frequency.setValueAtTime(freq * 3, now); // soft transient hammer chime
+
+    const chorusGain = ctx.createGain();
+    chorusGain.gain.value = 0.42;
+
+    const bellGain = ctx.createGain();
+    bellGain.gain.setValueAtTime(0.085, now);
+    bellGain.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.11, duration * 0.35));
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(Math.min(3400, freq * 7.2), now);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.25), now + duration * 0.85);
-
-    const harmGain = ctx.createGain();
-    harmGain.gain.value = 0.28;
+    filter.frequency.setValueAtTime(Math.min(2800, freq * 5.6), now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(240, freq * 1.35), now + duration * 0.9);
 
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(peak, now + 0.01);
+    g.gain.linearRampToValueAtTime(peak * 0.85, now + 0.014);
     g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-    osc.connect(filter);
-    harm.connect(harmGain);
-    harmGain.connect(filter);
+    fund.connect(filter);
+    chorus.connect(chorusGain).connect(filter);
+    bell.connect(bellGain).connect(filter);
     filter.connect(g);
-    connectWithPanAndReverb(ctx, g, pan, reverbAmt);
+    connectWithPanAndReverb(ctx, g, pan, reverbAmt, duration >= 0.4);
 
-    osc.start(now);
-    harm.start(now);
-    osc.stop(now + duration + 0.05);
-    harm.stop(now + duration + 0.05);
+    fund.start(now);
+    chorus.start(now);
+    bell.start(now);
+    fund.stop(now + duration + 0.06);
+    chorus.stop(now + duration + 0.06);
+    bell.stop(now + Math.min(0.13, duration) + 0.02);
   }
 
   // Soft damped ceramic/felt click + optional woody studio fader detent (zero harsh beep)
@@ -2178,16 +2344,37 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   window.__akmDragonStep = playDragonFootstep;
 
-  // Drive seashore wave swell smoothly on scroll events (complementing animate3D)
+  // Drive seashore wave swell + Zen Piano generative scroll droplets smoothly on scroll
   let lastScrollShoreY = window.scrollY || 0;
+  let zenScrollAccum = 0;
+  let zenNoteCursor = 0;
+  const zenScaleNight = [220.0, 246.94, 261.63, 329.63, 392.0, 440.0, 493.88, 659.25];
+  const zenScaleDay = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99];
   window.addEventListener('scroll', () => {
     const sy = window.scrollY || 0;
     const dy = Math.abs(sy - lastScrollShoreY);
     lastScrollShoreY = sy;
     if (!soundOn || dy < 2) return;
+    const isDayNow = document.documentElement.getAttribute('data-theme') === 'day';
     const speedNorm = Math.min(1, dy / 95);
     lastShoreScrollAt = performance.now();
-    updateShoreAmbience(Math.max(lastShoreSpeed, speedNorm), document.documentElement.getAttribute('data-theme') === 'day');
+    updateShoreAmbience(Math.max(lastShoreSpeed, speedNorm), isDayNow);
+
+    if (soundProfile === 'zen' && audioUnlocked && audioCtx && audioCtx.state === 'running') {
+      zenScrollAccum += dy;
+      if (zenScrollAccum > 215) {
+        zenScrollAccum = 0;
+        const scale = isDayNow ? zenScaleDay : zenScaleNight;
+        const note = scale[zenNoteCursor % scale.length];
+        const pan = ((zenNoteCursor % 5) - 2) * 0.28;
+        zenNoteCursor++;
+        if (zenNoteCursor % 3 === 0) {
+          playKarplusPluck(note, 0.095, pan, 0.56);
+        } else {
+          playTone(note, 1.05, 'sine', 0.085, pan, 0.52);
+        }
+      }
+    }
   }, { passive: true });
 
   // Soft audible silk sweep for dark case-study overlays
@@ -2213,7 +2400,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     src.connect(filter);
     filter.connect(g);
-    g.connect(masterGain);
+    g.connect(foleyBus || masterGain);
     src.start(now);
     src.stop(now + 0.36);
   }
@@ -2399,7 +2586,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (techField) {
     const pentatonic = [220, 261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
     techField.querySelectorAll('.node-pill').forEach((pill, i) => {
-      pill.addEventListener('click', () => playTone(pentatonic[i % pentatonic.length], 0.42, 'sine', 0.28));
+      pill.addEventListener('click', () => playKarplusPluck(pentatonic[i % pentatonic.length], 0.16, ((i % 5) - 2) * 0.25, 0.48));
     });
   }
 
@@ -2439,8 +2626,9 @@ document.addEventListener('DOMContentLoaded', () => {
       s.pluckY = py;
       s.cooldown = 14;
       if (fromClick && !soundOn) setSoundState(true);
-      playTone(s.freq, 1.15, 'triangle', 0.14, s.pan || 0, 0.48);
-      playTone(s.freq * 2, 0.72, 'sine', 0.055, -(s.pan || 0) * 0.5, 0.52);
+      // Physical-modeling Karplus-Strong concert harp string + warm felt-piano octave resonance
+      playKarplusPluck(s.freq, fromClick ? 0.22 : 0.14, s.pan || 0, 0.56);
+      playTone(s.freq * 2, 0.85, 'sine', 0.045, -(s.pan || 0) * 0.5, 0.52);
     }
 
     const strumBtn = document.getElementById('strumTerraceBtn');
@@ -3983,6 +4171,13 @@ Guidelines:
         run: () => cycleThemeMode()
       },
       {
+        tag: 'STUDIO',
+        label: 'Open Tonmeister Sound Studio & FFT Equalizer',
+        hint: '🎛️ Mixer',
+        kw: 'sound studio equalizer mixer fader surf zen piano foley audio',
+        run: () => window.__akmOpenSoundStudio && window.__akmOpenSoundStudio()
+      },
+      {
         tag: 'AUDIO',
         label: 'Toggle Spatial Seashore Sound',
         hint: 'On / Off',
@@ -4099,6 +4294,278 @@ Guidelines:
         executeAt(activeIdx);
       }
     });
+  })();
+
+  // =========================================================================
+  // 11. TONMEISTER SOUND STUDIO POPOVER (LIVE FFT + PROFILES + DKTON FADERS)
+  //     & AWWWARDS CARD SPECULAR SHEEN / KICKER TELEMETRY DECODE
+  // =========================================================================
+  (function initTonmeisterStudioAndPolish() {
+    const studio = document.getElementById('soundStudioPopover');
+    const studioTitle = document.getElementById('studioStateTitle');
+    const studioMuteBtn = document.getElementById('studioMuteBtn');
+    const studioAuditionBtn = document.getElementById('studioAuditionBtn');
+    const specCanvas = document.getElementById('studioSpectrumCanvas');
+    const openTerraceBtn = document.getElementById('openStudioTerraceBtn');
+    const armPill = document.getElementById('audioArmPill');
+    const modeBtns = Array.from(document.querySelectorAll('[data-sound-profile]'));
+    const faders = Array.from(document.querySelectorAll('.dk-fader'));
+
+    if (armPill) {
+      armPill.addEventListener('click', (e) => {
+        unlockAudioFromGesture(e);
+      });
+    }
+
+    let studioOpen = false;
+    let closeHoverTimer = null;
+    let pinnedByClick = false;
+
+    function syncStudioUI() {
+      const pNames = { coastal: 'Coastal Surf', zen: 'Zen Felt-Piano', foley: 'Studio Foley' };
+      if (studioTitle) {
+        studioTitle.textContent = soundOn
+          ? `${pNames[soundProfile] || 'Coastal Surf'} · Live`
+          : 'Spatial Audio · Muted';
+      }
+      if (studioMuteBtn) {
+        studioMuteBtn.textContent = soundOn ? 'Mute' : 'Unmute';
+      }
+      modeBtns.forEach((b) => {
+        const active = b.getAttribute('data-sound-profile') === soundProfile;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-checked', String(active));
+      });
+    }
+    syncStudioUI();
+
+    function setStudioOpen(nextOpen, pinned = false) {
+      if (!studio) return;
+      studioOpen = Boolean(nextOpen);
+      if (pinned) pinnedByClick = true;
+      if (!studioOpen) pinnedByClick = false;
+      studio.classList.toggle('is-open', studioOpen);
+      studio.setAttribute('aria-hidden', String(!studioOpen));
+      syncStudioUI();
+    }
+    window.__akmOpenSoundStudio = () => setStudioOpen(true, true);
+
+    if (soundToggle && studio && !isTouch) {
+      soundToggle.addEventListener('mouseenter', () => {
+        clearTimeout(closeHoverTimer);
+        setStudioOpen(true, false);
+      });
+      soundToggle.addEventListener('mouseleave', () => {
+        if (pinnedByClick) return;
+        closeHoverTimer = setTimeout(() => setStudioOpen(false), 260);
+      });
+      studio.addEventListener('mouseenter', () => clearTimeout(closeHoverTimer));
+      studio.addEventListener('mouseleave', () => {
+        if (pinnedByClick) return;
+        closeHoverTimer = setTimeout(() => setStudioOpen(false), 240);
+      });
+    }
+
+    if (openTerraceBtn) {
+      openTerraceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setStudioOpen(!studioOpen, true);
+      });
+    }
+    if (studioMuteBtn) {
+      studioMuteBtn.addEventListener('click', () => {
+        soundToggle?.click();
+        setTimeout(syncStudioUI, 20);
+      });
+    }
+    if (soundToggle) {
+      soundToggle.addEventListener('click', () => setTimeout(syncStudioUI, 20));
+    }
+
+    if (studioAuditionBtn) {
+      studioAuditionBtn.addEventListener('click', () => {
+        if (!soundOn) setSoundState(true, false);
+        audioUnlocked = true;
+        document.documentElement.setAttribute('data-audio-armed', 'armed');
+        ensureAudioCtx();
+        const notes = soundProfile === 'zen'
+          ? [261.63, 329.63, 392.0, 493.88, 587.33]
+          : [220.0, 277.18, 329.63, 440.0, 493.88];
+        notes.forEach((n, idx) => {
+          setTimeout(() => {
+            const pan = ((idx / 4) - 0.5) * 1.1;
+            if (idx % 2 === 0) playKarplusPluck(n, 0.16, pan, 0.55);
+            else playTone(n, 0.95, 'sine', 0.12, pan, 0.5);
+          }, idx * 72);
+        });
+        syncStudioUI();
+      });
+    }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextProf = btn.getAttribute('data-sound-profile') || 'coastal';
+        soundProfile = nextProf;
+        try { sessionStorage.setItem('akm_sound_profile', soundProfile); } catch (e) {}
+        if (!soundOn) setSoundState(true, false);
+        audioUnlocked = true;
+        document.documentElement.setAttribute('data-audio-armed', 'armed');
+        ensureAudioCtx();
+        updateShoreAmbience(lastShoreSpeed, document.documentElement.getAttribute('data-theme') === 'day');
+        if (soundProfile === 'zen') {
+          playTone(329.63, 0.9, 'sine', 0.13, -0.2, 0.52);
+          setTimeout(() => playKarplusPluck(493.88, 0.13, 0.2, 0.55), 80);
+        } else if (soundProfile === 'coastal') {
+          playKarplusPluck(220.0, 0.14, -0.15, 0.5);
+          setTimeout(() => playTone(329.63, 0.85, 'sine', 0.11, 0.18, 0.48), 80);
+        } else {
+          playStudioClick(620, 0, true);
+        }
+        syncStudioUI();
+      });
+    });
+
+    // Dkton-inspired draggable clip-path faders with 10% mechanical detent ticks
+    faders.forEach((fader) => {
+      const kind = fader.getAttribute('data-fader');
+      const fill = fader.querySelector('.dk-fader__fill');
+      const valEl = fader.querySelector('.dk-fader__val');
+      let dragging = false;
+      let lastDetent = kind === 'ambience' ? 7 : 8;
+
+      function updateFromClientX(clientX) {
+        const r = fader.getBoundingClientRect();
+        const pct = Math.min(1, Math.max(0, (clientX - r.left) / Math.max(1, r.width)));
+        const pctInt = Math.round(pct * 100);
+        if (fill) fill.style.width = `${pctInt}%`;
+        if (valEl) valEl.textContent = `${pctInt}%`;
+        fader.setAttribute('aria-valuenow', String(pctInt));
+
+        const detent = Math.floor(pctInt / 10);
+        if (detent !== lastDetent) {
+          lastDetent = detent;
+          playHoverTick(0, 560 + detent * 36);
+        }
+
+        if (kind === 'ambience') {
+          ambienceLevel = pct;
+          if (ambienceBus && audioCtx) ambienceBus.gain.setTargetAtTime(pct, audioCtx.currentTime, 0.05);
+        } else {
+          foleyLevel = pct;
+          if (foleyBus && audioCtx) foleyBus.gain.setTargetAtTime(pct, audioCtx.currentTime, 0.05);
+        }
+      }
+
+      fader.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        if (fader.setPointerCapture) fader.setPointerCapture(e.pointerId);
+        updateFromClientX(e.clientX);
+      });
+      fader.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        updateFromClientX(e.clientX);
+      });
+      const stopDrag = () => { dragging = false; };
+      fader.addEventListener('pointerup', stopDrag);
+      fader.addEventListener('pointercancel', stopDrag);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!studioOpen) return;
+      if (!e.target.closest('#soundStudioPopover, #soundToggle, #openStudioTerraceBtn')) {
+        setStudioOpen(false);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && studioOpen) setStudioOpen(false);
+    });
+
+    // Live 28-Bar Real-Time FFT Spectrum Visualizer Canvas (renders ONLY while Studio popover is open)
+    if (specCanvas) {
+      const sCtx = specCanvas.getContext('2d');
+      const freqBins = new Uint8Array(32);
+      (function drawStudioSpectrum(ts = 0) {
+        requestAnimationFrame(drawStudioSpectrum);
+        if (!studioOpen || document.hidden) return;
+        const w = specCanvas.width;
+        const h = specCanvas.height;
+        sCtx.clearRect(0, 0, w, h);
+
+        let hasLiveData = false;
+        if (soundOn && analyserNode && audioCtx && audioCtx.state === 'running') {
+          analyserNode.getByteFrequencyData(freqBins);
+          hasLiveData = true;
+        }
+
+        const bars = 26;
+        const gap = 3;
+        const barW = (w - gap * (bars + 1)) / bars;
+        for (let i = 0; i < bars; i++) {
+          let norm = 0.08;
+          if (hasLiveData) {
+            const binVal = freqBins[Math.min(freqBins.length - 1, i + 1)] / 255;
+            const idleWave = (0.12 + Math.abs(Math.sin(ts * 0.004 + i * 0.38)) * 0.14) * (soundProfile === 'foley' ? 0.25 : 1);
+            norm = Math.min(0.95, Math.max(idleWave, binVal * 1.2 + foleyEnergy * 0.35 * Math.sin(i * 0.5 + ts * 0.01)));
+          } else if (soundOn) {
+            norm = 0.12 + Math.abs(Math.sin(ts * 0.0035 + i * 0.42)) * 0.22;
+          }
+          const bh = Math.max(3, norm * (h - 10));
+          const x = gap + i * (barW + gap);
+          const y = h - bh - 4;
+          sCtx.fillStyle = i > 16 ? 'rgba(88, 123, 255, 0.85)' : 'rgba(255, 201, 138, 0.88)';
+          sCtx.fillRect(x, y, barW, bh);
+        }
+      })();
+    }
+
+    // Premotio-inspired pointer-tracked golden glass specular sheen on desktop cards
+    if (!isTouch) {
+      const sheenCards = Array.from(document.querySelectorAll('.beat .card, .expertise__panel'));
+      sheenCards.forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--card-mx', `${(e.clientX - r.left).toFixed(0)}px`);
+          card.style.setProperty('--card-my', `${(e.clientY - r.top).toFixed(0)}px`);
+          card.style.setProperty('--card-glow', '1');
+        }, { passive: true });
+        card.addEventListener('mouseleave', () => {
+          card.style.setProperty('--card-glow', '0');
+        }, { passive: true });
+      });
+    }
+
+    // Ethiack / Carlos Sainz monospace telemetry decode reveal on section kickers (fast 300ms settle)
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const glyphs = '01//:#*+=-';
+      const kickers = Array.from(document.querySelectorAll('.chapter .kicker, .expertise .kicker, .contact-terrace .kicker'));
+      const kObs = new IntersectionObserver((entries) => {
+        entries.forEach((ent) => {
+          if (!ent.isIntersecting) return;
+          const el = ent.target;
+          kObs.unobserve(el);
+          const finalTxt = el.dataset.origKicker || el.textContent;
+          el.dataset.origKicker = finalTxt;
+          let step = 0;
+          const totalSteps = 8;
+          const timer = setInterval(() => {
+            step++;
+            if (step >= totalSteps) {
+              el.textContent = finalTxt;
+              clearInterval(timer);
+              return;
+            }
+            const lockCount = Math.floor((step / totalSteps) * finalTxt.length);
+            let out = finalTxt.slice(0, lockCount);
+            for (let i = lockCount; i < finalTxt.length; i++) {
+              const ch = finalTxt[i];
+              out += ch === ' ' ? ' ' : glyphs[(i + step) % glyphs.length];
+            }
+            el.textContent = out;
+          }, 34);
+        });
+      }, { threshold: 0.35 });
+      kickers.forEach((k) => kObs.observe(k));
+    }
   })();
 });
 

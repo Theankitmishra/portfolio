@@ -569,9 +569,10 @@
         <button type="button" id="replayIntroBtn" class="pill">Replay Stage</button>
       </div>
       <div class="studio-mixer-strip" aria-label="Terrace spatial audio controls">
-        <button type="button" class="studio-stem-btn studio-stem-btn--strum" id="strumTerraceBtn" data-cursor="PLAY">♪ Strum A-Add9 Chord</button>
+        <button type="button" class="studio-stem-btn studio-stem-btn--strum" id="strumTerraceBtn" data-cursor="PLAY">♪ Strum Concert Harp</button>
         <button type="button" class="studio-stem-btn" id="stemSurfBtn" aria-pressed="false" data-cursor="STEM">Surf: Motion</button>
         <button type="button" class="studio-stem-btn" id="stemPadBtn" aria-pressed="false" data-cursor="STEM">Pad: Motion</button>
+        <button type="button" class="studio-stem-btn" id="openStudioTerraceBtn" data-cursor="STUDIO">🎛️ Sound Studio</button>
       </div>
       <div class="instrument-hint">♪ Move cursor or swipe across the terrace strings to play stereo hall notes</div>
     </section>
@@ -606,6 +607,49 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <!-- Non-blocking first-gesture spatial audio arming badge (vanishes automatically on first tap/click) -->
+  <button type="button" class="audio-arm-pill" id="audioArmPill" aria-label="Activate spatial audio">
+    <span class="audio-arm-dot"></span>
+    <span>♪ Tap anywhere for spatial sound</span>
+  </button>
+
+  <!-- ================================================================
+       TONMEISTER SPATIAL SOUND STUDIO POPOVER (FFT + PROFILES + FADERS)
+       ================================================================ -->
+  <aside class="sound-studio" id="soundStudioPopover" aria-label="Spatial Sound Studio" aria-hidden="true">
+    <div class="sound-studio__head">
+      <div>
+        <div class="sound-studio__eyebrow">TONMEISTER ENGINE // WEB AUDIO</div>
+        <div class="sound-studio__title" id="studioStateTitle">Spatial Audio · Active</div>
+      </div>
+      <button type="button" class="sound-studio__mute-btn" id="studioMuteBtn">Mute</button>
+    </div>
+
+    <div class="sound-studio__viz-wrap">
+      <canvas class="sound-studio__canvas" id="studioSpectrumCanvas" width="276" height="54" aria-hidden="true"></canvas>
+      <button type="button" class="sound-studio__audition" id="studioAuditionBtn" title="Audition chord">♪ Chord</button>
+    </div>
+
+    <div class="sound-studio__modes" role="radiogroup" aria-label="Soundscape profile">
+      <button type="button" class="studio-mode-pill is-active" data-sound-profile="coastal" role="radio" aria-checked="true">🌊 Coastal</button>
+      <button type="button" class="studio-mode-pill" data-sound-profile="zen" role="radio" aria-checked="false">🎹 Zen Piano</button>
+      <button type="button" class="studio-mode-pill" data-sound-profile="foley" role="radio" aria-checked="false">🎛️ Foley</button>
+    </div>
+
+    <div class="sound-studio__faders">
+      <div class="dk-fader" data-fader="ambience" role="slider" aria-label="Ambience volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78" tabindex="0">
+        <div class="dk-fader__fill" id="faderAmbFill" style="width: 78%;"></div>
+        <span class="dk-fader__label">Ambience &amp; Surf</span>
+        <span class="dk-fader__val" id="faderAmbVal">78%</span>
+      </div>
+      <div class="dk-fader" data-fader="foley" role="slider" aria-label="Foley and harp volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85" tabindex="0">
+        <div class="dk-fader__fill" id="faderFolFill" style="width: 85%;"></div>
+        <span class="dk-fader__label">Harp &amp; Tactile Foley</span>
+        <span class="dk-fader__val" id="faderFolVal">85%</span>
+      </div>
+    </div>
+  </aside>
 
   <!-- ================================================================
        ENGINEER COMMAND PALETTE (⌘K / Ctrl+K)
