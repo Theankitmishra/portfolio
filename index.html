@@ -8,9 +8,34 @@
   <meta name="description" content="M.Tech CS @ DTU (GATE TA) building Self-Correcting Multi-Agent AI, AegisUndo Zero-Trust Agent Security, AWS Cloud Log Analytics, Drift-Triggered MLOps, and 4-bit LLM Mutation Testing." />
 
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Ankit Kumar Mishra — Spatial 3D Portfolio" />
+  <meta property="og:url" content="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app/" />
+  <meta property="og:title" content="Ankit Kumar Mishra — AI Systems, Zero-Trust &amp; MLOps Engineer" />
   <meta property="og:description" content="5 Production Systems · Springer SQJ LLM Research (98.9% Defects4J) · M.Tech CS @ DTU." />
-  <meta property="og:image" content="assets/og-preview.png" />
+  <meta property="og:image" content="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app/assets/og-preview.png" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ankit Kumar Mishra — AI Systems, Zero-Trust &amp; MLOps Engineer" />
+  <meta name="twitter:description" content="5 Production Systems · Springer SQJ LLM Research (98.9% Defects4J) · M.Tech CS @ DTU." />
+  <meta name="twitter:image" content="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app/assets/og-preview.png" />
+
+  <link rel="canonical" href="https://portfolio-virid-nu-3wnb5oe7nu.vercel.app/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='30' height='30' x='1' y='1' rx='7' fill='%230b0e14' stroke='%23ffc98a' stroke-width='1.8'/%3E%3Cpath d='M9 7H6v18h3M23 7h3v18h-3M13 10.5v11M16 10.5v11M19 10.5v11' stroke='%23f1f0ec' stroke-width='2' fill='none'/%3E%3C/svg%3E" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Ankit Kumar Mishra",
+    "jobTitle": "AI & ML Systems Engineer",
+    "affiliation": { "@type": "CollegeOrUniversity", "name": "Delhi Technological University" },
+    "url": "https://portfolio-virid-nu-3wnb5oe7nu.vercel.app/",
+    "email": "mailto:theankitmishraa@gmail.com",
+    "sameAs": [
+      "https://github.com/Theankitmishra",
+      "https://linkedin.com/in/theankitmishraa"
+    ]
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -93,6 +118,10 @@
     </nav>
 
     <div class="nav__right">
+      <button type="button" class="nav_cmdk" id="cmdkNavBtn" aria-label="Open Command Palette (Cmd+K)" data-cursor="CMD">
+        <span>⌘K</span>
+        <span class="nav_sound_tooltip">COMMANDS · ⌘K</span>
+      </button>
       <button type="button" class="nav_theme" id="navThemeToggle" aria-label="Theme is Night — click to switch to Day" data-theme-mode="night" data-cursor="THEME">
         <svg class="nav_theme__icon nav_theme__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
@@ -137,6 +166,7 @@
     <a href="#experience">04 / Experience &amp; DTU</a>
     <a href="#work">05 / Case Studies</a>
     <a href="#contact">06 / Contact</a>
+    <a href="assets/Ankit_Kumar_Mishra_Resume.pdf" target="_blank" rel="noopener noreferrer">07 / Resume PDF ↗</a>
   </div>
 
   <main>
@@ -167,6 +197,7 @@
       <div class="hero__foot">
         <div class="hero__areas">
           <button type="button" id="heroAgentTrigger" data-cursor="ASK">Launch AI Sandbox ↗</button>
+          <a href="assets/Ankit_Kumar_Mishra_Resume.pdf" target="_blank" rel="noopener noreferrer" data-cursor="PDF">Download Resume (PDF) ↗</a>
           <a href="#work">Zero-Trust MCP Security</a>
           <a href="#work">AWS Terraform &amp; MLOps</a>
           <a href="#experience">4-Bit LLM Mutation Testing</a>
@@ -524,6 +555,7 @@
       </a>
 
       <div class="contact__pills">
+        <a href="assets/Ankit_Kumar_Mishra_Resume.pdf" target="_blank" rel="noopener noreferrer" class="pill pill--solid" data-cursor="PDF">Resume PDF ↗</a>
         <button type="button" class="pill copy-btn" data-copy="theankitmishraa@gmail.com" data-cursor="COPY">
           <span>Copy email</span>
         </button>
@@ -545,6 +577,7 @@
     <span>© 2026 Ankit Kumar Mishra · M.Tech CS @ DTU · New Delhi, India</span>
     <span class="mono" id="footerTime">NEW DELHI · IST</span>
     <button type="button" class="pill-btn-nav" id="heroReplayBtn" style="padding:0.3rem 0.7rem; font-size:0.68rem;" data-cursor="PLAY">नमस्ते · Replay ↺</button>
+    <button type="button" class="pill-btn-nav" id="footerCmdkBtn" style="padding:0.3rem 0.7rem; font-size:0.68rem;" data-cursor="CMD">Commands ⌘K</button>
     <button type="button" class="pill-btn-nav" id="themeToggle" style="padding:0.3rem 0.7rem; font-size:0.68rem;">Mode: Night</button>
     <a href="#home" class="footer__top" id="footerReplayBtn">BACK TO TOP ↑</a>
   </footer>
@@ -568,6 +601,28 @@
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <!-- ================================================================
+       ENGINEER COMMAND PALETTE (⌘K / Ctrl+K)
+       ================================================================ -->
+  <div class="cmdk-backdrop" id="cmdkBackdrop" role="dialog" aria-modal="true" aria-labelledby="cmdkTitle" aria-hidden="true" data-lenis-prevent>
+    <div class="cmdk-modal">
+      <div class="cmdk-header">
+        <svg class="cmdk-search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input type="text" id="cmdkInput" class="cmdk-input" aria-label="Quick commands" placeholder="Jump to project, download Resume PDF, open AI Sandbox..." autocomplete="off" />
+        <button type="button" class="cmdk-esc-btn" id="cmdkCloseBtn" aria-label="Close Command Palette">ESC</button>
+      </div>
+      <div class="cmdk-title-sr" id="cmdkTitle">Quick Actions &amp; Navigation</div>
+      <div class="cmdk-list" id="cmdkList" role="listbox"></div>
+      <div class="cmdk-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span>
+        <span><kbd>↵</kbd> Run</span>
+        <span><kbd>⌘K</kbd> / <kbd>ESC</kbd> Close</span>
+      </div>
+    </div>
+  </div>
 
 
   <div class="agent-modal-backdrop" id="agentModalBackdrop" aria-hidden="true" data-lenis-prevent style="display: none;">

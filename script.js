@@ -526,9 +526,15 @@ document.addEventListener('DOMContentLoaded', () => {
       exclGrp.visible = false;
 
       let dragonTargetYaw = 0;
+      let dragonCelebrateLeft = 0;
+      const dragonHitMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.92, 10, 8),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      dragonHitMesh.position.y = 0.25;
       dragonRoot.scale.setScalar(1.18);
       groundHalo.position.y = -0.86;
-      walker.add(dragonRoot, groundHalo, exclGrp);
+      walker.add(dragonRoot, groundHalo, exclGrp, dragonHitMesh);
       walker.position.set(0, -0.70, 2);
       scene.add(walker);
 
@@ -597,21 +603,82 @@ document.addEventListener('DOMContentLoaded', () => {
           side: ex.side,
           baseX,
           grp: wallGrp,
+          artMesh,
           backMat,
           artMat,
           trimMat,
           z: ex.z,
-          halfWindow: 9.5
+          halfWindow: 9.5,
+          hovered: false
         });
       });
 
+      // 3D Stage Raycaster: clickable/hoverable 3D Project Posters + Cute 3D Dragon Easter Egg
+      const raycaster = new THREE.Raycaster();
+      const rayNdc = new THREE.Vector2();
+      const exhibitCaseMap = ['multiagent', 'aegis', 'cloud', 'mlops', 'jobcopilot', 'research'];
+      const trimColorDefault = new THREE.Color(0xffc98a);
+      const trimColorHover = new THREE.Color(0xfff0d4);
+      let hoveredExhibitIdx = -1;
+
+      function pickStageTarget(clientX, clientY) {
+        const vw = window.innerWidth || 1;
+        const vh = window.innerHeight || 1;
+        rayNdc.x = (clientX / vw) * 2 - 1;
+        rayNdc.y = -(clientY / vh) * 2 + 1;
+        raycaster.setFromCamera(rayNdc, camera);
+
+        const posterTargets = [];
+        for (let i = 0; i < artFrames.length; i++) {
+          const f = artFrames[i];
+          if (f.grp.visible && f.artMat.opacity > 0.35) {
+            posterTargets.push(f.artMesh);
+          }
+        }
+        if (posterTargets.length) {
+          const pHits = raycaster.intersectObjects(posterTargets, false);
+          if (pHits.length) {
+            const hitMesh = pHits[0].object;
+            const found = artFrames.find((f) => f.artMesh === hitMesh);
+            if (found) return { kind: 'poster', idx: found.idx, caseId: exhibitCaseMap[found.idx] || 'multiagent' };
+          }
+        }
+
+        const dHits = raycaster.intersectObject(dragonHitMesh, false);
+        if (dHits.length) {
+          return { kind: 'dragon' };
+        }
+        return null;
+      }
+
+      window.__akmStageInteract = {
+        hover(clientX, clientY) {
+          const hit = pickStageTarget(clientX, clientY);
+          hoveredExhibitIdx = hit && hit.kind === 'poster' ? hit.idx : -1;
+          return hit;
+        },
+        clearHover() {
+          hoveredExhibitIdx = -1;
+        },
+        click(clientX, clientY) {
+          const hit = pickStageTarget(clientX, clientY);
+          if (!hit) return null;
+          if (hit.kind === 'dragon') {
+            dragonCelebrateLeft = 0.68;
+          }
+          return hit;
+        }
+      };
+
       let lastMeasuredScrollH = 0;
       let lastMeasuredW = 0;
+      let lastMeasuredH = 0;
       function syncArtWallCoords() {
         const syNow = window.scrollY || window.pageYOffset || 0;
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         lastMeasuredScrollH = document.documentElement.scrollHeight;
         lastMeasuredW = window.innerWidth || 1440;
+        lastMeasuredH = window.innerHeight || 900;
         const isMobileView = lastMeasuredW <= 760 && (window.innerHeight || 900) > lastMeasuredW;
         artFrames.forEach((f) => {
           const beatEl = document.querySelector(`.beat[data-exhibit="${f.idx}"]`);
@@ -765,9 +832,28 @@ document.addEventListener('DOMContentLoaded', () => {
       let strideAmp = 0;
       let curLookY = 3.55;
       let lastFrameTs = performance.now();
+      let modalCoveredSince = 0;
       (function animate3D() {
         requestAnimationFrame(animate3D);
         const nowTs = performance.now();
+        if (document.hidden) {
+          lastFrameTs = nowTs;
+          return;
+        }
+        const fullscreenModalOpen = Boolean(
+          document.getElementById('caseOverlay')?.classList.contains('is-open') ||
+          document.getElementById('agentModalBackdrop')?.classList.contains('active') ||
+          document.getElementById('cloudGalleryBackdrop')?.classList.contains('active')
+        );
+        if (fullscreenModalOpen) {
+          if (!modalCoveredSince) modalCoveredSince = nowTs;
+          if (nowTs - modalCoveredSince > 450) {
+            lastFrameTs = nowTs;
+            return;
+          }
+        } else {
+          modalCoveredSince = 0;
+        }
         const dt = Math.min(0.1, Math.max(0.008, (nowTs - lastFrameTs) / 1000));
         lastFrameTs = nowTs;
         const camLerp = 1 - Math.exp(-14 * dt);
@@ -819,14 +905,25 @@ document.addEventListener('DOMContentLoaded', () => {
           dragonTargetYaw = 0; // On hero top or contact terrace -> greet user facing screen
         }
 
-        let yawDiff = dragonTargetYaw - dragonRoot.rotation.y;
+        let celebSpin = 0;
+        let celebJump = 0;
+        if (dragonCelebrateLeft > 0) {
+          dragonCelebrateLeft = Math.max(0, dragonCelebrateLeft - dt);
+          const cProg = 1 - dragonCelebrateLeft / 0.68;
+          celebJump = Math.sin(cProg * Math.PI) * 0.68;
+          celebSpin = cProg * Math.PI * 2;
+        }
+
+        let yawDiff = dragonTargetYaw - (dragonRoot.rotation.y - celebSpin);
         while (yawDiff > Math.PI) yawDiff -= Math.PI * 2;
         while (yawDiff < -Math.PI) yawDiff += Math.PI * 2;
-        dragonRoot.rotation.y += yawDiff * Math.min(1, dt * 11);
+        const baseYaw = (dragonRoot.rotation.y - celebSpin) + yawDiff * Math.min(1, dt * 11);
+        dragonRoot.rotation.y = celebSpin > 0 ? (dragonTargetYaw + celebSpin) : baseYaw;
 
         // Animate flapping wings, wagging tail, blinking eyes, trotting legs & gentle hop
-        const flapFreq = timeTick * (5.2 + strideAmp * 9.5);
-        const flapAngle = Math.sin(flapFreq) * (0.28 + strideAmp * 0.45);
+        const celebBoost = dragonCelebrateLeft > 0 ? 1.0 : 0;
+        const flapFreq = timeTick * (5.2 + (strideAmp + celebBoost) * 9.5);
+        const flapAngle = Math.sin(flapFreq) * (0.28 + (strideAmp + celebBoost * 0.6) * 0.45);
         wingLGrp.rotation.z = flapAngle;
         wingRGrp.rotation.z = -flapAngle;
 
@@ -848,14 +945,18 @@ document.addEventListener('DOMContentLoaded', () => {
         headGrp.rotation.y = pointerX * 0.24;
         headGrp.rotation.x = -pointerY * 0.16 + Math.sin(timeTick * 3.2) * 0.06;
 
-        const hopY = Math.abs(Math.sin(walkPhase * 1.8)) * strideAmp * 0.18 + Math.sin(timeTick * 3.2) * 0.06 + (atContact ? 0.14 : 0);
+        const hopY = Math.abs(Math.sin(walkPhase * 1.8)) * strideAmp * 0.18 + Math.sin(timeTick * 3.2) * 0.06 + (atContact ? 0.14 : 0) + celebJump;
         dragonRoot.position.y = hopY;
-        exclGrp.visible = atContact;
+        exclGrp.visible = atContact || dragonCelebrateLeft > 0;
         exclGrp.position.y = Math.sin(timeTick * 6) * 0.06;
         groundHalo.scale.setScalar(1.0 - hopY * 0.35);
         dragonRoot.rotation.z = -pointerX * 0.08;
 
-        if (document.documentElement.scrollHeight !== lastMeasuredScrollH || (window.innerWidth || 1440) !== lastMeasuredW) {
+        if (
+          document.documentElement.scrollHeight !== lastMeasuredScrollH ||
+          (window.innerWidth || 1440) !== lastMeasuredW ||
+          (window.innerHeight || 900) !== lastMeasuredH
+        ) {
           syncArtWallCoords();
         }
 
@@ -877,17 +978,20 @@ document.addEventListener('DOMContentLoaded', () => {
           const vis = raw > 0.02 ? Math.pow(raw, 0.7) : 0;
           const isVisibleNow = vis > 0.01;
           if (isVisibleNow || f.grp.visible) {
+            const isHovered = hoveredExhibitIdx === f.idx;
             f.grp.visible = isVisibleNow;
             f.artMat.opacity = vis;
             f.backMat.opacity = vis * 0.94;
-            f.trimMat.opacity = vis * 0.88;
-            const targetScale = (0.90 + vis * 0.10) * mobileBannerScale;
+            f.trimMat.opacity = vis * (isHovered ? 1.0 : 0.88);
+            f.trimMat.color.copy(isHovered ? trimColorHover : trimColorDefault);
+            const hoverBoost = isHovered ? 1.028 : 1.0;
+            const targetScale = (0.90 + vis * 0.10) * mobileBannerScale * hoverBoost;
             const bannerPosY = isPortrait ? (targetWorldCenterY - 5.45 * targetScale) : -1.6;
             f.grp.scale.set(targetScale, targetScale, 1);
             // Smoothly glides from Left or Right edge right into center (x = 0)
             f.grp.position.x = f.side * (1 - vis) * slideSpread;
             f.grp.position.y = bannerPosY;
-            f.grp.rotation.y = -f.side * (1 - vis) * 0.32;
+            f.grp.rotation.y = -f.side * (1 - vis) * 0.32 + (isHovered ? pointerX * 0.08 : 0);
           }
           if (vis > bestVis) {
             bestVis = vis;
@@ -940,6 +1044,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const navThemeTooltip = document.getElementById('navThemeTooltip');
   const metaThemeColor = document.getElementById('metaThemeColor');
   let themeMode = 'night'; // 'night' (default) | 'day' | 'auto'
+  try {
+    const savedSessionTheme = sessionStorage.getItem('akm_session_theme');
+    if (savedSessionTheme === 'night' || savedSessionTheme === 'day' || savedSessionTheme === 'auto') {
+      themeMode = savedSessionTheme;
+    }
+  } catch (e) {}
 
   function applyTheme(nextTheme) {
     const resolved = nextTheme === 'day' ? 'day' : 'night';
@@ -948,7 +1058,7 @@ document.addEventListener('DOMContentLoaded', () => {
       metaThemeColor.setAttribute('content', resolved === 'day' ? '#eae9e4' : '#08090b');
     }
   }
-  applyTheme('night');
+  applyTheme(themeMode === 'day' ? 'day' : 'night');
 
   const zoneNames = [
     { id: 'home', label: 'Plaza' },
@@ -989,7 +1099,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function syncScrollTelemetry(forceRecache = false) {
-    if (forceRecache === true || !cachedZoneOffsets.length) cacheZoneLayout();
+    const liveMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (forceRecache === true || !cachedZoneOffsets.length || Math.abs(liveMax - cachedMaxScroll) > 2) {
+      cacheZoneLayout();
+    }
     const sy = window.scrollY || window.pageYOffset || 0;
     const p = Math.min(1, Math.max(0, sy / cachedMaxScroll));
     document.documentElement.style.setProperty('--progress', p.toFixed(4));
@@ -1055,6 +1168,7 @@ document.addEventListener('DOMContentLoaded', () => {
       themeMode = 'night';
       applyTheme('night');
     }
+    try { sessionStorage.setItem('akm_session_theme', themeMode); } catch (e) {}
     syncThemeControls();
   }
 
@@ -1482,7 +1596,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const cOpen = caseOverlay && caseOverlay.classList.contains('is-open');
     const aOpen = agentModalBackdrop && agentModalBackdrop.classList.contains('active');
     const gOpen = cloudGalleryBackdrop && cloudGalleryBackdrop.classList.contains('active');
-    if (!cOpen && !aOpen && !gOpen) {
+    const kOpen = document.getElementById('cmdkBackdrop')?.classList.contains('is-open');
+    if (!cOpen && !aOpen && !gOpen && !kOpen) {
       document.body.style.overflow = '';
       if (lenis) lenis.start();
     }
@@ -1540,13 +1655,25 @@ document.addEventListener('DOMContentLoaded', () => {
       cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
 
       const labeled = e.target.closest('[data-cursor]');
-      const interactive = e.target.closest('a, button');
+      const interactive = e.target.closest('a, button, input');
+      const overModalOrCard = e.target.closest('.case-overlay.is-open, .agent-modal-backdrop.active, .cloud-gallery-backdrop.active, .cmdk-backdrop.is-open, .nav-mobile-drawer.open, .beat .card, .hero__foot, .hero__cred, .expertise__panel');
       if (labeled) {
+        if (window.__akmStageInteract) window.__akmStageInteract.clearHover();
         cursor.setAttribute('data-state', 'label');
         if (cursorLabel) cursorLabel.textContent = labeled.getAttribute('data-cursor') || 'OPEN';
       } else if (interactive) {
+        if (window.__akmStageInteract) window.__akmStageInteract.clearHover();
         cursor.setAttribute('data-state', 'link');
+      } else if (!overModalOrCard && window.__akmStageInteract) {
+        const stageHit = window.__akmStageInteract.hover(e.clientX, e.clientY);
+        if (stageHit) {
+          cursor.setAttribute('data-state', 'label');
+          if (cursorLabel) cursorLabel.textContent = stageHit.kind === 'dragon' ? 'PET ✨' : 'OPEN';
+        } else {
+          cursor.setAttribute('data-state', 'default');
+        }
       } else {
+        if (window.__akmStageInteract) window.__akmStageInteract.clearHover();
         cursor.setAttribute('data-state', 'default');
       }
     }, { passive: true });
@@ -1600,6 +1727,13 @@ document.addEventListener('DOMContentLoaded', () => {
   try { localStorage.removeItem('akm_sound_state'); } catch (e) {}
   let userManuallyMuted = false;
   let soundOn = true;
+  try {
+    const savedSessionSound = sessionStorage.getItem('akm_session_sound');
+    if (savedSessionSound === 'off') {
+      soundOn = false;
+      userManuallyMuted = true;
+    }
+  } catch (e) {}
   let audioUnlocked = false;
   let lastShoreSpeed = 0;
   let lastShoreIsDay = false;
@@ -1988,6 +2122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     soundToggle.addEventListener('click', () => {
       const next = !soundOn;
       userManuallyMuted = !next;
+      try { sessionStorage.setItem('akm_session_sound', next ? 'on' : 'off'); } catch (e) {}
       const r = soundToggle.getBoundingClientRect();
       spawnRippleAndNote(r.left + r.width / 2, r.top + r.height / 2, next);
       setSoundState(next, true);
@@ -3470,5 +3605,240 @@ Guidelines:
       });
     });
   }
+
+  // =========================================================================
+  // 9. 3D STAGE CLICK HANDLER (POSTERS -> CASE STUDY, DRAGON -> EASTER EGG)
+  // =========================================================================
+  document.addEventListener('click', (e) => {
+    if (!window.__akmStageInteract) return;
+    const blocked = e.target.closest(
+      'a, button, input, textarea, select, label, .case-overlay.is-open, .agent-modal-backdrop.active, .cloud-gallery-backdrop.active, .cmdk-backdrop.is-open, .nav-mobile-drawer.open, .beat .card, .hero__foot, .hero__cred, .expertise__panel, .nav, .footer'
+    );
+    if (blocked) return;
+    const hit = window.__akmStageInteract.click(e.clientX, e.clientY);
+    if (!hit) return;
+    if (hit.kind === 'poster' && hit.caseId) {
+      if (soundOn) playWipeWhoosh();
+      openCaseOverlay(hit.caseId);
+    } else if (hit.kind === 'dragon') {
+      spawnRippleAndNote(e.clientX, e.clientY, true);
+      if (soundOn) {
+        playTone(523.25, 0.35, 'triangle', 0.2);
+        setTimeout(() => playTone(659.25, 0.38, 'triangle', 0.18), 85);
+        setTimeout(() => playTone(783.99, 0.5, 'sine', 0.16), 170);
+      }
+      showToast('🐉 Guarding 208m of AI & Cloud Systems — press ⌘K for quick commands!');
+    }
+  });
+
+  // =========================================================================
+  // 10. ENGINEER COMMAND PALETTE (⌘K / Ctrl+K)
+  // =========================================================================
+  (function initCommandPalette() {
+    const backdrop = document.getElementById('cmdkBackdrop');
+    const input = document.getElementById('cmdkInput');
+    const listEl = document.getElementById('cmdkList');
+    const closeBtn = document.getElementById('cmdkCloseBtn');
+    const navTrigger = document.getElementById('cmdkNavBtn');
+    const footerTrigger = document.getElementById('footerCmdkBtn');
+    if (!backdrop || !input || !listEl) return;
+
+    const commands = [
+      {
+        tag: 'PDF',
+        label: 'Download / View Resume (100/100 ATS PDF)',
+        hint: '↗ Open PDF',
+        kw: 'resume cv pdf download hire latex ats',
+        run: () => window.open('assets/Ankit_Kumar_Mishra_Resume.pdf', '_blank', 'noopener,noreferrer')
+      },
+      {
+        tag: 'LIVE',
+        label: 'Launch AI Assistant Sandbox',
+        hint: '⚡ Interactive',
+        kw: 'ai agent assistant ask chat langgraph sandbox',
+        run: () => document.getElementById('openAgentModalBtn')?.click()
+      },
+      {
+        tag: 'SIM',
+        label: 'Launch AWS Cloud Traffic Simulator',
+        hint: '⚡ Telemetry',
+        kw: 'aws cloud simulator logs anomaly isolation forest',
+        run: () => {
+          document.getElementById('openCloudGalleryBtn')?.click();
+          setTimeout(() => document.querySelector('.cloud-tab[data-tab="tab-simulator"]')?.click(), 90);
+        }
+      },
+      {
+        tag: 'CASE 01',
+        label: 'Self-Correcting Multi-Agent AI System',
+        hint: 'Read Case',
+        kw: 'multi agent langgraph dspy fastapi project 1',
+        run: () => openCaseOverlay('multiagent')
+      },
+      {
+        tag: 'CASE 02',
+        label: 'AegisUndo — AI Agent Security Firewall',
+        hint: 'Read Case',
+        kw: 'aegis undo security mcp firewall zero trust lora dpo',
+        run: () => openCaseOverlay('aegis')
+      },
+      {
+        tag: 'CASE 03',
+        label: 'Cloud Log Analytics & Anomaly Detection',
+        hint: 'Read Case',
+        kw: 'aws cloud terraform lambda rds docker trivy',
+        run: () => openCaseOverlay('cloud')
+      },
+      {
+        tag: 'CASE 04',
+        label: 'Revenue Risk & Drift MLOps Engine',
+        hint: 'Read Case',
+        kw: 'mlops churn xgboost pytorch drift psi ks sql',
+        run: () => openCaseOverlay('mlops')
+      },
+      {
+        tag: 'CASE 05',
+        label: 'Job Command Center — AI Job Copilot',
+        hint: 'Read Case',
+        kw: 'job copilot command center vercel search',
+        run: () => openCaseOverlay('jobcopilot')
+      },
+      {
+        tag: 'RESEARCH',
+        label: 'Offline 4-Bit LLM Mutation Testing (Springer SQJ)',
+        hint: 'Read Paper',
+        kw: 'research springer dtu deepseek qwen defects4j mutation',
+        run: () => openCaseOverlay('research')
+      },
+      {
+        tag: 'CONTACT',
+        label: 'Copy Email (theankitmishraa@gmail.com)',
+        hint: '⌘C Copy',
+        kw: 'email contact hire mail copy',
+        run: () => {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText('theankitmishraa@gmail.com').then(() => showToast('Copied: theankitmishraa@gmail.com'));
+          }
+        }
+      },
+      {
+        tag: 'THEME',
+        label: 'Cycle Theme (Night / Day / Auto Stage)',
+        hint: 'Switch',
+        kw: 'theme dark light day night mode',
+        run: () => cycleThemeMode()
+      },
+      {
+        tag: 'AUDIO',
+        label: 'Toggle Spatial Seashore Sound',
+        hint: 'On / Off',
+        kw: 'sound audio mute music seashore',
+        run: () => soundToggle?.click()
+      }
+    ];
+
+    let filtered = commands.slice();
+    let activeIdx = 0;
+
+    function renderList() {
+      const q = (input.value || '').trim().toLowerCase();
+      filtered = q
+        ? commands.filter((c) => c.label.toLowerCase().includes(q) || c.tag.toLowerCase().includes(q) || c.kw.includes(q))
+        : commands.slice();
+      if (activeIdx >= filtered.length) activeIdx = 0;
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="cmdk-empty">No matching commands found.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered
+        .map((c, idx) => `
+          <button type="button" class="cmdk-item${idx === activeIdx ? ' is-active' : ''}" role="option" aria-selected="${idx === activeIdx}" data-cmd-idx="${idx}">
+            <span class="cmdk-item__left">
+              <span class="cmdk-item__tag">${c.tag}</span>
+              <span class="cmdk-item__label">${c.label}</span>
+            </span>
+            <span class="cmdk-item__hint">${c.hint}</span>
+          </button>
+        `)
+        .join('');
+      const activeEl = listEl.querySelector('.cmdk-item.is-active');
+      if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+    }
+
+    function openPalette() {
+      resetCursorState();
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      if (lenis) lenis.stop();
+      input.value = '';
+      activeIdx = 0;
+      renderList();
+      setTimeout(() => input.focus(), 20);
+    }
+
+    function closePalette() {
+      if (!backdrop.classList.contains('is-open')) return;
+      backdrop.classList.remove('is-open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      input.blur();
+      resumeSmoothScrollIfNoModal();
+    }
+
+    function executeAt(idx) {
+      const item = filtered[idx];
+      if (!item) return;
+      closePalette();
+      item.run();
+    }
+
+    if (navTrigger) navTrigger.addEventListener('click', openPalette);
+    if (footerTrigger) footerTrigger.addEventListener('click', openPalette);
+    if (closeBtn) closeBtn.addEventListener('click', closePalette);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closePalette();
+    });
+    input.addEventListener('input', () => {
+      activeIdx = 0;
+      renderList();
+    });
+    listEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cmd-idx]');
+      if (!btn) return;
+      executeAt(parseInt(btn.getAttribute('data-cmd-idx') || '0', 10));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (backdrop.classList.contains('is-open')) {
+          closePalette();
+        } else {
+          openPalette();
+        }
+        return;
+      }
+      if (!backdrop.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closePalette();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (filtered.length) {
+          activeIdx = (activeIdx + 1) % filtered.length;
+          renderList();
+        }
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (filtered.length) {
+          activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+          renderList();
+        }
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        executeAt(activeIdx);
+      }
+    });
+  })();
 });
 

@@ -434,6 +434,7 @@ h1, h2, h3, h4 {
   padding: 0.48rem 0.9rem;
   font-family: var(--font-mono);
   font-size: 0.72rem;
+  white-space: nowrap;
 }
 .status-dot {
   width: 7px; height: 7px; border-radius: 50%;
@@ -1227,6 +1228,170 @@ h1, h2, h3, h4 {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* Command Palette (⌘K / Ctrl+K) */
+.cmdk-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12200;
+  background: rgba(8, 9, 11, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(3.5rem, 11vh, 7.5rem) 1rem 2rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.cmdk-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cmdk-modal {
+  width: 100%;
+  max-width: 560px;
+  background: #13161c;
+  color: #f1f0ec;
+  border: 1px solid rgba(255, 201, 138, 0.28);
+  border-radius: 16px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.78);
+  overflow: hidden;
+  transform: translateY(10px) scale(0.985);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cmdk-backdrop.is-open .cmdk-modal {
+  transform: translateY(0) scale(1);
+}
+.cmdk-header {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.9rem 1.05rem;
+  border-bottom: 1px solid rgba(241, 240, 236, 0.12);
+}
+.cmdk-search-ico {
+  color: #ffc98a;
+  flex-shrink: 0;
+}
+.cmdk-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f1f0ec;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+}
+.cmdk-input::placeholder {
+  color: #7c8492;
+}
+.cmdk-esc-btn {
+  padding: 0.22rem 0.52rem;
+  border-radius: 6px;
+  border: 1px solid rgba(241, 240, 236, 0.18);
+  background: rgba(241, 240, 236, 0.05);
+  color: #a8adb7;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+}
+.cmdk-esc-btn:hover {
+  border-color: #ffc98a;
+  color: #f1f0ec;
+}
+.cmdk-title-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.cmdk-list {
+  max-height: min(56vh, 360px);
+  overflow-y: auto;
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cmdk-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  text-align: left;
+  color: #d6dbe3;
+  font-size: 0.88rem;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.cmdk-item:hover,
+.cmdk-item.is-active {
+  background: rgba(88, 123, 255, 0.18);
+  color: #ffffff;
+}
+.cmdk-item__left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.cmdk-item__tag {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.16rem 0.46rem;
+  border-radius: 5px;
+  background: rgba(255, 201, 138, 0.12);
+  color: #ffc98a;
+  flex-shrink: 0;
+}
+.cmdk-item__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmdk-item__hint {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: #8a92a1;
+  flex-shrink: 0;
+}
+.cmdk-empty {
+  padding: 1.6rem 1rem;
+  text-align: center;
+  color: #8a92a1;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+.cmdk-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.58rem 1rem;
+  border-top: 1px solid rgba(241, 240, 236, 0.1);
+  background: rgba(8, 9, 11, 0.45);
+  font-family: var(--font-mono);
+  font-size: 0.67rem;
+  color: #8a92a1;
+}
+.cmdk-footer kbd {
+  display: inline-block;
+  padding: 0.1rem 0.34rem;
+  border-radius: 4px;
+  border: 1px solid rgba(241, 240, 236, 0.18);
+  background: rgba(241, 240, 236, 0.06);
+  color: #d6dbe3;
+  font-size: 0.64rem;
+  margin-right: 0.2rem;
+}
+
 /* =========================================================================
    12. DKTON-INSPIRED SPATIAL AUDIO ENGINE UI, HERO PULSE & STRING INSTRUMENT
    ========================================================================= */
@@ -1288,9 +1453,41 @@ html[data-sound-state="off"] .nav_sound line {
 .nav_sound:hover .nav_sound_tooltip,
 .nav_sound:focus-visible .nav_sound_tooltip,
 .nav_theme:hover .nav_sound_tooltip,
-.nav_theme:focus-visible .nav_sound_tooltip {
+.nav_theme:focus-visible .nav_sound_tooltip,
+.nav_cmdk:hover .nav_sound_tooltip,
+.nav_cmdk:focus-visible .nav_sound_tooltip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+.nav_cmdk {
+  position: relative;
+  height: 36px;
+  padding: 0 0.68rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg-soft);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease, border-color 0.25s ease, color 0.25s ease, background-color var(--theme-time);
+  overflow: visible;
+  white-space: nowrap;
+}
+.nav_cmdk:hover {
+  transform: translateY(-1px);
+  border-color: var(--warm);
+  color: var(--fg);
+}
+@media (max-width: 1280px) {
+  .nav_cmdk { display: none; }
 }
 
 .nav_theme {
