@@ -829,8 +829,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let timeTick = 0;
       let walkPhase = 0;
+      let lastStepBucket = 0;
       let strideAmp = 0;
       let curLookY = 3.55;
+      const colDragonBlue = new THREE.Color(0x587bff);
+      const colDragonGold = new THREE.Color(0xffc98a);
+      const colDragonEmBlue = new THREE.Color(0x1d349e);
+      const colDragonEmGold = new THREE.Color(0x8a4e0d);
+      const colWingBlue = new THREE.Color(0x8eaaff);
+      const colWingGold = new THREE.Color(0xffe5bf);
       let lastFrameTs = performance.now();
       let modalCoveredSince = 0;
       (function animate3D() {
@@ -894,9 +901,21 @@ document.addEventListener('DOMContentLoaded', () => {
         strideAmp += (moveMag - strideAmp) * 0.25;
         if (Math.abs(wDelta) > 0.01) {
           walkPhase += Math.max(0.16, Math.abs(wDelta) * 0.55);
+          const stepBucket = Math.floor((walkPhase * 1.8) / Math.PI);
+          if (stepBucket !== lastStepBucket) {
+            lastStepBucket = stepBucket;
+            if (strideAmp > 0.16 && window.__akmDragonStep) {
+              window.__akmDragonStep(stepBucket);
+            }
+          }
         }
 
         const atContact = walker.position.z < -184;
+        const isGoldenDragon = atContact || dragonCelebrateLeft > 0;
+        dragonMat.color.lerp(isGoldenDragon ? colDragonGold : colDragonBlue, 0.09);
+        dragonMat.emissive.lerp(isGoldenDragon ? colDragonEmGold : colDragonEmBlue, 0.09);
+        wingMat.color.lerp(isGoldenDragon ? colWingGold : colWingBlue, 0.09);
+        groundHalo.material.color.lerp(isGoldenDragon ? colDragonGold : colDragonBlue, 0.09);
         if (wDelta < -0.03) {
           dragonTargetYaw = Math.PI; // Scrolling down -> run forward down corridor
         } else if (wDelta > 0.03) {
@@ -1702,7 +1721,18 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.addEventListener('click', () => {
       const val = btn.getAttribute('data-copy');
       if (val && navigator.clipboard) {
-        navigator.clipboard.writeText(val).then(() => showToast(`Copied: ${val}`));
+        navigator.clipboard.writeText(val).then(() => {
+          showToast(`Copied: ${val}`);
+          const span = btn.querySelector('span') || btn;
+          if (!btn.dataset.origLabel) btn.dataset.origLabel = span.textContent;
+          span.textContent = '✓ Copied';
+          btn.classList.add('is-copied');
+          clearTimeout(btn.__copyTimer);
+          btn.__copyTimer = setTimeout(() => {
+            span.textContent = btn.dataset.origLabel;
+            btn.classList.remove('is-copied');
+          }, 1900);
+        });
       }
     });
   });
@@ -1718,12 +1748,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let audioCtx = null;
   let masterGain = null;
+  let reverbConv = null;
+  let reverbWetGain = null;
   let seaNoiseBuf = null;
   let shoreFilter = null;
   let shoreGain = null;
+  let foamFilter = null;
+  let foamGain = null;
+  let foamPanner = null;
   let padVoices = null;
   let padFilter = null;
   let padGain = null;
+  let foleyEnergy = 0;
+  let surfAlwaysOn = false;
+  let padAlwaysOn = false;
   try { localStorage.removeItem('akm_sound_state'); } catch (e) {}
   let userManuallyMuted = false;
   let soundOn = true;
@@ -1738,6 +1776,24 @@ document.addEventListener('DOMContentLoaded', () => {
   let lastShoreSpeed = 0;
   let lastShoreIsDay = false;
   let lastShoreScrollAt = 0;
+
+  function buildVelvetImpulse(ctx, seconds = 1.45, decay = 2.9) {
+    const len = Math.floor(ctx.sampleRate * seconds);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = ir.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const tNorm = i / len;
+        const env = Math.pow(1 - tNorm, decay) * (i < 380 ? i / 380 : 1);
+        const white = Math.random() * 2 - 1;
+        // Warm low-passed velvet room reflections (zero metallic harshness)
+        lp = lp * 0.72 + white * 0.28;
+        data[i] = lp * env * 0.48;
+      }
+    }
+    return ir;
+  }
 
   function buildPinkSeaBuffer(ctx) {
     const seconds = 3;
@@ -1784,47 +1840,87 @@ document.addEventListener('DOMContentLoaded', () => {
     masterGain.connect(comp);
     comp.connect(audioCtx.destination);
 
+    // Algorithmic Velvet Hall Stereo Reverb Bus (warm cinema space for plucks, bells & chords)
+    reverbConv = audioCtx.createConvolver();
+    reverbConv.buffer = buildVelvetImpulse(audioCtx, 1.45, 2.9);
+    const reverbTone = audioCtx.createBiquadFilter();
+    reverbTone.type = 'lowpass';
+    reverbTone.frequency.value = 2350;
+    reverbWetGain = audioCtx.createGain();
+    reverbWetGain.gain.value = 0.28;
+    reverbConv.connect(reverbTone).connect(reverbWetGain).connect(masterGain);
+
     seaNoiseBuf = buildPinkSeaBuffer(audioCtx);
 
-    // 1. Soothing seashore surf layer (swells smoothly while scrolling + slow ocean wave tide)
+    // 1A. Soothing seashore wave body (near-silent at rest, swells smoothly while scrolling)
     const shoreSrc = audioCtx.createBufferSource();
     shoreSrc.buffer = seaNoiseBuf;
     shoreSrc.loop = true;
 
     shoreFilter = audioCtx.createBiquadFilter();
     shoreFilter.type = 'bandpass';
-    shoreFilter.frequency.value = 440;
-    shoreFilter.Q.value = 0.48;
+    shoreFilter.frequency.value = 380;
+    shoreFilter.Q.value = 0.52;
 
     const shoreLP = audioCtx.createBiquadFilter();
     shoreLP.type = 'lowpass';
-    shoreLP.frequency.value = 1280;
-    shoreLP.Q.value = 0.5;
+    shoreLP.frequency.value = 1220;
+    shoreLP.Q.value = 0.45;
 
     shoreGain = audioCtx.createGain();
-    shoreGain.gain.value = 0.02;
+    shoreGain.gain.value = 0.005;
 
-    // Gentle 11.5s natural sea tide crest modulation
+    // Gentle 12.5s natural sea tide crest modulation
     const tideLfo = audioCtx.createOscillator();
     tideLfo.type = 'sine';
-    tideLfo.frequency.value = 0.088;
+    tideLfo.frequency.value = 0.08;
     const tideDepth = audioCtx.createGain();
-    tideDepth.gain.value = 0.008;
+    tideDepth.gain.value = 0.003;
     tideLfo.connect(tideDepth).connect(shoreGain.gain);
     tideLfo.start();
 
     shoreSrc.connect(shoreFilter).connect(shoreLP).connect(shoreGain).connect(masterGain);
     shoreSrc.start();
 
-    // 2. Warm breathing coastal harmonic bed (A2 - E3 - B3 open fifth/ninth)
+    // 1B. Stereo ocean foam shimmer layer (rolls gently across L/R ears on fast scroll swells)
+    const foamSrc = audioCtx.createBufferSource();
+    foamSrc.buffer = seaNoiseBuf;
+    foamSrc.loop = true;
+    foamSrc.playbackRate.value = 1.18;
+
+    foamFilter = audioCtx.createBiquadFilter();
+    foamFilter.type = 'bandpass';
+    foamFilter.frequency.value = 1150;
+    foamFilter.Q.value = 0.75;
+
+    foamGain = audioCtx.createGain();
+    foamGain.gain.value = 0.0005;
+
+    if (audioCtx.createStereoPanner) {
+      foamPanner = audioCtx.createStereoPanner();
+      const panLfo = audioCtx.createOscillator();
+      panLfo.type = 'sine';
+      panLfo.frequency.value = 0.14;
+      const panDepth = audioCtx.createGain();
+      panDepth.gain.value = 0.55;
+      panLfo.connect(panDepth).connect(foamPanner.pan);
+      panLfo.start();
+      foamSrc.connect(foamFilter).connect(foamPanner).connect(foamGain).connect(masterGain);
+    } else {
+      foamSrc.connect(foamFilter).connect(foamGain).connect(masterGain);
+    }
+    foamSrc.start();
+
+    // 2. Motion-reactive coastal A-add9 harmonic bed (blooms on scroll or when Ambient Pad stem is enabled; zero idle drone!)
     padFilter = audioCtx.createBiquadFilter();
     padFilter.type = 'lowpass';
-    padFilter.frequency.value = 540;
+    padFilter.frequency.value = 480;
     padFilter.Q.value = 0.4;
 
     padGain = audioCtx.createGain();
-    padGain.gain.value = 0.042;
+    padGain.gain.value = 0.0015;
     padFilter.connect(padGain).connect(masterGain);
+    padFilter.connect(reverbConv);
 
     const chordFreqs = [110, 164.81, 246.94];
     padVoices = chordFreqs.map((baseFreq, i) => {
@@ -1864,24 +1960,34 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateShoreAmbience(speedNorm, isDay) {
-    lastShoreSpeed = speedNorm;
+    const nowPerf = performance.now();
+    const scrollFresh = (nowPerf - lastShoreScrollAt) < 420;
+    const effectiveSpeed = scrollFresh ? Math.max(speedNorm, lastShoreSpeed * 0.85) : speedNorm;
+    lastShoreSpeed = effectiveSpeed;
     lastShoreIsDay = Boolean(isDay);
     if (!soundOn || !audioCtx || audioCtx.state !== 'running' || !shoreFilter || !shoreGain || !padFilter || !padGain || !padVoices) return;
     const t = audioCtx.currentTime;
-    const s = Math.min(1, Math.max(0, speedNorm));
-    const dayOffset = isDay ? 140 : 0;
+    const s = Math.min(1, Math.max(0, effectiveSpeed));
+    const dayOffset = isDay ? 150 : 0;
 
-    // Gentle seashore wave rush during scroll, receding softly at rest
-    shoreFilter.frequency.setTargetAtTime(420 + dayOffset + s * 860, t, 0.24);
-    shoreGain.gain.setTargetAtTime(0.018 + (isDay ? 0.006 : 0) + s * 0.075, t, 0.24);
+    // Peaceful rest state (near-silent air) -> rich stereo seashore wave rush on scroll (or continuous if Surf stem enabled)
+    const baseSurf = surfAlwaysOn ? 0.036 : 0.0055;
+    shoreFilter.frequency.setTargetAtTime(360 + dayOffset + (surfAlwaysOn ? 180 : 0) + s * 880, t, 0.26);
+    shoreGain.gain.setTargetAtTime(baseSurf + (isDay ? 0.002 : 0) + s * 0.082, t, 0.28);
 
-    // Subtle Day/Night warmth shift in coastal chord
+    if (foamFilter && foamGain) {
+      foamFilter.frequency.setTargetAtTime(980 + dayOffset + s * 1150, t, 0.22);
+      foamGain.gain.setTargetAtTime((surfAlwaysOn ? 0.011 : 0.0006) + Math.pow(s, 1.3) * 0.034, t, 0.25);
+    }
+
+    // Harmonic coastal bed: zero constant drone at rest unless user enables Pad stem; blooms gently while gliding
     const pitchScale = isDay ? 1.0 : 0.86;
     for (let i = 0; i < padVoices.length; i++) {
       padVoices[i].osc.frequency.setTargetAtTime(padVoices[i].baseFreq * pitchScale, t, 1.1);
     }
-    padFilter.frequency.setTargetAtTime(isDay ? 720 : 480, t, 0.9);
-    padGain.gain.setTargetAtTime(0.038 + s * 0.014, t, 0.5);
+    padFilter.frequency.setTargetAtTime((isDay ? 740 : 480) + s * 240, t, 0.8);
+    const targetPad = (padAlwaysOn ? 0.034 : 0.0012) + s * 0.026;
+    padGain.gain.setTargetAtTime(targetPad, t, s > 0.05 ? 0.35 : 0.75);
   }
   window.__akmShoreUpdate = updateShoreAmbience;
 
@@ -1927,11 +2033,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Audible, warm acoustic pluck / chord harmonic
-  function playTone(freq, duration = 0.65, type = 'triangle', peak = 0.34) {
+  function connectWithPanAndReverb(ctx, node, pan = 0, reverbSendAmt = 0.25) {
+    let outNode = node;
+    if (ctx.createStereoPanner && Math.abs(pan) > 0.01) {
+      const panner = ctx.createStereoPanner();
+      panner.pan.value = Math.max(-0.85, Math.min(0.85, pan));
+      node.connect(panner);
+      outNode = panner;
+    }
+    outNode.connect(masterGain);
+    if (reverbConv && reverbSendAmt > 0.01) {
+      const send = ctx.createGain();
+      send.gain.value = reverbSendAmt;
+      outNode.connect(send);
+      send.connect(reverbConv);
+    }
+  }
+
+  // Audible, warm acoustic pluck / chord harmonic with stereo pan + Velvet Hall room tail
+  function playTone(freq, duration = 0.65, type = 'triangle', peak = 0.3, pan = 0, reverbAmt = 0.34) {
     if (!soundOn || (!audioUnlocked && !audioCtx)) return;
     const ctx = ensureAudioCtx();
     if (!ctx || !masterGain) return;
+    foleyEnergy = Math.min(1, foleyEnergy + peak * 1.4);
     const now = ctx.currentTime;
 
     const osc = ctx.createOscillator();
@@ -1945,56 +2069,58 @@ document.addEventListener('DOMContentLoaded', () => {
     harm.frequency.setValueAtTime(freq * 2, now);
 
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(Math.min(3400, freq * 7.5), now);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.3), now + duration * 0.85);
+    filter.frequency.setValueAtTime(Math.min(3400, freq * 7.2), now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.25), now + duration * 0.85);
 
     const harmGain = ctx.createGain();
-    harmGain.gain.value = 0.35;
+    harmGain.gain.value = 0.28;
 
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(peak, now + 0.009);
+    g.gain.linearRampToValueAtTime(peak, now + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(filter);
     harm.connect(harmGain);
     harmGain.connect(filter);
     filter.connect(g);
-    g.connect(masterGain);
+    connectWithPanAndReverb(ctx, g, pan, reverbAmt);
 
     osc.start(now);
     harm.start(now);
-    osc.stop(now + duration + 0.04);
-    harm.stop(now + duration + 0.04);
+    osc.stop(now + duration + 0.05);
+    harm.stop(now + duration + 0.05);
   }
 
-  // Soft damped ceramic/felt click (zero harsh high-frequency beep)
-  function playStudioClick(pitch = 320) {
+  // Soft damped ceramic/felt click + optional woody studio fader detent (zero harsh beep)
+  function playStudioClick(pitch = 320, pan = 0, woody = false) {
     if (!soundOn) return;
     audioUnlocked = true;
     const ctx = ensureAudioCtx();
     if (!ctx || !masterGain) return;
+    foleyEnergy = Math.min(1, foleyEnergy + 0.35);
     const fire = () => {
-      const now = ctx.currentTime + 0.005;
+      const now = ctx.currentTime + 0.004;
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const g = ctx.createGain();
 
-      osc.type = 'sine';
+      osc.type = woody ? 'triangle' : 'sine';
       osc.frequency.setValueAtTime(pitch, now);
-      osc.frequency.exponentialRampToValueAtTime(Math.max(75, pitch * 0.38), now + 0.055);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(72, pitch * (woody ? 0.46 : 0.36)), now + 0.052);
 
-      filter.type = 'lowpass';
-      filter.frequency.value = 1200;
+      filter.type = woody ? 'bandpass' : 'lowpass';
+      filter.frequency.value = woody ? 920 : 1150;
+      if (woody) filter.Q.value = 1.3;
 
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.24, now + 0.006);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+      g.gain.linearRampToValueAtTime(woody ? 0.19 : 0.21, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
 
       osc.connect(filter);
       filter.connect(g);
-      g.connect(masterGain);
+      connectWithPanAndReverb(ctx, g, pan, woody ? 0.14 : 0.08);
       osc.start(now);
-      osc.stop(now + 0.085);
+      osc.stop(now + 0.08);
     };
     if (ctx.state === 'suspended') {
       ctx.resume().then(fire);
@@ -2002,6 +2128,55 @@ document.addEventListener('DOMContentLoaded', () => {
       fire();
     }
   }
+
+  // Whisper-quiet analog console micro-tick on hover
+  let lastHoverTickAt = 0;
+  function playHoverTick(pan = 0, pitch = 680) {
+    if (!soundOn || !audioUnlocked || !audioCtx || audioCtx.state !== 'running' || !masterGain) return;
+    const nowPerf = performance.now();
+    if (nowPerf - lastHoverTickAt < 55) return;
+    lastHoverTickAt = nowPerf;
+    foleyEnergy = Math.min(1, foleyEnergy + 0.12);
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(pitch, now);
+    osc.frequency.exponentialRampToValueAtTime(220, now + 0.024);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.036, now + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.028);
+    osc.connect(g);
+    connectWithPanAndReverb(audioCtx, g, pan, 0.05);
+    osc.start(now);
+    osc.stop(now + 0.032);
+  }
+
+  // Soft muffled dragon paw footsteps while trotting down the 208m stone corridor
+  let lastStepAt = 0;
+  function playDragonFootstep(stepIndex = 0) {
+    if (!soundOn || !audioUnlocked || !audioCtx || audioCtx.state !== 'running' || !masterGain) return;
+    const nowPerf = performance.now();
+    if (nowPerf - lastStepAt < 135) return;
+    lastStepAt = nowPerf;
+    const now = audioCtx.currentTime;
+    const pan = (stepIndex % 2 === 0 ? -0.14 : 0.14);
+
+    const thud = audioCtx.createOscillator();
+    const tg = audioCtx.createGain();
+    thud.type = 'sine';
+    const baseF = stepIndex % 2 === 0 ? 142 : 156;
+    thud.frequency.setValueAtTime(baseF, now);
+    thud.frequency.exponentialRampToValueAtTime(58, now + 0.045);
+    tg.gain.setValueAtTime(0.0001, now);
+    tg.gain.linearRampToValueAtTime(0.048, now + 0.005);
+    tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+    thud.connect(tg);
+    connectWithPanAndReverb(audioCtx, tg, pan, 0.18);
+    thud.start(now);
+    thud.stop(now + 0.058);
+  }
+  window.__akmDragonStep = playDragonFootstep;
 
   // Drive seashore wave swell smoothly on scroll events (complementing animate3D)
   let lastScrollShoreY = window.scrollY || 0;
@@ -2083,12 +2258,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Sync default sound UI immediately without triggering pre-gesture AudioContext warnings
   setSoundState(soundOn, false, false);
 
-  // Global delegated click sound + auto-unlock so EVERY button toggle plays crisp sound
+  // Global delegated click sound + auto-unlock with spatial stereo panning & distinct tactile tiers
   document.addEventListener('click', (e) => {
     const toggleBtn = e.target.closest('#soundToggle');
     if (toggleBtn) return; // handled explicitly below
 
-    const ctrl = e.target.closest('button, a, .nav__link, .pill, .pill-btn-nav, .exp-filter, .node-pill, .open-case-btn, .rows__item, .cloud-tab, .copy-btn');
+    const ctrl = e.target.closest('button, a, .nav__link, .pill, .pill-btn-nav, .exp-filter, .node-pill, .open-case-btn, .rows__item, .cloud-tab, .copy-btn, .cmdk-item');
     if (!ctrl) return;
 
     if (!userManuallyMuted && !soundOn) {
@@ -2096,25 +2271,51 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (!soundOn) return;
 
+    const pan = ((e.clientX || (window.innerWidth * 0.5)) / Math.max(1, window.innerWidth) - 0.5) * 1.1;
+
+    if (ctrl.id === 'navThemeToggle' || ctrl.id === 'themeToggle') {
+      const nextIsDay = document.documentElement.getAttribute('data-theme') !== 'day';
+      if (nextIsDay) {
+        playTone(587.33, 0.45, 'triangle', 0.14, pan, 0.38);
+        setTimeout(() => playTone(739.99, 0.55, 'sine', 0.12, pan, 0.42), 70);
+      } else {
+        playTone(440.0, 0.45, 'sine', 0.14, pan, 0.38);
+        setTimeout(() => playTone(329.63, 0.6, 'triangle', 0.12, pan, 0.42), 75);
+      }
+      return;
+    }
+    if (ctrl.id === 'cmdkNavBtn' || ctrl.id === 'footerCmdkBtn') {
+      playTone(659.25, 0.35, 'sine', 0.12, pan, 0.36);
+      setTimeout(() => playTone(987.77, 0.45, 'sine', 0.1, pan, 0.4), 55);
+      return;
+    }
     if (ctrl.classList.contains('open-case-btn')) {
       playWipeWhoosh();
-    } else if (!ctrl.classList.contains('pulse-bar-btn') && !ctrl.classList.contains('node-pill')) {
-      playStudioClick(ctrl.classList.contains('nav__link') ? 540 : 440);
+    } else if (ctrl.classList.contains('nav__link') || ctrl.classList.contains('exp-filter') || ctrl.classList.contains('cloud-tab')) {
+      playStudioClick(580, pan, true);
+    } else if (!ctrl.classList.contains('pulse-bar-btn') && !ctrl.classList.contains('node-pill') && ctrl.id !== 'strumTerraceBtn') {
+      playStudioClick(420, pan, false);
     }
   }, true);
 
-  // Dominik-style hover stem cues on Hero pulse bars & nav links (only when sound active)
+  // Dominik-style hover stem cues & subtle analog micro-ticks (only when sound active)
   document.addEventListener('mouseover', (e) => {
     if (!soundOn) return;
+    const pan = ((e.clientX || (window.innerWidth * 0.5)) / Math.max(1, window.innerWidth) - 0.5) * 1.1;
     const bar = e.target.closest('#heroPulseRack .pulse-bar-btn');
     if (bar && !bar.contains(e.relatedTarget)) {
       const idx = parseInt(bar.dataset.pulseIdx || '0', 10);
-      playTone(heroStabNotes[idx % heroStabNotes.length], 0.36, 'sine', 0.16);
+      playTone(heroStabNotes[idx % heroStabNotes.length], 0.36, 'sine', 0.15, pan, 0.32);
       return;
     }
     const navEl = e.target.closest('.nav__link, .open-case-btn');
     if (navEl && !navEl.contains(e.relatedTarget)) {
-      playTone(navEl.classList.contains('open-case-btn') ? 587.33 : 440, 0.14, 'sine', 0.08);
+      playTone(navEl.classList.contains('open-case-btn') ? 587.33 : 493.88, 0.16, 'sine', 0.065, pan, 0.25);
+      return;
+    }
+    const microEl = e.target.closest('.pill, .rows__item, .exp-filter, .cmdk-item');
+    if (microEl && !microEl.contains(e.relatedTarget)) {
+      playHoverTick(pan, 720);
     }
   });
 
@@ -2129,38 +2330,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Soft spatial bloom chord when passing through 3D halls on scroll
+  // Soft spatial bloom chord (root + fifth in Velvet Hall) when passing through 3D halls on scroll
   window.addEventListener('akm:zonechange', (e) => {
     const zoneChords = {
-      home: 220,
-      about: 261.63,
-      expertise: 293.66,
-      experience: 329.63,
-      work: 392.0,
-      contact: 220
+      home: [220, 329.63],
+      about: [261.63, 392.0],
+      expertise: [293.66, 440.0],
+      experience: [329.63, 493.88],
+      work: [392.0, 587.33],
+      contact: [220, 329.63]
     };
-    const rootFreq = zoneChords[e.detail?.zone] || 220;
-    playTone(rootFreq, 0.7, 'sine', 0.22);
+    const pair = zoneChords[e.detail?.zone] || [220, 329.63];
+    playTone(pair[0], 0.85, 'sine', 0.15, -0.2, 0.45);
+    setTimeout(() => playTone(pair[1], 0.95, 'sine', 0.09, 0.22, 0.48), 65);
   });
 
-  // Animate 8 SVG waveform bars & Hero 7-Bar Pulse Visualizer ONLY when needed (zero idle DOM churn)
+  // Animate 8 SVG waveform bars (live VU energy meter when ON, minimal Dkton dots when OFF)
   let wasSoundOnMeter = false;
   (function animateSoundMeters(ts = 0) {
     requestAnimationFrame(animateSoundMeters);
+    if (document.hidden) return;
     const t = ts * 0.0055;
+    foleyEnergy *= 0.91;
 
     if (soundOn) {
       wasSoundOnMeter = true;
+      const liveBoost = Math.min(1.35, 0.48 + lastShoreSpeed * 0.85 + foleyEnergy * 0.95);
       waveBars.forEach((bar, idx) => {
-        const amp = 1.6 + Math.abs(Math.sin(t + idx * 0.72)) * 3.8;
-        bar.setAttribute('y1', (6 - amp).toFixed(2));
-        bar.setAttribute('y2', (6 + amp).toFixed(2));
+        const centerWeight = 1 - Math.abs(idx - 3.5) * 0.11;
+        const amp = (1.1 + Math.abs(Math.sin(t + idx * 0.72)) * 3.8 * liveBoost) * centerWeight;
+        bar.setAttribute('y1', Math.max(1.2, 6 - amp).toFixed(2));
+        bar.setAttribute('y2', Math.min(10.8, 6 + amp).toFixed(2));
       });
     } else if (wasSoundOnMeter) {
       wasSoundOnMeter = false;
       waveBars.forEach((bar) => {
-        bar.setAttribute('y1', '5.5');
-        bar.setAttribute('y2', '6.5');
+        bar.setAttribute('y1', '5.75');
+        bar.setAttribute('y2', '6.25');
       });
     }
 
@@ -2214,7 +2420,9 @@ document.addEventListener('DOMContentLoaded', () => {
       sCanvas.width = w;
       sCanvas.height = h;
       strings = stringFreqs.map((freq, idx) => ({
+        idx,
         x: ((idx + 1) / (stringFreqs.length + 1)) * w,
+        pan: ((idx / Math.max(1, stringFreqs.length - 1)) - 0.5) * 1.2,
         freq,
         amp: 0,
         phase: 0,
@@ -2226,13 +2434,50 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', layoutStrings);
 
     function pluckString(s, py, fromClick = false) {
-      s.amp = fromClick ? 28 : 16;
+      s.amp = fromClick ? 30 : 18;
       s.phase = 0;
       s.pluckY = py;
-      s.cooldown = 16;
+      s.cooldown = 14;
       if (fromClick && !soundOn) setSoundState(true);
-      playTone(s.freq, 0.9, 'triangle', 0.14);
-      playTone(s.freq * 2, 0.55, 'sine', 0.05);
+      playTone(s.freq, 1.15, 'triangle', 0.14, s.pan || 0, 0.48);
+      playTone(s.freq * 2, 0.72, 'sine', 0.055, -(s.pan || 0) * 0.5, 0.52);
+    }
+
+    const strumBtn = document.getElementById('strumTerraceBtn');
+    if (strumBtn) {
+      strumBtn.addEventListener('click', () => {
+        if (!soundOn) setSoundState(true, false);
+        const h = sCanvas.height || 720;
+        const r = strumBtn.getBoundingClientRect();
+        spawnRippleAndNote(r.left + r.width / 2, r.top + r.height / 2, true);
+        strings.forEach((s, idx) => {
+          setTimeout(() => {
+            pluckString(s, h * (0.44 + idx * 0.025), true);
+          }, idx * 68);
+        });
+      });
+    }
+
+    const stemSurfBtn = document.getElementById('stemSurfBtn');
+    if (stemSurfBtn) {
+      stemSurfBtn.addEventListener('click', () => {
+        surfAlwaysOn = !surfAlwaysOn;
+        if (surfAlwaysOn && !soundOn) setSoundState(true, false);
+        stemSurfBtn.setAttribute('aria-pressed', String(surfAlwaysOn));
+        stemSurfBtn.textContent = surfAlwaysOn ? 'Surf: Continuous' : 'Surf: Motion';
+        updateShoreAmbience(lastShoreSpeed, document.documentElement.getAttribute('data-theme') === 'day');
+      });
+    }
+
+    const stemPadBtn = document.getElementById('stemPadBtn');
+    if (stemPadBtn) {
+      stemPadBtn.addEventListener('click', () => {
+        padAlwaysOn = !padAlwaysOn;
+        if (padAlwaysOn && !soundOn) setSoundState(true, false);
+        stemPadBtn.setAttribute('aria-pressed', String(padAlwaysOn));
+        stemPadBtn.textContent = padAlwaysOn ? 'Pad: Continuous' : 'Pad: Motion';
+        updateShoreAmbience(lastShoreSpeed, document.documentElement.getAttribute('data-theme') === 'day');
+      });
     }
 
     contactSec.addEventListener('mousemove', (e) => {
@@ -2303,13 +2548,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (s.cooldown > 0) s.cooldown--;
         const dx = s.amp > 0.15 ? Math.sin(s.phase) * s.amp : 0;
         s.phase += 0.55;
-        s.amp *= 0.935;
+        s.amp *= 0.938;
+
+        if (s.amp > 1.2) {
+          sCtx.beginPath();
+          sCtx.moveTo(s.x, 0);
+          sCtx.quadraticCurveTo(s.x + dx, s.pluckY, s.x, h);
+          sCtx.strokeStyle = 'rgba(255, 201, 138, 0.18)';
+          sCtx.lineWidth = 6.5;
+          sCtx.stroke();
+        }
 
         sCtx.beginPath();
         sCtx.moveTo(s.x, 0);
         sCtx.quadraticCurveTo(s.x + dx, s.pluckY, s.x, h);
-        sCtx.strokeStyle = s.amp > 1 ? 'rgba(255, 201, 138, 0.72)' : 'rgba(255, 201, 138, 0.055)';
-        sCtx.lineWidth = s.amp > 1 ? 1.8 : 1;
+        sCtx.strokeStyle = s.amp > 1 ? 'rgba(255, 224, 178, 0.88)' : 'rgba(255, 201, 138, 0.065)';
+        sCtx.lineWidth = s.amp > 1 ? 1.85 : 1;
         sCtx.stroke();
       });
     })();
@@ -3814,6 +4068,10 @@ Guidelines:
         if (backdrop.classList.contains('is-open')) {
           closePalette();
         } else {
+          if (soundOn) {
+            playTone(659.25, 0.35, 'sine', 0.11, 0, 0.35);
+            setTimeout(() => playTone(987.77, 0.45, 'sine', 0.09, 0, 0.4), 55);
+          }
           openPalette();
         }
         return;
@@ -3826,12 +4084,14 @@ Guidelines:
         e.preventDefault();
         if (filtered.length) {
           activeIdx = (activeIdx + 1) % filtered.length;
+          playHoverTick(0, 820);
           renderList();
         }
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         if (filtered.length) {
           activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+          playHoverTick(0, 760);
           renderList();
         }
       } else if (e.key === 'Enter') {

@@ -527,6 +527,13 @@ h1, h2, h3, h4 {
   position: relative;
   padding: clamp(1.25rem, 2.6vw, 2.2rem);
 }
+@media (min-width: 1021px) and (prefers-reduced-motion: no-preference) {
+  .beat .card {
+    transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+}
 .card::before {
   content: "";
   position: absolute;
@@ -616,6 +623,12 @@ h1, h2, h3, h4 {
 }
 .pill__arrow { transition: transform 0.25s ease; }
 .pill:hover .pill__arrow { transform: translate(2px, -2px); }
+.copy-btn.is-copied {
+  background: var(--warm);
+  border-color: var(--warm);
+  color: #08090b;
+  font-weight: 500;
+}
 
 /* =========================================================================
    6. 01 HERO PLAZA (#home)
@@ -1628,12 +1641,56 @@ html[data-sound-state="off"] .nav_sound line {
   z-index: 2;
 }
 .instrument-hint {
-  margin-top: 1.25rem;
+  margin-top: 0.85rem;
   font-family: var(--font-mono);
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   color: var(--fg-faint);
   text-transform: uppercase;
+}
+.studio-mixer-strip {
+  margin-top: 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+.studio-stem-btn {
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 201, 138, 0.3);
+  background: rgba(23, 25, 29, 0.76);
+  color: #eae9e4;
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+[data-theme="day"] .studio-stem-btn {
+  background: rgba(247, 246, 242, 0.9);
+  color: #08090b;
+  border-color: rgba(168, 77, 0, 0.3);
+}
+.studio-stem-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--warm);
+}
+.studio-stem-btn--strum {
+  border-color: rgba(255, 201, 138, 0.55);
+  color: var(--warm);
+}
+[data-theme="day"] .studio-stem-btn--strum {
+  color: var(--highlight);
+  border-color: rgba(168, 77, 0, 0.45);
+}
+.studio-stem-btn[aria-pressed="true"] {
+  background: var(--warm);
+  border-color: var(--warm);
+  color: #08090b;
+  font-weight: 500;
 }
 
 /* Responsive Collapse */

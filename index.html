@@ -568,7 +568,12 @@
         <button type="button" id="dockCloudBtn" class="pill" data-cursor="SIM">AWS Simulator ↗</button>
         <button type="button" id="replayIntroBtn" class="pill">Replay Stage</button>
       </div>
-      <div class="instrument-hint">♪ Move cursor across the terrace strings below to play soft notes</div>
+      <div class="studio-mixer-strip" aria-label="Terrace spatial audio controls">
+        <button type="button" class="studio-stem-btn studio-stem-btn--strum" id="strumTerraceBtn" data-cursor="PLAY">♪ Strum A-Add9 Chord</button>
+        <button type="button" class="studio-stem-btn" id="stemSurfBtn" aria-pressed="false" data-cursor="STEM">Surf: Motion</button>
+        <button type="button" class="studio-stem-btn" id="stemPadBtn" aria-pressed="false" data-cursor="STEM">Pad: Motion</button>
+      </div>
+      <div class="instrument-hint">♪ Move cursor or swipe across the terrace strings to play stereo hall notes</div>
     </section>
 
   </main>
